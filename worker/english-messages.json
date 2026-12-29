@@ -2918,5 +2918,7 @@
 "Acil": "Urgent",
 "Geliş uçuşu {}": "Arrival flight {}",
 "Dönüş uçuşu {}": "Departure flight {}",
-"İç hat uçuşu {}": "Domestic flight {}"
+"İç hat uçuşu {}": "Domestic flight {}",
+"Seçili": "Selected",
+"Acil ·": "Urgent ·"
 }

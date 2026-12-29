@@ -1,9 +1,9 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import vm from 'node:vm';
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync,readdirSync} from 'node:fs';import vm from 'node:vm';
 const read=f=>readFileSync(new URL('../worker/'+f,import.meta.url),'utf8'),english=JSON.parse(read('english-messages.json'));
 // Runs the translator without a browser and returns its translate function.
 function load(words,language){
   const none=()=>{},root={nodeType:9},Type=class{};Type.prototype.setCustomValidity=none;
-  const window={alert:none,confirm:none,prompt:none},box={window,ROTA_WORDS:words,ROTA_WORDS_LANGUAGE:language,document:{documentElement:root},MutationObserver:class{observe(){}},NodeFilter:{},HTMLInputElement:Type,HTMLSelectElement:Type,HTMLTextAreaElement:Type};
+  const window={alert:none,confirm:none,prompt:none},box={window,ROTA_WORDS:words,ROTA_WORDS_LANGUAGE:language,document:{documentElement:root,addEventListener:none},MutationObserver:class{observe(){}},NodeFilter:{},HTMLInputElement:Type,HTMLSelectElement:Type,HTMLTextAreaElement:Type};
   vm.runInNewContext(read('translate.js'),box);return {t:window.rotaTranslate,run:code=>vm.runInNewContext(code,box)};
 }
 test('İngilizce sözlükte değişen yerlerin sayısı aynıdır ve boş çeviri yoktur',()=>{
@@ -21,4 +21,10 @@ test('çeviri: tam cümle, değişen sayı, tekil, tarih ve çift çeviri',()=>{
 test('menüdeki her adın ve ayar seçeneklerinin İngilizcesi vardır',()=>{
   for(const [,label] of read('navigation.js').matchAll(/label:'([^']+)'/g))assert.ok(english[label],label);
   for(const [,title,detail] of read('device-preferences.js').matchAll(/^ {3}\['\w+','([^']+)','([^']+)'/gm))for(const text of [title,detail])assert.ok(english[text],text);
+});
+test('stil dosyalarındaki yazıların da İngilizcesi vardır',()=>{
+  const {t}=load(english,'en');let count=0;
+  for(const file of readdirSync(new URL('../worker/',import.meta.url)).filter(f=>/\.(css|html)$/.test(f)))
+    for(const [,word] of read(file).matchAll(/content:\s*["']([^"']*\p{L}{3}[^"']*)["']/gu)){count++;assert.notEqual(t(word),word,file+': '+word);}
+  assert.ok(count>10);
 });

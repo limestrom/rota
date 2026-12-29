@@ -70,6 +70,13 @@
     else for(const n of m.addedNodes)all(n);
   }}).observe(document,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attributes});
   all(root);
+  // Words written in the style sheets, such as the column names of a table on a phone.
+  function styled(rules){for(const rule of rules){
+    const now=rule.style?.content,word=/^"(.*)"$/su.exec(now||'')?.[1];
+    if(word){const next=translate(word);if(next!==word)rule.style.content=JSON.stringify(next);}
+    if(rule.cssRules?.length)styled(rule.cssRules);
+  }}
+  document.addEventListener('DOMContentLoaded',()=>{for(const sheet of document.styleSheets)try{styled(sheet.cssRules);}catch{/* A sheet from another site cannot be read. */}});
   // Dates, numbers and the browser's own message boxes.
   const swap=l=>l==='tr-TR'||l==='tr'?locale:l;
   for(const name of ['DateTimeFormat','NumberFormat']){
