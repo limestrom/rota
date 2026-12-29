@@ -6,12 +6,15 @@ import {Readable} from 'node:stream';
 import {bucket} from './storage.mjs';
 import {run} from './runtime.mjs';
 import {site} from './site.mjs';
+import {demo} from './demo.mjs';
 import {localDatabase} from './database.mjs';
 const port=Number(process.env.PORT||4173);
 if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Choose a valid PORT (1024–65535).');
+// ROTA_DEMO=1 shows the public try-out screens and keeps their copies in a separate file.
+const tryOut=process.env.ROTA_DEMO==='1';
 const directory=new URL('../.rota-data/',import.meta.url);
 mkdirSync(directory,{recursive:true,mode:0o700});
-const db=new DatabaseSync(new URL('rota.sqlite',directory));
+const db=new DatabaseSync(new URL(tryOut?'rota-demo.sqlite':'rota.sqlite',directory));
 db.exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;');
 db.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
 for(const file of ['0002_hesaplar.sql'])db.exec(readFileSync(new URL('../migrations/'+file,import.meta.url),'utf8'));
@@ -31,7 +34,7 @@ createServer(async(req,res)=>{
       body=Buffer.concat(chunks);
     }
     const request=new Request(base+req.url,{method,headers:req.headers,...(body?{body}:{})});
-    const result=accounts?await site(request,d1):await run(request,store);
+    const result=tryOut?await demo(request,d1):accounts?await site(request,d1):await run(request,store);
     res.writeHead(result.status,Object.fromEntries(result.headers));
     if(!result.body||method==='HEAD')res.end();else await pipeline(Readable.fromWeb(result.body),res);
   }catch(err){console.error(err.message);if(!res.headersSent)reply(503,'Yerel Rota isteği tamamlanamadı.');else res.end();}

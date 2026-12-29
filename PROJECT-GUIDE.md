@@ -26,4 +26,6 @@ Yeni örnekler açıkça uydurma olmalı: DEMO kodları, `.invalid` e-posta alan
 
 Giriş ve deneme sınırı `standalone/auth.mjs`, güvenlik başlıkları `standalone/runtime.mjs`, `/api/state` ve `/api/projects` yazma kontrolleri `worker/server-tail.js` içindedir. `/api/state` mevcut bir grupta yalnız rehber, araç, not, program, kontrol kutuları ve rota alanlarını değiştirir; ekrana yeni alan eklersen `guardGroupFields` listesine de ekle.
 
+Herkese açık demo `standalone/demo.mjs` içindedir: her ziyaretçiye `demo-` ile başlayan ayrı bir acente açar, hesap işlemlerini kapatır, boyutu sınırlar; `standalone/cloudflare-demo.mjs` bunu yayınlar ve saatte bir eski kopyaları siler. Giriş dosyasından yalnız işlev veya varsayılan nesne dışa aktar; Workers sabitleri kabul etmez.
+
 Özel hazırlık ortamı `standalone/staging.mjs` ile açılır: ortak parola yerine Cloudflare Access imzası (`standalone/access.mjs`) doğrulanır. Sınamalar `npm test` ile çalışır.

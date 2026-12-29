@@ -10,15 +10,15 @@ const publicFiles=new Set(['/assets/tokens.css','/assets/figtree-latin.woff2','/
 // same-origin, because no-referrer would blank the Origin of the sign-out form.
 const headers={'Cache-Control':'no-store','Referrer-Policy':'same-origin'};
 const json=(body,status=200,more={})=>secure(Response.json(body,{status,headers:{...headers,...more}}));
-const html=(body,status=200,more={})=>secure(new Response(body,{status,headers:{...headers,'Content-Type':'text/html; charset=utf-8',...more}}));
-const problem=(error,status=400,more)=>json({error},status,more);
-const go=(to,more={})=>secure(new Response(null,{status:303,headers:{...headers,Location:to,...more}}));
+export const html=(body,status=200,more={})=>secure(new Response(body,{status,headers:{...headers,'Content-Type':'text/html; charset=utf-8',...more}}));
+export const problem=(error,status=400,more)=>json({error},status,more);
+export const go=(to,more={})=>secure(new Response(null,{status:303,headers:{...headers,Location:to,...more}}));
 // __Host- cookies need HTTPS; the local address uses a plain name.
 const cookieName=url=>url.protocol==='https:'?'__Host-rota':'rota-yerel';
-const cookie=(url,value,age)=>({'Set-Cookie':cookieName(url)+'='+value+'; Path=/; HttpOnly; SameSite=Lax; Max-Age='+age+(url.protocol==='https:'?'; Secure':'')});
-const readCookie=(request,url)=>(request.headers.get('Cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(cookieName(url)+'='))?.slice(cookieName(url).length+1)||'';
+export const cookie=(url,value,age)=>({'Set-Cookie':cookieName(url)+'='+value+'; Path=/; HttpOnly; SameSite=Lax; Max-Age='+age+(url.protocol==='https:'?'; Secure':'')});
+export const readCookie=(request,url)=>(request.headers.get('Cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(cookieName(url)+'='))?.slice(cookieName(url).length+1)||'';
 // Stops reading at the limit: these addresses are open to people who have not signed in.
-async function shortBody(request,limit){
+export async function shortBody(request,limit){
   if(!request.body)return '';
   const reader=request.body.getReader(),decoder=new TextDecoder();let text='',size=0;
   for(;;){

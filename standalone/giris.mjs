@@ -6,7 +6,7 @@ h1{margin:0 0 6px;font-size:1.6rem;line-height:1.2}p{margin:0 0 18px;color:var(-
 input{display:block;width:100%;min-height:44px;margin-top:6px;padding:8px 12px;border:1px solid var(--border-strong);border-radius:var(--r-md);background:var(--bg-card-soft);color:var(--text-1);font:inherit;font-size:16px}
 input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}input[readonly]{color:var(--text-2)}
 button{width:100%;min-height:46px;border:0;border-radius:var(--r-md);background:var(--accent-solid);color:#fff;font:inherit;font-weight:700;cursor:pointer}button:disabled{opacity:.6;cursor:wait}
-#error{margin:12px 0 0;color:var(--accent);font-weight:600}#error:empty{display:none}.hint{margin:18px 0 0;font-size:.875rem}[hidden]{display:none!important}`;
+.roles{display:grid;gap:10px}#error{margin:12px 0 0;color:var(--accent);font-weight:600}#error:empty{display:none}.hint{margin:18px 0 0;font-size:.875rem}[hidden]{display:none!important}`;
 // Same calculation on every device: the address is the salt, so no request reveals whether it exists.
 export const proofScript=`async function rotaProof(email,password){
   const text=new TextEncoder(),salt=await crypto.subtle.digest('SHA-256',text.encode('rota:'+email.trim().toLowerCase()));
@@ -53,4 +53,7 @@ $('form').onsubmit=e=>{e.preventDefault();
     history.replaceState(null,'','/davet');location.replace('/');
   });
 };`);
+export const demoPage=(message='')=>page('Demo',`<h1>Rota'yı dene</h1><p>Kayıt olmadan gir ve istediğin kaydı değiştir. Sana özel bir deneme kopyası açılır; başkaları görmez ve 24 saat sonra silinir.</p>
+<form class="roles" method="post" action="/demo/gir"><button name="rol" value="yonetici">Yönetici olarak gir</button><button name="rol" value="operasyon">Operasyon olarak gir</button><button name="rol" value="rehber">Rehber olarak gir</button><p id="error" role="alert">${message}</p></form>
+<p class="hint">Bütün kayıtlar kurgusaldır. Gerçek kişi veya müşteri bilgisi girme.</p><p class="hint" lang="en">Demo with invented data. No sign-up needed. The interface is in Turkish.</p>`,'');
 export const closedPage=page('Erişim kapalı',`<h1>Erişimin kapalı</h1><p>Hesabın bu acentenin ekip listesinde değil. Acentenin yöneticisiyle görüş.</p><form method="post" action="/hesap/cikis"><button>Çıkış yap</button></form><p id="error" role="alert"></p>`,'');

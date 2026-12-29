@@ -159,6 +159,7 @@ html.rota-unified:not(#_#_) {
   & .rota-shell-header .brand-sub { margin-top:3px;font-size:var(--fs-xs);font-weight:500;white-space:nowrap; }
   & .rota-shell-header .nav-pill { font-size:var(--fs-sm);font-weight:600;letter-spacing:0;white-space:nowrap; }
   & .rota-demo-badge { position:fixed;left:14px;bottom:14px;z-index:50;margin:0;padding:3px 10px;border-radius:var(--r-pill);font:600 var(--fs-xs)/1.4 var(--font);box-shadow:var(--shadow-card);pointer-events:none; }
+  & .rota-demo-badge a { color:inherit;pointer-events:auto; }
 
   /* ---- Home: the picture belongs to the page itself and starts at the very top ---- */
   &:has([data-rota-active=home]) {

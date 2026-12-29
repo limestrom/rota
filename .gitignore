@@ -9,4 +9,5 @@ backups/
 *.sql.gz
 wrangler.jsonc
 wrangler.staging.jsonc
+wrangler.demo.jsonc
 .DS_Store

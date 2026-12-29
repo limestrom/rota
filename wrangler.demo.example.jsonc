@@ -1,0 +1,13 @@
+{
+  // Herkese açık deneme sitesi: yalnız kurgusal kayıt, ziyaretçi başına ayrı kopya. wrangler.demo.jsonc olarak kopyala (Git'e girmez).
+  "name": "rota-demo",
+  "main": "standalone/cloudflare-demo.mjs",
+  "compatibility_date": "2026-12-28",
+  "workers_dev": true,
+  "preview_urls": false,
+  "build": { "command": "npm run build" },
+  "triggers": { "crons": ["17 * * * *"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "rota-demo-acik", "database_id": "REPLACE_WITH_D1_DATABASE_ID", "migrations_dir": "migrations" }
+  ]
+}

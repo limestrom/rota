@@ -6,7 +6,18 @@ const rotaPageTabs={
   '/grup-program-excel':'monthly','/bolge-excel':'regions','/eksikler':'home','/rehber':'guide','/telefon-kurulum':'settings','/hesabim':'account',
 };
 // Annotate static, allowlisted UI labels only. No record text, scripts, or option values.
+// The same built-in page gives the same result, so a running copy of the program does this work once per page.
+const rotaMarked=new Map();
 function rotaMarkInterface(html){
+  let marked=rotaMarked.get(html);
+  if(marked===undefined){
+    marked=rotaMarkPage(html);
+    if(rotaMarked.size>=40)rotaMarked.delete(rotaMarked.keys().next().value);
+    rotaMarked.set(html,marked);
+  }
+  return marked;
+}
+function rotaMarkPage(html){
   const decode=value=>value.replace(/&amp;/g,'&').replace(/&nbsp;/g,' ');
   const has=key=>Object.hasOwn(ROTA_INTERFACE_MESSAGES,key);
   const attr=value=>value.replace(/&/g,'&amp;').replace(/"/g,'&quot;');

@@ -4,6 +4,8 @@
 
 Tur acenteleri için Türkçe operasyon programı. Gruplar, günlük program, bölge girişleri, havalimanı transferleri, araçlar, kontratlar, teyitler, grup finansı ve ekip tek yerde durur.
 
+**[Canlı demoyu dene](https://rota-demo.rota-v123-standalone.workers.dev)**: kayıt gerekmez. Yönetici, operasyon veya rehber olarak gir; sana özel deneme kopyası 24 saat sonra silinir.
+
 ![Rota ana ekranı: günün hareketleri, takvim ve uyarılar](docs/ana-ekran.jpg)
 
 Bu sayfadaki görüntüler ve depodaki bütün kayıtlar kurgusaldır.
@@ -44,11 +46,12 @@ npm start
 
 ## Cloudflare'de yayınla
 
-Program Cloudflare Workers üzerinde çalışır, kayıtları D1 veritabanında tutar. İki hazır yol var:
+Program Cloudflare Workers üzerinde çalışır, kayıtları D1 veritabanında tutar. Üç hazır yol var:
 
 | Yol | Ayar örneği | Giriş |
 | --- | --- | --- |
 | Tek şifreli deneme | `wrangler.example.jsonc` | Ortak demo şifresi. Gerçek müşteri verisi için kullanma. |
+| Herkese açık demo | `wrangler.demo.example.jsonc` | Giriş sormaz. Her ziyaretçiye 24 saatlik ayrı bir kurgusal kopya açar. |
 | Ekip kullanımı | `wrangler.staging.example.jsonc` | Cloudflare Access ve isteğe bağlı kişi başı Rota hesabı |
 
 **Tek şifreli deneme**
@@ -59,6 +62,10 @@ Program Cloudflare Workers üzerinde çalışır, kayıtları D1 veritabanında 
 4. `npx wrangler secret put ROTA_DEMO_PASSWORD` (en az 24 karakter)
 5. `npx wrangler deploy`; kullanıcı adı `demo`.
 
+**Herkese açık demo**
+
+Bilgisayarında `ROTA_DEMO=1 npm start` ile dene. Yayınlamak için yeni ve boş bir D1 veritabanı aç, ayar örneğini `wrangler.demo.jsonc` adıyla kopyala, sonra 3. ve 5. adımı `--config wrangler.demo.jsonc` ile çalıştır. Gerçek kayıtlarla aynı veritabanını kullanma.
+
 **Ekip kullanımı**
 
 1. Cloudflare Access'te uygulamayı oluştur ve girecek kişileri belirle.
@@ -66,7 +73,7 @@ Program Cloudflare Workers üzerinde çalışır, kayıtları D1 veritabanında 
 3. Şemayı kur ve yayınla; komutlara `--config wrangler.staging.jsonc` ekle.
 4. `node scripts/acente-ac.mjs <kod> "<Acente adı>" <e-posta> <site adresi> <klasör>` komutu acenteyi açan SQL dosyasını ve yöneticinin tek kullanımlık bağlantısını hazırlar. SQL dosyasını `npx wrangler d1 execute DB --remote --file <dosya> --config wrangler.staging.jsonc` ile çalıştır.
 
-`wrangler.jsonc`, `wrangler.staging.jsonc`, `.rota-data/` ve `.env*` dosyaları Git dışında kalır. Şifre, bağlantı veya gerçek kayıt gönderme.
+`wrangler.jsonc`, `wrangler.staging.jsonc`, `wrangler.demo.jsonc`, `.rota-data/` ve `.env*` dosyaları Git dışında kalır. Şifre, bağlantı veya gerçek kayıt gönderme.
 
 ## Güvenlik
 

@@ -4,6 +4,8 @@
 
 An operations program for tour agencies. It keeps groups, daily programmes, region arrivals, airport transfers, vehicles, contracts, confirmations, group finance and the team in one place. The interface is in Turkish; some menus and headings are also available in seven other languages.
 
+**[Try the live demo](https://rota-demo.rota-v123-standalone.workers.dev)**: no sign-up. Enter as manager, operations or guide; your own copy is deleted after 24 hours. The interface is in Turkish.
+
 ![Rota home screen: today's movements, calendar and alerts](docs/ana-ekran.jpg)
 
 Every record in this repository and in the pictures is invented.
@@ -49,6 +51,7 @@ Rota runs on Cloudflare Workers and stores its records in a D1 database.
 | Way | Example settings | Sign-in |
 | --- | --- | --- |
 | Demo with one password | `wrangler.example.jsonc` | One shared demo password. Do not use it for real customer data. |
+| Public demo | `wrangler.demo.example.jsonc` | No sign-in. Each visitor gets a separate copy with invented records for 24 hours. |
 | Team use | `wrangler.staging.example.jsonc` | Cloudflare Access, with optional personal Rota accounts |
 
 **Demo with one password**
@@ -58,6 +61,10 @@ Rota runs on Cloudflare Workers and stores its records in a D1 database.
 3. `npx wrangler d1 migrations apply DB --remote`
 4. `npx wrangler secret put ROTA_DEMO_PASSWORD` (at least 24 characters)
 5. `npx wrangler deploy`. The user name is `demo`.
+
+**Public demo**
+
+Try it on your computer with `ROTA_DEMO=1 npm start`. To publish it, create a new, empty D1 database, copy the example settings to `wrangler.demo.jsonc`, then run steps 3 and 5 with `--config wrangler.demo.jsonc`. Never point it at a database with real records.
 
 **Team use**
 

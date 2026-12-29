@@ -270,6 +270,12 @@ async function stateRequest(request,env,url,user){
   }catch(error){if(error?.message===STORE_ERROR)return groupReply({error:STORE_ERROR},413);console.error('Shared state unavailable',error?.name||'Error');return new Response('Storage unavailable',{status:503})}
 }
 
+// Built-in files are stored as text; each is decoded once.
+const rotaDecoded=new Map();
+function rotaBytes(text){
+  if(!rotaDecoded.has(text))rotaDecoded.set(text,Uint8Array.from(atob(text),c=>c.charCodeAt(0)));
+  return rotaDecoded.get(text);
+}
 async function rotaFetch(request,env){
   env={...env,groupMigrationBudget:{remaining:200,read:request.method==='GET'}};
   const url=new URL(request.url),user=requestUser(request);
@@ -296,7 +302,7 @@ async function rotaFetch(request,env){
   if(url.pathname==='/api/account')return request.method!=='GET'?teamReply({error:'İşlem desteklenmiyor.'},405):teamReply({signedIn:true,displayName:user.displayName,email:user.email,role:identity.role,accounts:identity.accounts});
   if(request.method==='GET'&&url.pathname==='/assets/tokens.css')return assetResponse(TOKEN_CSS,'text/css; charset=utf-8');
   const font=request.method==='GET'&&url.pathname.match(/^\/assets\/(figtree-latin(?:-ext)?)\.woff2$/);
-  if(font)return new Response(Uint8Array.from(atob(ROTA_FONTS[font[1]]),c=>c.charCodeAt(0)),{headers:{'Content-Type':'font/woff2','Cache-Control':'private, max-age=31536000, immutable','X-Content-Type-Options':'nosniff'}});
+  if(font)return new Response(rotaBytes(ROTA_FONTS[font[1]]),{headers:{'Content-Type':'font/woff2','Cache-Control':'private, max-age=31536000, immutable','X-Content-Type-Options':'nosniff'}});
   if(request.method==='GET'&&url.pathname==='/assets/unified.css')return assetResponse(UNIFIED_CSS,'text/css; charset=utf-8');
   if(request.method==='GET'&&url.pathname==='/assets/unified.js')return assetResponse(UNIFIED_JS,'text/javascript; charset=utf-8');
   if(url.pathname==='/hesabim'&&identity.accounts)return request.method==='GET'?rotaUnifiedView(ACCOUNT_HTML,url,identity):teamReply({error:'İşlem desteklenmiyor.'},405);
@@ -305,7 +311,7 @@ async function rotaFetch(request,env){
     if(url.pathname==='/'&&request.method==='GET')return Response.redirect(new URL('/rehber',url),302);
     return teamReply({error:teamNoAccess},403);
   }
-  if(request.method==='GET'&&url.pathname==='/assets/kapadokya.webp')return assetResponse(Uint8Array.from(atob(ROTA_LANDSCAPE),c=>c.charCodeAt(0)),'image/webp');
+  if(request.method==='GET'&&url.pathname==='/assets/kapadokya.webp')return assetResponse(rotaBytes(ROTA_LANDSCAPE),'image/webp');
   if(url.pathname==='/ekip'&&identity.role==='owner'||url.pathname==='/saha-gelen')return rotaUnifiedView(TEAM_HTML,url,identity);
   if(url.pathname==='/ekip'||url.pathname==='/rehber')return teamReply({error:teamNoAccess},403);
   if(url.pathname==='/telefon-kurulum'&&request.method==='GET')return rotaUnifiedView(INSTALL_HTML,url,identity);
