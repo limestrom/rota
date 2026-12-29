@@ -24,7 +24,7 @@ html.rota-unified body{margin:0;max-width:none;background:var(--bg-page);color:v
 /* Shared capsule under the text, with the same copper accent as the active tab. */
 html.rota-unified .rota-shell-header .rota-nav-slider{
  position:absolute;inset:0 auto auto 0;width:0;height:0;z-index:0;
- background:var(--paint-df774626);box-shadow:inset 0 0 0 1px var(--paint-f9ad8060);border-radius:var(--r-pill);
+ background:var(--accent-soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 38%,transparent);border-radius:var(--r-pill);
  pointer-events:none;visibility:hidden}
 html.rota-unified .rota-shell-header .rota-slider-ready .rota-nav-slider{visibility:visible}
 html.rota-unified .rota-shell-header .nav-island.rota-slider-ready .nav-pill.active{background:transparent;box-shadow:none}
@@ -51,7 +51,7 @@ html.rota-unified .rota-shell-header .nav-island{order:0;min-width:0}
 html.rota-unified .rota-shell-header .tool-btn{min-height:34px;height:34px}
 html.rota-unified .rota-shell-header .nav-pill{font-weight:600;transform:none}
 html.rota-unified .rota-shell-header .nav-island .nav-pill{transition:background-color .18s ease,color .18s ease,box-shadow .18s ease}
-html.rota-unified .rota-shell-header .nav-island .nav-pill.active{background:var(--paint-df774626);box-shadow:inset 0 0 0 1px var(--paint-f9ad8060);color:var(--rota-nav-active)}
+html.rota-unified .rota-shell-header .nav-island .nav-pill.active{background:var(--accent-soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 38%,transparent);color:var(--rota-nav-active)}
 @media(max-width:1024px){
  html.rota-unified .rota-shell-header .floating-header{grid-template-columns:auto minmax(0,1fr)}
  html.rota-unified .rota-shell-header .nav-island{justify-content:space-between}

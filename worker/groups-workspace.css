@@ -1,5 +1,5 @@
 /* Groups list; uses the Rota shell and tokens. */
-.gw-page,.gw-dossier{--gw-muted:var(--text-2);--gw-border:var(--border-strong);--gw-surface:var(--bg-card);--gw-soft:var(--bg-card-soft);--gw-text:var(--text-1);--gw-amber:var(--accent);color:var(--gw-text)}
+.gw-page,.gw-dossier{--gw-muted:var(--text-2);--gw-border:var(--border-strong);--gw-surface:var(--bg-card);--gw-soft:var(--bg-card-soft);--gw-text:var(--text-1);--gw-amber:var(--amber);color:var(--gw-text)}
 .gw-page{max-width:1450px;margin:auto}
 .gw-header,.gw-toolbar,.gw-list-footer,.gw-bulk,.gw-filter-footer{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-3)}
 .gw-header{margin:7px 0 17px}.gw-header h1{margin:1px 0 0;font-size:var(--fs-3xl);line-height:1.05;font-weight:760;letter-spacing:-.045em}

@@ -43,7 +43,7 @@
 #fleet.fleet-live .kpi-card.active { background:var(--accent-soft); border-color:var(--accent); }
 #fleet.fleet-live .kpi-label { font-size:var(--fs-xs); color:var(--text-2); font-weight:500; }
 #fleet.fleet-live .kpi-val { font-size:var(--fs-lg); font-weight:700; line-height:1.15; }
-#fleet.fleet-live .kpi-card.warn .kpi-val { color:var(--accent); }
+#fleet.fleet-live .kpi-card.warn .kpi-val { color:var(--amber); }
 
 /* Ortak Liste Bölümleri & Satırlar */
 #fleet.fleet-live .section-block { display:flex; flex-direction:column; gap:var(--sp-2); }
@@ -52,7 +52,7 @@
 #fleet.fleet-live .entry-card { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--r-md); padding:10px 13px; display:grid; gap:var(--sp-2) var(--sp-3); align-items:center; cursor:pointer; }
 #fleet.fleet-live .entry-card:hover { border-color:var(--border-strong); background:var(--bg-card-soft); }
 #fleet.fleet-live .entry-card.alert-row { border-left:3px solid var(--red); }
-#fleet.fleet-live .entry-card.warn-row { border-left:3px solid var(--accent); }
+#fleet.fleet-live .entry-card.warn-row { border-left:3px solid var(--amber); }
 #fleet.fleet-live .grid-today-grp { grid-template-columns:72px minmax(170px,1.2fr) minmax(170px,1.1fr) minmax(160px,1fr) 74px auto; }
 #fleet.fleet-live .grid-today-job { grid-template-columns:68px 104px minmax(180px,1.25fr) minmax(180px,1.1fr) 68px auto; }
 #fleet.fleet-live .grid-groups-list { grid-template-columns:minmax(150px,1fr) 128px 66px minmax(150px,1fr) minmax(150px,1fr) auto; }
@@ -65,7 +65,7 @@
 #fleet.fleet-live .chip.blue { background:var(--blue-soft); border-color:var(--blue); color:var(--blue); }
 #fleet.fleet-live .chip.copper { background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
 #fleet.fleet-live .chip.svc { background:var(--bg-card-soft); border-color:var(--border-strong); color:var(--text-1); border-style:dashed; }
-#fleet.fleet-live .chip.miss { background:var(--accent-soft); border-color:var(--accent); color:var(--accent); border-style:dashed; }
+#fleet.fleet-live .chip.miss { background:var(--amber-soft); border-color:var(--amber); color:var(--amber); border-style:dashed; }
 #fleet.fleet-live .empty-row { border:1px dashed var(--border-strong); border-radius:var(--r-md); padding:var(--sp-3) 14px; color:var(--text-3); font-size:var(--fs-xs); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
 
 /* ÇİZELGE (Sabit Sol Plaka+Kapasite & Sabit Gün Başlıkları) */

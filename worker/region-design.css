@@ -629,6 +629,6 @@
 #rgView .rg-restaurant-choice{display:grid;gap:5px}
 #rgView .rg-restaurant-actions{display:flex;gap:7px;justify-content:flex-end;flex-wrap:wrap}
 #rgView .rg-restaurant-actions button{min-height:42px}
-#rgView #rgRestaurantSave{background:var(--accent);color:var(--text-1);border-color:var(--accent)}
-#rgView #rgRestaurantError{color:var(--accent);overflow-wrap:anywhere}
+#rgView #rgRestaurantSave{background:var(--accent-solid);color:var(--on-dark);border-color:var(--accent-solid)}
+#rgView #rgRestaurantError{color:var(--red);overflow-wrap:anywhere}
 @media(max-width:768px){#rgView .rg-search-wrap{width:100%;min-width:100%}#rgView .rg-tour-filter{width:100%}}

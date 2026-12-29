@@ -211,7 +211,7 @@ html.rota-unified:not(#_#_) {
     & time { font-size:var(--fs-sm);font-weight:650;text-align:left; }
     & .rd-event-main strong { font-size:var(--fs-sm);font-weight:600; }
     & .rd-event-main small { white-space:normal;overflow:visible;line-height:1.35; }
-    & b { grid-column:3;justify-self:start;padding:2px var(--sp-2);border:0;border-radius:var(--r-pill);background:var(--accent-soft); }
+    & b { grid-column:3;justify-self:start;padding:2px var(--sp-2);border:0;border-radius:var(--r-pill);background:var(--amber-soft); }
   }
 
   /* ---- Tool page forms ---- */

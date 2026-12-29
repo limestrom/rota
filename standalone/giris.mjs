@@ -1,12 +1,12 @@
 // Sign-in and invitation pages. They stand alone: nothing of an agency is loaded before sign-in.
 const style=`*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px;font-family:var(--font);font-size:var(--fs-base);color:var(--text-1);background:var(--bg-page) url(/assets/kapadokya.webp) center top/cover no-repeat fixed}
 main{width:min(100%,400px);padding:28px;border:1px solid var(--border-strong);border-radius:var(--r-xl);background:var(--bg-card);box-shadow:0 20px 60px rgb(0 0 0/.25)}
-.brand{display:flex;align-items:center;gap:12px;margin-bottom:22px;font-weight:700}.brand i{display:grid;place-items:center;width:40px;height:40px;border-radius:var(--r-md);background:var(--accent-solid);color:#fff;font-style:normal}.brand small{display:block;color:var(--text-2);font-weight:500}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:22px;font-weight:700}.brand i{display:grid;place-items:center;width:40px;height:40px;border-radius:var(--r-md);background:var(--brand);color:#fff;font-style:normal}.brand small{display:block;color:var(--text-2);font-weight:500}
 h1{margin:0 0 6px;font-size:1.6rem;line-height:1.2}p{margin:0 0 18px;color:var(--text-2);line-height:1.5}label{display:block;margin:0 0 14px;font-weight:600}
 input{display:block;width:100%;min-height:44px;margin-top:6px;padding:8px 12px;border:1px solid var(--border-strong);border-radius:var(--r-md);background:var(--bg-card-soft);color:var(--text-1);font:inherit;font-size:16px}
 input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}input[readonly]{color:var(--text-2)}
 button{width:100%;min-height:46px;border:0;border-radius:var(--r-md);background:var(--accent-solid);color:#fff;font:inherit;font-weight:700;cursor:pointer}button:disabled{opacity:.6;cursor:wait}
-.roles{display:grid;gap:10px}#error{margin:12px 0 0;color:var(--accent);font-weight:600}#error:empty{display:none}.hint{margin:18px 0 0;font-size:.875rem}[hidden]{display:none!important}`;
+.roles{display:grid;gap:10px}#error{margin:12px 0 0;color:var(--red);font-weight:600}#error:empty{display:none}.hint{margin:18px 0 0;font-size:.875rem}[hidden]{display:none!important}`;
 // Same calculation on every device: the address is the salt, so no request reveals whether it exists.
 export const proofScript=`async function rotaProof(email,password){
   const text=new TextEncoder(),salt=await crypto.subtle.digest('SHA-256',text.encode('rota:'+email.trim().toLowerCase()));

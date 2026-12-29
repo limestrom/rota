@@ -13,8 +13,9 @@ const fleetPage = (() => {
   const getVeh=p=>p?VEHICLES.find(v=>plateKey(v.plate)===plateKey(p)):null;
   const isUnassigned=j=>!j.plate&&!j.supplier&&!isServiceKind(j.kind);
   const programOf=(j,d)=>(j.group?.operationalPlan?.days||[]).filter(x=>x.date===d).map(x=>x.title||x.location).filter(Boolean).join(' · ')||(j.group?.route||[]).filter(x=>x.from&&x.to&&x.from<=d&&x.to>=d).map(x=>[x.city,x.hotel].filter(Boolean).join(' · ')).join(' / ')||j.program;
+  // A group and its own transfers share the group's vehicle; that is not a conflict.
   function getConflicts(j,p=j.plate){
-    return p?JOBS.filter(o=>o.id!==j.id&&plateKey(o.plate)===plateKey(p)&&overlaps(j.start,j.end,o.start,o.end)&&!(j.group&&o.group&&(j.group.parentId||j.group.id)===(o.group.parentId||o.group.id))&&(!j.window||!o.window||j.window.start<o.window.end&&o.window.start<j.window.end)):[];
+    return p?JOBS.filter(o=>o.id!==j.id&&plateKey(o.plate)===plateKey(p)&&overlaps(j.start,j.end,o.start,o.end)&&!((j.group||o.group)&&j.owner!=null&&j.owner===o.owner)&&(!j.window||!o.window||j.window.start<o.window.end&&o.window.start<j.window.end)):[];
   }
   function getShortage(j,p=j.plate){const v=getVeh(p);return v?.cap!=null&&j.pax!=null&&j.pax>v.cap?{cap:v.cap,pax:j.pax}:null;}
   function jobIssues(j,p=j.plate){
@@ -41,11 +42,11 @@ const fleetPage = (() => {
     const vehicles=new Map((book?.vehicles||[]).map(v=>[plateKey(v.plate),v]));
     const groupsById=new Map(data.groups.map(g=>[g.id,g]));
     const groups=data.groups.filter(g=>!g.archived&&!g.archivedAt&&!g.sheetInactive&&transferDay(g.arrival)!==null&&transferDay(g.departure)!==null&&g.departure>=g.arrival)
-      .map(g=>({id:'g-'+g.id,kind:'Grup',group:g,code:g.name,agency:g.agency||'',reqNo:g.reference||g.quoteRef||'',start:g.arrival,end:g.departure,time:'',program:'Günlük program belirtilmedi',route:'',plate:safePlate(g.vehicle),supplier:g.fleetAssignment?.supplier||'',driver:g.fleetAssignment?.driver||'',guide:g.guide||'',pax:g.pax??null,status:g.vehicle||g.fleetAssignment?.supplier?'Araç planlandı':'Atanmamış'}));
+      .map(g=>({id:'g-'+g.id,kind:'Grup',group:g,owner:g.parentId||g.id,code:g.name,agency:g.agency||'',reqNo:g.reference||g.quoteRef||'',start:g.arrival,end:g.departure,time:'',program:'Günlük program belirtilmedi',route:'',plate:safePlate(g.vehicle),supplier:g.fleetAssignment?.supplier||'',driver:g.fleetAssignment?.driver||'',guide:g.guide||'',pax:g.pax??null,status:g.vehicle||g.fleetAssignment?.supplier?'Araç planlandı':'Atanmamış'}));
     const moves=transferReady?transferItems.filter(t=>t.status!=='cancelled').flatMap(t=>{
       const w=transferWindow(t);if(!w)return [];
       const g=groupsById.get(t.groupId),candidates=g?.flightIdentityReview?[]:(g?.operationalPlan?.flights||[]).filter(f=>t.linkedFlight?'flight-'+g.id+'-'+f.id===t.id:f.flight===t.flight&&f.time===t.flightTime&&f.date===t.date),flight=candidates.length===1?candidates[0]:null;
-      return [{id:'t-'+t.id,kind:'Transfer',transfer:t,window:w,code:t.groupName,reqNo:t.flight,agency:g?.agency||'',start:w.day,end:new Date(Math.max(w.start,w.end-1)*60000).toISOString().slice(0,10),time:w.time,program:(t.kind==='arrival'?'Geliş':'Dönüş')+' · '+t.flight,route:[t.from,t.to].join(' → '),plate:safePlate(t.vehicle),supplier:t.company||'',driver:t.driver||'',guide:t.contact||t.greeter||'',pax:t.pax??(flight?.pax>0?flight.pax:null),status:transferStates[t.status]||'Planlandı'}];
+      return [{id:'t-'+t.id,kind:'Transfer',transfer:t,window:w,owner:g?g.parentId||g.id:null,code:t.groupName,reqNo:t.flight,agency:g?.agency||'',start:w.day,end:new Date(Math.max(w.start,w.end-1)*60000).toISOString().slice(0,10),time:w.time,program:(t.kind==='arrival'?'Geliş':'Dönüş')+' · '+t.flight,route:[t.from,t.to].join(' → '),plate:safePlate(t.vehicle),supplier:t.company||'',driver:t.driver||'',guide:t.contact||t.greeter||'',pax:t.pax??(flight?.pax>0?flight.pax:null),status:transferStates[t.status]||'Planlandı'}];
     }):[];
     JOBS=[...groups,...moves,...(book?.jobs||[]).filter(j=>j.status!=='İptal').map(j=>({...j,id:'f-'+j.id,key:j.id,code:j.code||'—',agency:'',reqNo:'',program:kindName(j.kind)}))];
     for(const j of JOBS)if(j.plate&&!vehicles.has(plateKey(j.plate)))vehicles.set(plateKey(j.plate),{plate:j.plate,cap:null,driver:j.driver,type:'Atamalardan',status:'Kayıt dışı'});
