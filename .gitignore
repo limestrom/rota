@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.wrangler/
+.rota-data/
+backups/
+.env*
+.dev.vars*
+*.sqlite*
+*.sql.gz
+wrangler.jsonc
+wrangler.staging.jsonc
+.DS_Store

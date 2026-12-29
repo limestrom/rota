@@ -1,0 +1,634 @@
+
+    /* =========================================================
+       1. TEMA & RENK SİSTEMİ (Kömür/Füme + Sıcak Krem + Bakır)
+       ========================================================= */
+    
+
+    
+
+
+#rgView .page-wrap {
+      max-width:1392px;
+      margin:0 auto;
+      padding:10px var(--sp-6) 48px;
+      display:flex;
+      flex-direction:column;
+      gap:var(--sp-4);
+    }
+#rgView .hero-band {
+      display:grid;
+      grid-template-columns:minmax(0, 1fr) 264px;
+      gap:18px;
+      align-items:start;
+    }
+#rgView .header-left {
+      display:flex;
+      flex-direction:column;
+      gap:var(--sp-3);
+      padding-top:var(--sp-1);
+    }
+#rgView .title-line {
+      display:flex;
+      align-items:baseline;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+#rgView h1.page-title {
+      font-size:var(--fs-lg);
+      font-weight:700;
+      letter-spacing:-0.02em;
+      line-height:1.2;
+    }
+#rgView .page-meta {
+      font-size:var(--fs-xs);
+      color:var(--text-3);
+    }
+#rgView .filter-bar {
+      display:flex;
+      align-items:center;
+      gap:var(--sp-2);
+      flex-wrap:wrap;
+    }
+#rgView .control {
+      height:36px;
+      background:var(--bg-card);
+      border:1px solid var(--border);
+      border-radius:var(--r-md);
+      color:var(--text-1);
+      font-family:inherit;
+      font-size:var(--fs-xs);
+      padding:0 11px;
+      outline:none;
+    }
+#rgView .control:focus { border-color:var(--accent); }
+#rgView .rg-search-wrap {
+      position:relative;
+      flex:1;
+      min-width:210px;
+      max-width:340px;
+    }
+#rgView .rg-search-wrap .control { width:100%; padding-right:28px; }
+#rgView .clear-x {
+      position:absolute;
+      right:7px;
+      top:50%;
+      transform:translateY(-50%);
+      border:none;
+      background:transparent;
+      color:var(--text-3);
+      font-size:var(--fs-sm);
+      cursor:pointer;
+    }
+#rgView .region-pills {
+      display:flex;
+      align-items:center;
+      gap:5px;
+      flex-wrap:wrap;
+    }
+#rgView .r-pill {
+      border:1px solid var(--border);
+      background:var(--bg-card);
+      color:var(--text-2);
+      font-family:inherit;
+      font-size:var(--fs-xs);
+      font-weight:500;
+      height:30px;
+      padding:0 10px;
+      border-radius:var(--r-md);
+      cursor:pointer;
+      transition:background 0.14s, color 0.14s, border-color 0.14s;
+    }
+#rgView .r-pill:hover { background:var(--bg-hover); color:var(--text-1); }
+#rgView .r-pill.active {
+      background:var(--accent-soft);
+      color:var(--accent);
+      border-color:var(--accent);
+      font-weight:600;
+    }
+#rgView .active-focus-bar {
+      display:flex;
+      align-items:center;
+      gap:var(--sp-2);
+      flex-wrap:wrap;
+      font-size:var(--fs-xs);
+      color:var(--text-2);
+    }
+#rgView .btn-mini {
+      border:1px solid var(--border-strong);
+      background:var(--bg-card);
+      color:var(--text-1);
+      font-family:inherit;
+      font-size:var(--fs-xs);
+      font-weight:600;
+      height:28px;
+      padding:0 9px;
+      border-radius:var(--r-md);
+      cursor:pointer;
+    }
+#rgView .btn-mini:hover { background:var(--bg-hover); }
+#rgView .cal-anchor {
+      position:relative;
+      width:264px;
+      height:228px;
+      flex-shrink:0;
+      z-index:35;
+    }
+#rgView .cal-widget {
+      position:absolute;
+      top:0;
+      right:0;
+      width:264px;
+      background:var(--bg-card);
+      border:1px solid var(--border-strong);
+      border-radius:var(--r-lg);
+      padding:10px 11px;
+      box-shadow:var(--shadow-island);
+      transition:width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                  background 0.2s ease,
+                  box-shadow 0.24s ease,
+                  border-color 0.2s ease;
+      cursor:pointer;
+      user-select:none;
+    }
+#rgView .cal-widget.expanded {
+      width:min(980px, calc(100vw - 48px));
+      background:var(--bg-card);
+      border-color:var(--accent);
+      box-shadow:var(--shadow-island);
+      padding:13px 14px 14px;
+    }
+#rgView .cal-top {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:var(--sp-2);
+      margin-bottom:var(--sp-2);
+    }
+#rgView .cal-month-nav {
+      display:flex;
+      align-items:center;
+      gap:var(--sp-1);
+    }
+#rgView .cal-arrow {
+      width:26px;
+      height:26px;
+      border-radius:var(--r-sm);
+      border:1px solid var(--border);
+      background:var(--bg-card-soft);
+      color:var(--text-1);
+      font-size:var(--fs-xs);
+      cursor:pointer;
+      display:grid;
+      place-items:center;
+    }
+#rgView .cal-arrow:hover { background:var(--bg-hover); border-color:var(--border-strong); }
+#rgView .cal-month-title {
+      font-size:var(--fs-xs);
+      font-weight:700;
+      min-width:88px;
+      text-align:center;
+    }
+#rgView .cal-controls {
+      display:flex;
+      align-items:center;
+      gap:6px;
+    }
+#rgView .pin-btn {
+      border:1px solid var(--border);
+      background:var(--bg-card-soft);
+      color:var(--text-2);
+      font-family:inherit;
+      font-size:var(--fs-xs);
+      font-weight:600;
+      height:26px;
+      padding:0 9px;
+      border-radius:var(--r-sm);
+      cursor:pointer;
+      display:inline-flex;
+      align-items:center;
+      gap:var(--sp-1);
+      white-space:nowrap;
+    }
+#rgView .pin-btn:hover { color:var(--text-1); background:var(--bg-hover); }
+#rgView .pin-btn.pinned {
+      background:var(--accent-soft);
+      color:var(--accent);
+      border-color:var(--accent);
+    }
+#rgView .cal-hint {
+      display:none;
+      font-size:var(--fs-xs);
+      color:var(--text-3);
+    }
+#rgView .cal-widget.expanded .cal-hint { display:inline; }
+#rgView .cal-weekdays {
+      display:grid;
+      grid-template-columns:repeat(7, minmax(0, 1fr));
+      gap:3px;
+      margin-bottom:var(--sp-1);
+      text-align:center;
+      font-size:var(--fs-xs);
+      font-weight:600;
+      color:var(--text-3);
+    }
+#rgView .cal-widget.expanded .cal-weekdays {
+      gap:5px;
+      text-align:left;
+      padding-left:var(--sp-1);
+      font-size:var(--fs-xs);
+    }
+#rgView .rg-cal-grid {
+      display:grid;
+      grid-template-columns:repeat(7, minmax(0, 1fr));
+      gap:3px;
+    }
+#rgView .cal-widget.expanded .rg-cal-grid {
+      gap:5px;
+    }
+#rgView .cal-empty {
+      min-height:24px;
+    }
+#rgView .cal-day {
+      border:1px solid transparent;
+      background:transparent;
+      color:var(--text-2);
+      font-family:inherit;
+      border-radius:var(--r-sm);
+      min-height:25px;
+      padding:2px;
+      cursor:pointer;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+      text-align:left;
+      transition:background 0.12s, border-color 0.12s;
+      overflow:hidden;
+    }
+#rgView .cal-day:hover { background:var(--bg-hover); color:var(--text-1); }
+#rgView .cal-day.has-items { color:var(--text-1); font-weight:600; background:var(--bg-card-soft); }
+#rgView .cal-day.selected {
+      border-color:var(--accent);
+      background:var(--accent-soft);
+      color:var(--text-1);
+    }
+#rgView .cal-day-num {
+      font-size:var(--fs-xs);
+      line-height:1.1;
+    }
+#rgView .mini-bar {
+      width:10px;
+      height:2px;
+      border-radius:var(--r-sm);
+      background:var(--accent);
+      margin-top:2px;
+    }
+#rgView .day-tags {
+      display:none;
+      width:100%;
+      flex-direction:column;
+      gap:3px;
+      margin-top:5px;
+    }
+#rgView .cal-widget.expanded .cal-day {
+      min-height:76px;
+      padding:6px 6px 5px;
+      align-items:flex-start;
+      justify-content:flex-start;
+      border-color:var(--border);
+      background:var(--bg-card);
+      border-radius:var(--r-md);
+    }
+#rgView .cal-widget.expanded .cal-day.has-items {
+      background:var(--bg-card-soft);
+    }
+#rgView .cal-widget.expanded .cal-day.selected {
+      border-color:var(--accent);
+      background:var(--accent-soft);
+    }
+#rgView .cal-widget.expanded .mini-bar { display:none; }
+#rgView .cal-widget.expanded .day-tags { display:flex; }
+#rgView .rg-cal-tag {
+      display:block;
+      width:100%;
+      font-size:var(--fs-xs);
+      font-weight:500;
+      line-height:1.25;
+      padding:2px 5px;
+      border-radius:var(--r-sm);
+      background:var(--bg-hover);
+      color:var(--text-1);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      border-left:2px solid var(--accent);
+    }
+#rgView .cal-more {
+      font-size:var(--fs-xs);
+      font-weight:700;
+      color:var(--accent);
+      padding-left:2px;
+    }
+#rgView .cal-empty-label {
+      font-size:var(--fs-xs);
+      color:var(--text-3);
+      margin-top:var(--sp-1);
+      opacity:0.65;
+    }
+#rgView .mobile-cal-trigger { display:none; }
+#rgView .mobile-week-view { display:none; }
+#rgView .list-section {
+      display:flex;
+      flex-direction:column;
+      gap:var(--sp-4);
+    }
+#rgView .day-group {
+      display:flex;
+      flex-direction:column;
+      gap:var(--sp-2);
+      scroll-margin-top:76px;
+    }
+#rgView .day-group.focused-day .day-heading {
+      border-color:var(--accent);
+      color:var(--accent);
+    }
+#rgView .day-heading {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding-bottom:6px;
+      border-bottom:1px solid var(--border);
+      font-size:var(--fs-xs);
+      font-weight:700;
+      letter-spacing:-0.01em;
+    }
+#rgView .day-cards {
+      display:flex;
+      flex-direction:column;
+      gap:var(--sp-2);
+    }
+#rgView .entry-card {
+      background:var(--bg-card);
+      border:1px solid var(--border);
+      border-radius:var(--r-lg);
+      padding:var(--sp-3) 14px;
+      display:grid;
+      grid-template-columns:minmax(240px, 1.05fr) minmax(0, 1.55fr);
+      gap:var(--sp-3) var(--sp-4);
+      align-items:center;
+      transition:border-color 0.14s, background 0.14s;
+    }
+#rgView .entry-card:hover {
+      border-color:var(--border-strong);
+      background:var(--bg-card-soft);
+    }
+#rgView .entry-left {
+      display:flex;
+      flex-direction:column;
+      gap:var(--sp-1);
+      min-width:0;
+    }
+#rgView .entry-meta-top {
+      display:flex;
+      align-items:center;
+      gap:6px;
+      flex-wrap:wrap;
+      font-size:var(--fs-xs);
+      color:var(--text-2);
+    }
+#rgView .tour-badge {
+      padding:1px 7px;
+      border-radius:var(--r-sm);
+      font-size:var(--fs-xs);
+      font-weight:600;
+      background:var(--accent-soft);
+      color:var(--accent);
+      border:1px solid var(--accent);
+    }
+#rgView .entity-name {
+      font-size:var(--fs-sm);
+      font-weight:600;
+      line-height:1.3;
+      letter-spacing:-0.01em;
+    }
+#rgView .group-line {
+      color:var(--text-1);
+      display:flex;
+      align-items:baseline;
+      gap:7px;
+      flex-wrap:wrap;
+    }
+#rgView .group-code {
+      color:var(--text-2);
+      font-weight:600;
+      font-size:var(--fs-xs);
+    }
+#rgView .entry-sub {
+      font-size:var(--fs-xs);
+      color:var(--text-3);
+    }
+#rgView .biz-grid {
+      display:flex;
+      flex-wrap:wrap;
+      gap:var(--sp-2);
+      align-items:stretch;
+    }
+#rgView .biz-card {
+      flex:1 1 190px;
+      min-width:170px;
+      padding:var(--sp-2) 11px;
+      border-radius:var(--r-md);
+      border:1px solid var(--biz-bd,var(--border-strong));
+      background:var(--biz-bg,var(--bg-card-soft));
+      color:var(--biz-fg,var(--text-1));
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+    }
+#rgView .biz-type {
+      font-size:var(--fs-xs);
+      font-weight:700;
+      letter-spacing:0.05em;
+      text-transform:uppercase;
+      opacity:0.85;
+    }
+#rgView .empty-day-card {
+      background:transparent;
+      border:1px dashed var(--border-strong);
+      border-radius:var(--r-md);
+      padding:var(--sp-3) 14px;
+      color:var(--text-3);
+      font-size:var(--fs-xs);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+@media (max-width:768px) {
+#rgView .top-nav { flex-wrap:wrap; gap:var(--sp-2); }
+#rgView .nav-island { order:3; width:100%; }
+#rgView .brand-sub { display:none; }
+#rgView .page-wrap { padding:var(--sp-2) var(--sp-3) 36px; gap:var(--sp-3); }
+#rgView .hero-band { grid-template-columns:1fr; gap:var(--sp-3); }
+#rgView .rg-search-wrap { max-width:none; min-width:100%; }
+#rgView .control { height:42px; }
+#rgView .r-pill { height:34px; }
+#rgView .cal-anchor {
+        width:100%;
+        height:auto;
+      }
+#rgView .cal-widget, #rgView .cal-widget.expanded {
+        position:static;
+        width:100%;
+        max-width:100%;
+        cursor:default;
+        padding:10px 11px;
+        box-shadow:none;
+      }
+#rgView .cal-widget .pin-btn, #rgView .cal-widget .cal-hint, #rgView .cal-widget.expanded .cal-hint { display:none; }
+#rgView .mobile-cal-trigger {
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        min-height:36px;
+        padding:0 var(--sp-3);
+        border-radius:var(--r-md);
+        border:1px solid var(--accent);
+        background:var(--accent-soft);
+        color:var(--accent);
+        font-family:inherit;
+        font-size:var(--fs-xs);
+        font-weight:600;
+        cursor:pointer;
+      }
+#rgView .cal-widget.mobile-expanded .cal-weekdays, #rgView .cal-widget.mobile-expanded .rg-cal-grid {
+        display:none;
+      }
+#rgView .cal-widget.mobile-expanded .mobile-week-view {
+        display:flex;
+        flex-direction:column;
+        gap:var(--sp-2);
+        margin-top:var(--sp-2);
+      }
+#rgView .week-tabs {
+        display:flex;
+        gap:var(--sp-1);
+        flex-wrap:wrap;
+      }
+#rgView .week-tab {
+        flex:1 1 auto;
+        min-height:34px;
+        padding:0 var(--sp-2);
+        border-radius:var(--r-md);
+        border:1px solid var(--border);
+        background:var(--bg-card-soft);
+        color:var(--text-2);
+        font-family:inherit;
+        font-size:var(--fs-xs);
+        font-weight:600;
+        cursor:pointer;
+      }
+#rgView .week-tab.active {
+        background:var(--accent-soft);
+        color:var(--accent);
+        border-color:var(--accent);
+      }
+#rgView .m-day-row {
+        width:100%;
+        border:1px solid var(--border);
+        background:var(--bg-card-soft);
+        color:var(--text-1);
+        border-radius:var(--r-md);
+        padding:9px 10px;
+        text-align:left;
+        font-family:inherit;
+        display:flex;
+        flex-direction:column;
+        gap:5px;
+        cursor:pointer;
+      }
+#rgView .m-day-row.selected {
+        border-color:var(--accent);
+        background:var(--accent-soft);
+      }
+#rgView .m-day-head {
+        display:flex;
+        justify-content:space-between;
+        font-size:var(--fs-xs);
+        font-weight:700;
+      }
+#rgView .m-day-tags {
+        display:flex;
+        flex-direction:column;
+        gap:var(--sp-1);
+      }
+#rgView .entry-card {
+        grid-template-columns:1fr;
+        padding:var(--sp-3);
+      }
+#rgView .biz-card {
+        flex:1 1 100%;
+        min-width:0;
+      }
+    }
+@media (prefers-reduced-motion: reduce) {
+#rgView#rgView *, #rgView#rgView *::before, #rgView#rgView *::after {
+        transition:none;
+        animation:none;
+        scroll-behavior:auto;
+      }
+    }
+  
+#rgView[hidden],#rgLegacy[hidden]{display:none}
+#rgView {color:var(--text-1);font-size:var(--fs-sm);line-height:1.45;font-family:inherit;position:relative}
+#rgView *,#rgView *::before,#rgView *::after {box-sizing:border-box}
+#rgView .page-wrap{width:100%;min-width:0}
+#rgView .cal-widget.expanded{width:min(980px,calc(100vw - 70px));max-height:calc(100dvh - 165px);overflow:auto}
+#rgView .rg-cal-tag{overflow-wrap:anywhere}
+#rgView .group-line,#rgView .entry-left,#rgView .biz-grid{min-width:0}
+#rgView a.entity-name{color:inherit;text-decoration:none}
+#rgView a.entity-name:hover{text-decoration:underline}
+#rgView :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#rgView .day-group{scroll-margin-top:120px}
+@media(max-width:768px){#rgView .cal-widget.expanded{width:100%;max-height:none;overflow:visible}}
+#rgView .rg-tour-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+#rgView .rg-tour-badge{color:var(--biz-amber-fg);background:var(--biz-amber-bg);border:1px solid var(--biz-amber-bd);border-radius:var(--r-md);padding:3px 7px;font-size:var(--fs-xs);font-weight:700;overflow-wrap:anywhere}
+#rgView .rg-tour-badge[data-tour="chios"]{color:var(--biz-teal-fg);background:var(--biz-teal-bg);border-color:var(--biz-teal-bd)}
+#rgView .rg-tour-filter{padding-top:6px;border-top:1px solid var(--border)}
+#rgView .rg-cal-grid {min-width:0;width:100%}
+#rgView .rg-cal-tag {margin:0;min-width:0}
+#rgView .cal-anchor,#rgView .header-left {min-width:0}
+#rgView .rg-search-wrap {width:100%}
+#rgView .cal-widget:not(.expanded) {overflow:hidden}
+@media(max-width:768px){#rgView .cal-widget.mobile-expanded{overflow:visible}}
+#rgView .rg-icon{width:17px;height:17px;flex:none;vertical-align:middle}
+#rgView .r-pill,#rgView .tour-badge,#rgView .rg-edit-rest{display:inline-flex;align-items:center;gap:5px}
+#rgView .rg-tour-filter{border:0;padding:0;margin:0;flex:0 1 auto}
+#rgView .filter-bar{align-items:center}
+#rgView .rg-search-wrap{flex:1 1 220px;width:auto;min-width:145px}
+#rgView .entry-card:has(.rg-edit-rest){grid-template-columns:minmax(0,1fr) auto}
+#rgView .entry-card:has(.biz-grid){grid-template-columns:minmax(240px,1.05fr) minmax(0,1.55fr) auto}
+#rgView .rg-edit-rest{justify-content:center;width:38px;height:38px;padding:0;border:0;background:transparent;color:var(--text-2);cursor:pointer}
+#rgView .rg-edit-rest:is(:hover,:focus-visible){background:var(--bg-hover);color:var(--text-1)}
+@media(max-width:768px){
+  #rgView .entry-card:has(.biz-grid){grid-template-columns:minmax(0,1fr) auto}
+  #rgView .biz-grid{grid-column:1/-1;grid-row:2}
+  #rgView .rg-edit-rest{grid-column:2;grid-row:1;width:44px;height:44px}
+}
+#rgView .rg-restaurant-dialog{width:min(480px,calc(100% - 24px));background:var(--bg-card);color:var(--text-1);border:1px solid var(--border-strong);border-radius:var(--r-lg);padding:18px}
+#rgView .rg-restaurant-dialog::backdrop{background:var(--paint-0009)}
+#rgView .rg-restaurant-dialog form{display:grid;gap:9px}
+#rgView .rg-restaurant-dialog :is(h2,p){margin:0}
+#rgView .rg-restaurant-dialog h2{font-size:var(--fs-lg)}
+#rgView .rg-restaurant-dialog :is(textarea,select){display:block;width:100%;background:var(--bg-card);color:var(--text-1);border:1px solid var(--border-strong);border-radius:var(--r-md);padding:var(--sp-2)}
+#rgView .rg-restaurant-dialog textarea{resize:vertical;min-height:78px}
+#rgView .rg-restaurant-dialog small,#rgView .rg-restaurant-help{color:var(--text-2)}
+#rgView .rg-restaurant-choice{display:grid;gap:5px}
+#rgView .rg-restaurant-actions{display:flex;gap:7px;justify-content:flex-end;flex-wrap:wrap}
+#rgView .rg-restaurant-actions button{min-height:42px}
+#rgView #rgRestaurantSave{background:var(--accent);color:var(--text-1);border-color:var(--accent)}
+#rgView #rgRestaurantError{color:var(--accent);overflow-wrap:anywhere}
+@media(max-width:768px){#rgView .rg-search-wrap{width:100%;min-width:100%}#rgView .rg-tour-filter{width:100%}}

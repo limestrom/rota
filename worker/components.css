@@ -1,0 +1,59 @@
+/* Shared screen components. Preserve view-specific grids and semantic status classes. */
+@media screen {
+html.rota-unified body :is(main,#rotaRoute) h1,
+html.rota-unified body #rgView h1.page-title,
+html.rota-unified body #operationsDesk h1.page-title,
+html.rota-unified body #fleet h1.page-title,
+html.rota-unified body #formPage .group-form-heading h1,
+html.rota-unified body #backupSection .rs-heading h1 {
+  font-size:var(--fs-3xl);line-height:1.15;font-weight:720;letter-spacing:-.035em;
+}
+html.rota-unified body > main,html.rota-unified #rotaRoute > main,
+html.rota-unified #rgView .page-wrap,html.rota-unified #rotaContracts,
+html.rota-unified #backupSection,html.rota-unified .rd-inner,html.rota-unified .gw-page,
+html.rota-unified body #fleet.fleet-live .page-wrap,html.rota-unified body #operationsDesk.td-live .page-wrap {
+  max-width:var(--content-width);margin-inline:auto;
+}
+html.rota-unified :is(button,.btn,.button,.btn-mini,.ct-button) {
+  font-family:inherit;border-radius:var(--r-md);
+}
+html.rota-unified :is(button,.btn,.button,.btn-mini,.primary-button):is(.primary,.btn-primary,.primary-button) {
+  background:var(--pill-active-bg);color:var(--pill-active-text);border-color:var(--pill-active-bg);
+}
+html.rota-unified :is(button,.btn,.button,.btn-mini,.secondary-button):is(.secondary,.btn-secondary,.secondary-button) {
+  background:var(--bg-card);color:var(--text-1);border:1px solid var(--border-strong);
+}
+html.rota-unified :is(button,.btn,.button,.btn-mini,.danger-button):is(.danger,.btn-danger,.danger-button) {
+  background:var(--red-soft);color:var(--red);border:1px solid var(--red);
+}
+html.rota-unified :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea) {
+  font-family:inherit;border-radius:var(--r-md);
+}
+html.rota-unified :is(.entry-card,.editor-card,.list-card,.panel,.card) {
+  border-radius:var(--r-lg);
+}
+html.rota-unified :is(th,td){border-color:var(--border)}
+html.rota-unified :where(table) {border-collapse:collapse}
+html.rota-unified :where(thead th){background:var(--bg-card-soft);color:var(--text-2);font-size:var(--fs-xs);font-weight:650}
+html.rota-unified :is(.empty,.empty-row,.empty-state){color:var(--text-2)}
+html.rota-unified :is(.error,[role=alert]):not(:empty){color:var(--red)}
+html.rota-unified a:not([class]){color:var(--blue)}
+html.rota-unified :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible {
+  outline:2px solid var(--blue);outline-offset:2px;
+}
+.rota-demo-badge{display:block;width:fit-content;max-width:100%;margin:var(--sp-2) auto;padding:var(--sp-1) var(--sp-3);border:1px solid var(--accent);border-radius:var(--r-md);background:var(--bg-card);color:var(--accent);font:600 var(--fs-xs)/1.4 var(--font)}
+@media(max-width:768px){
+  html.rota-unified body :is(button,.btn,.btn-mini,.ct-button,[role=button]),
+  html.rota-unified body :is(#rotaRoute,#rgView,#operationsDesk,#fleet,#formPage,#backupSection,#rotaContracts,#rsToolDialog,#gwDossier) :is(button,.btn,.btn-mini,.ct-button,[role=button],summary):not([hidden]),
+  html.rota-unified body #formPage :is(button,.btn,[role=button]),
+  html.rota-unified body .rota-shell-header .floating-header :is(.tool-btn,.nav-pill),
+  html.rota-unified #rgView :is(.r-pill,.mobile-cal-trigger,.pin-btn,.rg-edit-rest),
+  html.rota-unified #operationsDesk.td-live :is(.r-pill,.btn-mini),
+  html.rota-unified #fleet.fleet-live :is(.r-pill,.btn-mini) {
+    min-height:40px;max-width:100%;
+  }
+}
+}
+@media print{.rota-demo-badge{display:none}}
+
+.rota-storage-warning{margin:var(--sp-2) auto;padding:var(--sp-3);max-width:var(--content-width);color:var(--amber);background:var(--amber-soft);border:1px solid var(--amber);border-radius:var(--r-md)}

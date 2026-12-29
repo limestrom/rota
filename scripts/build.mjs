@@ -1,0 +1,92 @@
+// Joins the files in worker/ into one program: dist/server/index.js.
+import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {build} from 'esbuild';
+import {proofScript} from '../standalone/giris.mjs';
+const at=name=>new URL('../worker/'+name,import.meta.url);
+const read=name=>readFileSync(at(name),'utf8'),base64=name=>readFileSync(at(name)).toString('base64');
+const join=(...names)=>names.map(read).join('\n');
+const constant=(name,value)=>'const '+name+' = '+JSON.stringify(value)+';\n';
+// Fills the marked places of a page. A missing mark stops the build.
+const fill=(name,parts={})=>Object.entries(parts).reduce((html,[mark,text])=>{
+  if(!html.includes(mark))throw Error(name+': '+mark+' yok');
+  return html.replace(mark,()=>text);
+},read(name));
+const tokens='<link rel="stylesheet" href="/assets/tokens.css">';
+const page=html=>/<\/head>/i.test(html)?html.replace(/<\/head>/i,tokens+'</head>'):html.replace(/<style\b/i,tokens+'<style');
+
+const projects=read('work.html').match(/^([\s\S]*)<script>([\s\S]*)<\/script>\s*$/);
+const desk=fill('ui.html',{
+  '/* DASHBOARD_MODEL */':read('dashboard-model.js'),
+  '/* DASHBOARD_GROUPS_UI */':read('dashboard-groups-ui.js'),
+  '/* SETTINGS_WORKSPACE_CLIENT */':join('settings-workspace.js','preferences-settings.js','catalog-ui.js'),
+  '/* FLEET_STYLE */':read('fleet-design.css'),
+  '<!-- FLEET_LAYOUT -->':read('fleet.html'),
+  '/* FLEET_CLIENT */':fill('fleet-ui.js',{'/* FLEET_VIEWS */':read('fleet-views.js')}),
+  '/* TRANSFER_DESIGN_STYLE */':read('transfer-design.css'),
+  '<!-- REGION_DESIGN -->':'<style>'+read('region-design.css')+'</style>'+read('region-design.html'),
+  '<!-- REFERENCE_DASHBOARD -->':read('reference-dashboard.html'),
+  '/* REFERENCE_CLIENT */':read('reference-dashboard.js'),
+  '/* CENTRE_JS */':read('centre.js'),
+  '/* CENTRE_STYLE */':read('centre.css'),
+  '<!-- LAND -->':read('land.html'),
+  '/* TRANSFER_IMPORT_CLIENT */':join('transfer-import-model.js','transfer-workbook.js','transfer-import-ui.js'),
+  '/* FIELD_CLIENT */':join('field-model.js','field-ui.js'),
+  '/* HANDOVER_CLIENT */':join('handover-model.js','handover-ui.js'),
+  '/* CALENDAR_CLIENT */':join('calendars-model.js','calendars-ui.js','region-design.js'),
+  '/* CONFIRM_CLIENT */':join('confirmations-model.js','confirmations-ui.js'),
+  '/* MONTHLY_CLIENT */':join('monthly-model.js','monthly-ui.js'),
+  '/* TRANSFER_CLIENT */':join('transfer-model.js','transfer-ui.js'),
+  '<template id="projectTemplate"></template>':'<template id="projectTemplate">'+projects[1]+'</template>',
+  '/* PROJECT_SCRIPT */':'function initializeProjects(root){\n'+projects[2]+'\n}'
+});
+const groups=fill('groups.html',{
+  '/* GROUP_LIST_UI */':read('group-list-ui.js'),
+  '/* GROUP_FORM_UI */':read('group-form-ui.js'),
+  '/* GROUP_FORM_SAVE */':read('group-form-save.js'),
+  '<!-- GROUPS_WORKSPACE_LIST -->':read('groups-workspace-list.html'),
+  '/* GROUPS_WORKBOOK */':read('transfer-workbook.js'),
+  '/* GROUPS_WORKSPACE_CLIENT */':join('groups-workspace-model.js','groups-workspace.js'),
+  '/* GROUPS_OPERATIONS_CLIENT */':read('groups-operations.js')
+}).replace(/\$\(/g,'byId(').replace(/\bconst \$=/g,'const byId=');
+const pages={
+  HTML:desk,
+  TEAM_HTML:read('team.html'),
+  DOCS_HTML:fill('docs.html',{'/* DOCS_CLIENT */':join('docs-model.js','transfer-workbook.js')}),
+  GROUP_IMPORT_HTML:fill('group-import.html',{'/* GX_CLIENT */':join('docs-model.js','transfer-model.js','transfer-import-model.js','transfer-workbook.js','group-import-model.js')}),
+  FINANCE_HTML:fill('finance.html',{'/* FIN_CLIENT */':join('docs-model.js','transfer-model.js','transfer-import-model.js','group-import-model.js','finance-model.js')}),
+  GROUP_EXCEL_HTML:fill('group-program-excel.html',{'/* GP_CLIENT */':join('transfer-import-model.js','transfer-workbook.js','group-program-excel.js')}),
+  CHECK_HTML:read('check.html'),
+  CONTRACTS_HTML:read('contracts.html'),
+  REGION_EXCEL_HTML:fill('region-excel.html',{'/* REGION_CLIENT */':join('transfer-model.js','transfer-import-model.js','transfer-workbook.js','region-excel.js')}),
+  FEEDBACK_HTML:read('feedback.html'),
+  ASSISTANT_HTML:read('assistant.html'),
+  PERSONAL_TOOLS_HTML:read('personal-tools.html'),
+  INSTALL_HTML:read('mobile-install.html'),
+  ACCOUNT_HTML:fill('account.html',{'/* ACCOUNT_PROOF */':proofScript}),
+  OPERATION_HISTORY_HTML:read('operation-history.html'),
+  GROUPS_HTML:groups
+};
+
+// Nested rules are lowered here so older phones read them too.
+const lowered=await build({stdin:{contents:read('design-system.css'),loader:'css'},write:false,charset:'utf8',target:['chrome105','safari15.4','firefox110'],logLevel:'warning'});
+const styles=join('header.css','unified-ui.css','reference-dashboard.css','groups-workspace.css','group-editor-theme.css','shell.css','components.css')+'\n'+lowered.outputFiles[0].text;
+const messages='const ROTA_INTERFACE_MESSAGES='+JSON.stringify(JSON.parse(read('interface-messages.json')))+';\n';
+const navigation=read('navigation.js'),tabs=navigation.slice(navigation.indexOf('const rotaDashboardTabs'));
+const client=messages+tabs+'\n'+join('catalog.js','device-preferences.js','unified-client.js','route-client.js','interface-language.js');
+
+const program=[
+  join('server-head.js','catalog.js','catalog-api.js','transfer-model.js','transfer-import-model.js','transfer-api.js','monthly-model.js','monthly-api.js',
+    'confirmations-model.js','confirmations-api.js','calendars-model.js','calendars-api.js','handover-model.js','handover-api.js','field-model.js','field-api.js',
+    'team-api.js','docs-model.js','docs-api.js','group-import-model.js','group-import-api.js','finance-model.js','finance-api.js','feedback-api.js','assistant-api.js',
+    'personal-tools-api.js','mobile-install.js','operation-history.js','groups-model.js','groups-api.js','trash.js','check-model.js','check-api.js','fleet-api.js','contracts-api.js'),
+  ...Object.entries(pages).map(([name,html])=>constant(name,page(html))),
+  constant('INSTALL_ICONS',Object.fromEntries([180,192,512].map(n=>['/rota-icon-'+n+'.png',base64('install-icons/'+n+'.png')]))),
+  constant('TOKEN_CSS',read('tokens.css')),constant('UNIFIED_CSS',styles),constant('UNIFIED_JS',client),
+  constant('ROTA_LANDSCAPE',base64('images/kapadokya.webp')),
+  constant('ROTA_FONTS',Object.fromEntries(['figtree-latin','figtree-latin-ext'].map(n=>[n,base64('fonts/'+n+'.woff2')]))),
+  messages,navigation,join('unified-ui.js','server-tail.js','linked-flight-review.js')
+].join('\n');
+const out=new URL('../dist/server/',import.meta.url);
+mkdirSync(out,{recursive:true});
+writeFileSync(new URL('index.js',out),program);
+console.log('Derlendi: dist/server/index.js ('+Math.round(Buffer.byteLength(program)/1024)+' KB)');

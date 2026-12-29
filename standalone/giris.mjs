@@ -1,0 +1,56 @@
+// Sign-in and invitation pages. They stand alone: nothing of an agency is loaded before sign-in.
+const style=`*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px;font-family:var(--font);font-size:var(--fs-base);color:var(--text-1);background:var(--bg-page) url(/assets/kapadokya.webp) center top/cover no-repeat fixed}
+main{width:min(100%,400px);padding:28px;border:1px solid var(--border-strong);border-radius:var(--r-xl);background:var(--bg-card);box-shadow:0 20px 60px rgb(0 0 0/.25)}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:22px;font-weight:700}.brand i{display:grid;place-items:center;width:40px;height:40px;border-radius:var(--r-md);background:var(--accent-solid);color:#fff;font-style:normal}.brand small{display:block;color:var(--text-2);font-weight:500}
+h1{margin:0 0 6px;font-size:1.6rem;line-height:1.2}p{margin:0 0 18px;color:var(--text-2);line-height:1.5}label{display:block;margin:0 0 14px;font-weight:600}
+input{display:block;width:100%;min-height:44px;margin-top:6px;padding:8px 12px;border:1px solid var(--border-strong);border-radius:var(--r-md);background:var(--bg-card-soft);color:var(--text-1);font:inherit;font-size:16px}
+input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}input[readonly]{color:var(--text-2)}
+button{width:100%;min-height:46px;border:0;border-radius:var(--r-md);background:var(--accent-solid);color:#fff;font:inherit;font-weight:700;cursor:pointer}button:disabled{opacity:.6;cursor:wait}
+#error{margin:12px 0 0;color:var(--accent);font-weight:600}#error:empty{display:none}.hint{margin:18px 0 0;font-size:.875rem}[hidden]{display:none!important}`;
+// Same calculation on every device: the address is the salt, so no request reveals whether it exists.
+export const proofScript=`async function rotaProof(email,password){
+  const text=new TextEncoder(),salt=await crypto.subtle.digest('SHA-256',text.encode('rota:'+email.trim().toLowerCase()));
+  const key=await crypto.subtle.importKey('raw',text.encode(password.normalize('NFKC')),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},key,256);
+  return Array.from(new Uint8Array(bits),x=>x.toString(16).padStart(2,'0')).join('');
+}`;
+// Browsers drop tabs and line breaks inside an address, so the target is resolved first and must stay on this site.
+export const backScript=`function rotaBack(value,here){
+  try{const to=new URL(value||'/',here);return to.origin===new URL(here).origin?to.pathname+to.search+to.hash:'/'}catch{return '/'}
+}`;
+const page=(title,body,script)=>`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title} · Rota</title><link rel="stylesheet" href="/assets/tokens.css"><style>${style}</style>
+<script>try{const t=localStorage.getItem('rota-reference-theme');document.documentElement.dataset.theme=t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch{}</script></head><body><main><div class="brand"><i>R</i><span>Rota<small>Operasyon Kokpiti</small></span></div>${body}</main><script>
+${proofScript}
+const $=id=>document.getElementById(id);
+async function send(path,body){
+  const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const out=await r.json().catch(()=>({}));if(!r.ok)throw Error(out.error||'İşlem tamamlanamadı. Tekrar dene.');return out;
+}
+async function busy(button,text,work){
+  const old=button.textContent;button.disabled=true;button.textContent=text;$('error').textContent='';
+  try{await work()}catch(e){$('error').textContent=e.message;button.disabled=false;button.textContent=old}
+}
+${script}</script></body></html>`;
+export const signInPage=page('Giriş yap',`<h1>Giriş yap</h1><p>Acentenin çalışma alanına kendi hesabınla gir.</p>
+<form id="form"><label>E-posta<input name="email" type="email" autocomplete="username" maxlength="254" required autofocus></label><label>Şifre<input name="password" type="password" autocomplete="current-password" maxlength="200" required></label><button>Giriş yap</button><p id="error" role="alert"></p></form>
+<p class="hint">Hesabın yoksa veya şifreni unuttuysan acentenin yöneticisinden bağlantı iste.</p>`,`${backScript}
+$('form').onsubmit=e=>{e.preventDefault();const f=e.target.elements;busy(e.submitter||e.target.querySelector('button'),'Giriş yapılıyor…',async()=>{
+  await send('/hesap/giris',{email:f.email.value,proof:await rotaProof(f.email.value,f.password.value)});
+  location.replace(rotaBack(new URLSearchParams(location.search).get('devam'),location.origin));
+})};`);
+export const invitePage=page('Hesabını aç',`<h1 id="title">Hesabını aç</h1><p id="lead" role="status">Bağlantı kontrol ediliyor…</p>
+<form id="form" hidden><label>E-posta<input name="email" type="email" autocomplete="username" readonly></label><label>Ad soyad<input name="name" autocomplete="name" maxlength="120" required></label><label>Şifre (en az 10 karakter)<input name="password" type="password" autocomplete="new-password" minlength="10" maxlength="200" required></label><label>Şifre tekrar<input name="again" type="password" autocomplete="new-password" maxlength="200" required></label><button>Kaydet ve gir</button></form><p id="error" role="alert"></p>`,`
+// The key is after # in the address, so it never reaches a server log.
+const token=location.hash.slice(1),f=$('form').elements;
+send('/hesap/davet-bilgi',{token}).then(d=>{
+  if(d.name){$('title').textContent='Yeni şifre belirle';f.name.value=d.name}
+  $('lead').textContent=d.agency+' çalışma alanı için bilgilerini gir.';f.email.value=d.email;$('form').hidden=false;(d.name?f.password:f.name).focus();
+}).catch(e=>{$('lead').textContent=e.message});
+$('form').onsubmit=e=>{e.preventDefault();
+  if(f.password.value!==f.again.value){$('error').textContent='İki şifre aynı değil.';return}
+  busy(e.submitter||e.target.querySelector('button'),'Kaydediliyor…',async()=>{
+    await send('/hesap/davet-kabul',{token,name:f.name.value,proof:await rotaProof(f.email.value,f.password.value)});
+    history.replaceState(null,'','/davet');location.replace('/');
+  });
+};`);
+export const closedPage=page('Erişim kapalı',`<h1>Erişimin kapalı</h1><p>Hesabın bu acentenin ekip listesinde değil. Acentenin yöneticisiyle görüş.</p><form method="post" action="/hesap/cikis"><button>Çıkış yap</button></form><p id="error" role="alert"></p>`,'');

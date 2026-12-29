@@ -1,0 +1,20 @@
+{
+  "name": "rota",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "setup": "npm ci --ignore-scripts --no-audit --no-fund",
+    "build": "node scripts/build.mjs",
+    "start": "node standalone/local.mjs",
+    "test": "npm run build && node --test tests/*.test.mjs"
+  },
+  "version": "1.0.0",
+  "description": "Tur acenteleri için operasyon programı: gruplar, transferler, bölge girişleri, araçlar, teyitler, finans ve ekip.",
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "postcss": "8.5.35"
+  }
+}

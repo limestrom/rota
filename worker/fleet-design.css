@@ -1,0 +1,129 @@
+
+
+
+#fleet.fleet-live * { box-sizing:border-box; margin:0; padding:0; }
+#fleet.fleet-live .tabular { font-variant-numeric:tabular-nums; }
+#fleet.fleet-live .subtle { color:var(--text-3); }
+#fleet.fleet-live .muted { color:var(--text-2); }
+#fleet.fleet-live button:focus-visible,#fleet.fleet-live input:focus-visible,#fleet.fleet-live select:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+
+/* Sayfa Başlığı, Görünüm Sekmeleri & Eylemler */
+#fleet.fleet-live .page-wrap { max-width:1392px; margin:0 auto; padding:10px var(--sp-6) 48px; display:flex; flex-direction:column; gap:14px; }
+#fleet.fleet-live .header-top { display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); flex-wrap:wrap; }
+#fleet.fleet-live .header-left { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+#fleet.fleet-live h1.page-title { font-size:var(--fs-lg); font-weight:700; letter-spacing:-.02em; }
+#fleet.fleet-live .view-tabs { display:inline-flex; gap:3px; padding:3px; background:var(--bg-card); border:1px solid var(--border); border-radius:var(--r-md); }
+#fleet.fleet-live .v-tab { border:1px solid transparent; background:transparent; color:var(--text-2); font:600 var(--fs-xs) inherit; height:30px; padding:0 var(--sp-3); border-radius:var(--r-md); cursor:pointer; }
+#fleet.fleet-live .v-tab:hover { color:var(--text-1); }
+#fleet.fleet-live .v-tab.active { background:var(--bg-card-soft); color:var(--text-1); border-color:var(--border-strong); }
+#fleet.fleet-live .actions-row,#fleet.fleet-live .filter-bar,#fleet.fleet-live .pills-row,#fleet.fleet-live .date-nav { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+#fleet.fleet-live .control { height:34px; background:var(--bg-card); border:1px solid var(--border); border-radius:var(--r-md); color:var(--text-1); font:var(--fs-xs) inherit; padding:0 10px; outline:none; }
+#fleet.fleet-live .control:focus { border-color:var(--accent); }
+#fleet.fleet-live .search-wrap { position:relative; flex:1; min-width:210px; max-width:340px; }
+#fleet.fleet-live .search-wrap .control { width:100%; padding-right:26px; }
+#fleet.fleet-live .clear-x { position:absolute; right:7px; top:50%; transform:translateY(-50%); border:none; background:transparent; color:var(--text-3); font-size:var(--fs-sm); cursor:pointer; }
+#fleet.fleet-live .r-pill,#fleet.fleet-live .btn-mini { border:1px solid var(--border); background:var(--bg-card); color:var(--text-2); font:500 var(--fs-xs) inherit; height:32px; padding:0 10px; border-radius:var(--r-md); cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:5px; }
+#fleet.fleet-live .r-pill:hover,#fleet.fleet-live .btn-mini:hover { background:var(--bg-hover); color:var(--text-1); }
+#fleet.fleet-live .r-pill.active,#fleet.fleet-live .btn-mini.accent { background:var(--accent-soft); color:var(--accent); border-color:var(--accent); font-weight:600; }
+#fleet.fleet-live .btn-mini.primary { background:var(--pill-active-bg); color:var(--pill-active-text); border-color:transparent; font-weight:600; }
+#fleet.fleet-live .btn-mini.primary:hover { opacity:.9; background:var(--pill-active-bg); color:var(--pill-active-text); }
+#fleet.fleet-live .btn-mini.strong { border-color:var(--border-strong); color:var(--text-1); font-weight:600; }
+
+/* İkincil Menü */
+#fleet.fleet-live .dd-wrap { position:relative; }
+#fleet.fleet-live .dd-menu { position:absolute; right:0; top:calc(100% + 5px); min-width:225px; background:var(--bg-card-soft); border:1px solid var(--border-strong); border-radius:var(--r-md); padding:5px; box-shadow:var(--shadow-island); display:none; flex-direction:column; gap:2px; z-index:40; }
+#fleet.fleet-live .dd-menu.open { display:flex; }
+#fleet.fleet-live .dd-item { border:none; background:transparent; color:var(--text-1); font:500 var(--fs-xs) inherit; padding:7px 9px; border-radius:var(--r-md); text-align:left; cursor:pointer; display:flex; justify-content:space-between; align-items:center; }
+#fleet.fleet-live .dd-item:hover { background:var(--bg-hover); }
+
+/* Eşit Boyda Kompakt Özetler (Tıklanabilir Filtre) */
+#fleet.fleet-live .kpi-row { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--sp-2); }
+#fleet.fleet-live .kpi-card { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--r-md); padding:10px var(--sp-3); text-align:left; cursor:pointer; color:var(--text-1); font-family:inherit; display:flex; flex-direction:column; gap:2px; transition:border-color .14s,background .14s; }
+#fleet.fleet-live .kpi-card:hover { background:var(--bg-card-soft); border-color:var(--border-strong); }
+#fleet.fleet-live .kpi-card.active { background:var(--accent-soft); border-color:var(--accent); }
+#fleet.fleet-live .kpi-label { font-size:var(--fs-xs); color:var(--text-2); font-weight:500; }
+#fleet.fleet-live .kpi-val { font-size:var(--fs-lg); font-weight:700; line-height:1.15; }
+#fleet.fleet-live .kpi-card.warn .kpi-val { color:var(--accent); }
+
+/* Ortak Liste Bölümleri & Satırlar */
+#fleet.fleet-live .section-block { display:flex; flex-direction:column; gap:var(--sp-2); }
+#fleet.fleet-live .day-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; padding-bottom:6px; border-bottom:1px solid var(--border); font-size:var(--fs-xs); font-weight:700; }
+#fleet.fleet-live .day-cards { display:flex; flex-direction:column; gap:7px; }
+#fleet.fleet-live .entry-card { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--r-md); padding:10px 13px; display:grid; gap:var(--sp-2) var(--sp-3); align-items:center; cursor:pointer; }
+#fleet.fleet-live .entry-card:hover { border-color:var(--border-strong); background:var(--bg-card-soft); }
+#fleet.fleet-live .entry-card.alert-row { border-left:3px solid var(--red); }
+#fleet.fleet-live .entry-card.warn-row { border-left:3px solid var(--accent); }
+#fleet.fleet-live .grid-today-grp { grid-template-columns:72px minmax(170px,1.2fr) minmax(170px,1.1fr) minmax(160px,1fr) 74px auto; }
+#fleet.fleet-live .grid-today-job { grid-template-columns:68px 104px minmax(180px,1.25fr) minmax(180px,1.1fr) 68px auto; }
+#fleet.fleet-live .grid-groups-list { grid-template-columns:minmax(150px,1fr) 128px 66px minmax(150px,1fr) minmax(150px,1fr) auto; }
+#fleet.fleet-live .entity-name { font-size:var(--fs-sm); font-weight:600; line-height:1.3; }
+#fleet.fleet-live .meta-row { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:var(--fs-xs); color:var(--text-2); }
+#fleet.fleet-live .chip { display:inline-flex; align-items:center; gap:var(--sp-1); padding:2px 7px; border-radius:var(--r-sm); font-size:var(--fs-xs); font-weight:600; border:1px solid var(--border); background:var(--bg-card-soft); color:var(--text-2); white-space:nowrap; }
+#fleet.fleet-live .chip.ok { background:var(--emerald-soft); border-color:var(--emerald); color:var(--emerald); }
+#fleet.fleet-live .chip.warn { background:var(--amber-soft); border-color:var(--amber); color:var(--amber); }
+#fleet.fleet-live .chip.err { background:var(--red-soft); border-color:var(--red); color:var(--red); }
+#fleet.fleet-live .chip.blue { background:var(--blue-soft); border-color:var(--blue); color:var(--blue); }
+#fleet.fleet-live .chip.copper { background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
+#fleet.fleet-live .chip.svc { background:var(--bg-card-soft); border-color:var(--border-strong); color:var(--text-1); border-style:dashed; }
+#fleet.fleet-live .chip.miss { background:var(--accent-soft); border-color:var(--accent); color:var(--accent); border-style:dashed; }
+#fleet.fleet-live .empty-row { border:1px dashed var(--border-strong); border-radius:var(--r-md); padding:var(--sp-3) 14px; color:var(--text-3); font-size:var(--fs-xs); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+
+/* ÇİZELGE (Sabit Sol Plaka+Kapasite & Sabit Gün Başlıkları) */
+#fleet.fleet-live .sched-wrap { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--r-lg); overflow:auto; max-height:460px; position:relative; }
+#fleet.fleet-live .sched-table { border-collapse:separate; border-spacing:0; width:max-content; min-width:100%; }
+#fleet.fleet-live .sched-table th,#fleet.fleet-live .sched-table td { border-right:1px solid var(--border); border-bottom:1px solid var(--border); vertical-align:middle; }
+#fleet.fleet-live .sched-table thead th { position:sticky; top:0; z-index:4; background:var(--bg-card-soft); font-size:var(--fs-xs); font-weight:600; color:var(--text-2); padding:6px var(--sp-1); text-align:center; min-width:44px; }
+#fleet.fleet-live .sched-table thead th.today-col { background:var(--accent-soft); color:var(--accent); }
+#fleet.fleet-live .sched-table th.veh-col,#fleet.fleet-live .sched-table td.veh-col { position:sticky; left:0; z-index:5; background:var(--bg-card-soft); min-width:154px; max-width:154px; padding:var(--sp-2) 10px; text-align:left; border-right:1px solid var(--border-strong); }
+#fleet.fleet-live .sched-table thead th.veh-col { z-index:6; }
+#fleet.fleet-live .sched-cell { height:46px; padding:3px 2px; position:relative; cursor:pointer; }
+#fleet.fleet-live .sched-cell.today-col { background:var(--paint-rgba-217-130-59-06); }
+#fleet.fleet-live .sched-cell:hover { background:var(--bg-hover); }
+#fleet.fleet-live .bar-block { display:flex; align-items:center; justify-content:space-between; gap:var(--sp-1); height:32px; padding:0 7px; border-radius:var(--r-sm); font-size:var(--fs-xs); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border:1px solid var(--accent); background:var(--accent-soft); color:var(--text-1); cursor:pointer; }
+#fleet.fleet-live .bar-block.transfer { background:var(--blue-soft); border-color:var(--blue); color:var(--blue); }
+#fleet.fleet-live .bar-block.service { background:var(--bg-card-soft); border-color:var(--border-strong); color:var(--text-1); border-style:dashed; }
+#fleet.fleet-live .bar-block.conflict { background:var(--red-soft); border-color:var(--red); color:var(--red); }
+#fleet.fleet-live .bar-block.shortage { background:var(--amber-soft); border-color:var(--amber); color:var(--amber); }
+#fleet.fleet-live .sched-mobile-agenda { display:none; }
+
+/* Modal / Ayrıntı & Atama Paneli */
+
+
+#fleet.fleet-live .modal { width:min(560px,100%); background:var(--bg-card); border:1px solid var(--border-strong); border-radius:var(--r-lg); padding:var(--sp-4); display:flex; flex-direction:column; gap:var(--sp-3); max-height:90vh; overflow:auto; }
+#fleet.fleet-live .f-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+#fleet.fleet-live .f-field { display:flex; flex-direction:column; gap:var(--sp-1); font-size:var(--fs-xs); color:var(--text-2); }
+#fleet.fleet-live .f-field.full { grid-column:span 2; }
+
+
+/* 390px Mobil */
+@media (max-width:768px) {
+
+
+
+
+#fleet.fleet-live .page-wrap { padding:var(--sp-2) var(--sp-3) 36px; gap:var(--sp-3); }
+#fleet.fleet-live .kpi-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+#fleet.fleet-live .kpi-row .kpi-card:last-child { grid-column:span 2; }
+#fleet.fleet-live .search-wrap { max-width:none; min-width:100%; }
+#fleet.fleet-live .grid-today-grp,#fleet.fleet-live .grid-today-job,#fleet.fleet-live .grid-groups-list { grid-template-columns:1fr; gap:6px; padding:11px; }
+#fleet.fleet-live .sched-wrap { display:none; }
+#fleet.fleet-live .sched-mobile-agenda { display:flex; flex-direction:column; gap:var(--sp-2); }
+#fleet.fleet-live .f-grid { grid-template-columns:1fr; }
+#fleet.fleet-live .f-field.full { grid-column:span 1; }
+}
+
+#fleet.fleet-live[hidden]{display:none}
+#fleet.fleet-live{width:100%;min-width:0;color:var(--text-1)}
+#fleet.fleet-live .page-wrap{max-width:none;padding:var(--sp-2) 0 36px}
+#fleet.fleet-live .section-block,#fleet.fleet-live .f-grid>*{min-width:0}
+#fleet.fleet-live .f-grid input,#fleet.fleet-live .f-grid select{width:100%}
+#fleet.fleet-live .modal{margin:auto;max-height:90dvh;color:var(--text-1)}
+#fleet.fleet-live .modal:not([open]){display:none}
+#fleet.fleet-live .modal::backdrop{background:var(--paint-rgba-0-0-0-58)}
+#fleet.fleet-live .bar-block{width:100%;text-align:left;font:inherit}
+#fleet.fleet-live .fleet-add-cell{min-height:26px;width:100%;background:transparent;border:0;color:inherit;cursor:pointer}
+#fleet.fleet-live .fleet-add-cell:not(:focus-visible):not(:hover){color:transparent}
+#fleet.fleet-live .entry-card{overflow-wrap:anywhere}
+#fleet.fleet-live .control,#fleet.fleet-live button{font-family:inherit}
+#fleet.fleet-live [hidden]{display:none}
+@media(max-width:768px){#fleet.fleet-live .control,#fleet.fleet-live .r-pill,#fleet.fleet-live .btn-mini,#fleet.fleet-live .v-tab{min-height:44px}}

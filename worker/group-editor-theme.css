@@ -1,0 +1,186 @@
+/* Use exactly the shell theme across the new/edit group and its plan, in both modes. */
+.rota-unified #formPage,
+.rota-unified #groupConfirmDialog {
+  --ge-panel:var(--bg-card);
+  --ge-control:var(--bg-card-soft);
+  --ge-focus:var(--accent);
+  --ge-text:var(--text-1);
+  --ge-muted:var(--text-2);
+  --ge-border:var(--border-strong);
+  color:var(--ge-text);
+  color-scheme:inherit;
+}
+.rota-unified #formPage :is(.card,.ops-nav,.day-card,.day-auto-item,.day-activity,.meal-row,.ops-item,.ops-savebar),
+.rota-unified #groupConfirmDialog {
+  background:var(--ge-panel);
+  border-color:var(--ge-border);
+  color:var(--ge-text);
+}
+.rota-unified #formPage :is(.day-card-head,.day-column + .day-column,.editor-total,.main-toggle,.day-number) {
+  background:var(--ge-control);
+  border-color:var(--ge-border);
+}
+.rota-unified #formPage :is(.field,.editor-total span,.notes-state,.form-breadcrumb,.ops-meta,.day-empty,.room-note) { color:var(--ge-muted); }
+.rota-unified #formPage :is(input:not([type=checkbox]):not([type=hidden]),textarea,select) {
+  background-color:var(--ge-control);
+  border-color:var(--ge-border);
+  color:var(--ge-text);
+  -webkit-text-fill-color:currentColor;
+  color-scheme:inherit;
+}
+.rota-unified #formPage :is(input,textarea)::placeholder { color:var(--ge-muted);opacity:.86; }
+.rota-unified #formPage :is(input,textarea,select):disabled {color:var(--ge-muted); background-color:var(--ge-control);opacity:.64;}
+.rota-unified #formPage :is(input,textarea,select):focus {
+  background-color:var(--ge-panel);
+  border-color:var(--ge-focus);
+}
+.rota-unified #formPage :focus-visible,
+.rota-unified #groupConfirmDialog :focus-visible { outline:2px solid var(--ge-focus); outline-offset:2px; }
+.rota-unified #formPage select option { background:var(--ge-panel); color:var(--ge-text); }
+.rota-unified #formPage .group-editor .field select {
+  background-image:linear-gradient(45deg,transparent 50%,var(--ge-muted) 50%),linear-gradient(135deg,var(--ge-muted) 50%,transparent 50%);
+}
+.rota-unified #formPage input[type=checkbox] {accent-color:var(--ge-focus); color-scheme:inherit;}
+.rota-unified #formPage .btn,
+.rota-unified #groupConfirmDialog .btn { background:var(--ge-panel); border-color:var(--ge-border); color:var(--ge-text); }
+.rota-unified #formPage :is(.btn:not(.primary):hover,.editor-details summary:hover),
+.rota-unified #groupConfirmDialog .btn:hover { background:var(--bg-hover); }
+.rota-unified #formPage :is(.btn.primary,.ops-tab.active) {
+  background:var(--pill-active-bg);
+  border-color:var(--pill-active-bg);
+  color:var(--pill-active-text);
+}
+.rota-unified #formPage .btn.primary:hover { filter:brightness(.9); }
+.rota-unified #formPage .btn.danger,
+.rota-unified #groupConfirmDialog .btn.danger {color:var(--red);border-color:color-mix(in srgb,var(--red) 37%,var(--ge-border));}
+.rota-unified #formPage .section-icon {background:var(--accent-soft);color:var(--ge-focus);}
+.rota-unified #formPage :is(.required,.form-breadcrumb a) {color:var(--ge-focus);}
+.rota-unified #formPage .day-number {color:var(--blue);}
+.rota-unified #formPage :is(.message.error,.error) {color:var(--red);}
+.rota-unified #formPage :is(.success,.message.success) {color:var(--emerald);}
+@media print{
+  .rota-unified #printProgramDoc{background:var(--bg-card) !important;color:var(--text-1) !important;color-scheme:light;}
+  .rota-unified #printProgramDoc .print-table th{background:var(--bg-card-soft) !important;color:var(--text-1) !important;}
+}
+
+/* Compact editor; uses the shared shell and tokens. */
+@media screen {
+  .rota-unified #formPage {min-width:0}
+  .rota-unified #formPage [hidden] {display:none}
+  .rota-unified #formPage .group-form-heading {margin:0 0 9px;padding:0;min-height:0}
+  .rota-unified #formPage .group-form-heading h1 {font-size:var(--fs-2xl);line-height:1.15;margin:3px 0}
+  .rota-unified #formPage .group-form-heading p {margin:var(--sp-1) 0;font-size:var(--fs-sm)}
+  .rota-unified #formPage .ge-actionbar {
+    position:sticky;top:var(--ge-shell-offset,64px);z-index:15;
+    display:flex;align-items:center;justify-content:space-between;gap:6px 14px;
+    min-height:54px;margin:0 0 var(--sp-3);padding:6px 10px;border-radius:var(--r-lg);
+    background:color-mix(in srgb,var(--ge-panel) 94%,transparent);
+    backdrop-filter:blur(14px);
+  }
+  .rota-unified #formPage .ge-feedback,.rota-unified #formPage .ge-actions {
+    display:flex;flex-wrap:wrap;align-items:center;gap:5px var(--sp-2);min-width:0;
+  }
+  .rota-unified #formPage .ge-feedback .message {font-size:var(--fs-xs);line-height:1.3;overflow-wrap:anywhere}
+  .rota-unified #formPage .ge-feedback .message:not(.error) {color:var(--ge-muted)}
+  .rota-unified #formPage .ge-feedback .message+.message {border-inline-start:1px solid var(--ge-border);padding-inline-start:8px}
+  .rota-unified #formPage #openLatestGroup {display:inline-block;margin:0 0 var(--sp-3);color:var(--ge-focus)}
+  .rota-unified #formPage .ge-menu {position:relative}
+  .rota-unified #formPage .ge-menu summary {list-style:none;cursor:pointer}
+  .rota-unified #formPage .ge-menu summary::-webkit-details-marker {display:none}
+  .rota-unified #formPage .ge-menu-options {
+    position:absolute;z-index:2;inset-inline-end:0;top:calc(100% + 7px);min-width:144px;
+    display:grid;gap:var(--sp-1);background:var(--ge-panel);border:1px solid var(--ge-border);
+    border-radius:var(--r-lg);padding:5px;box-shadow:0 10px 26px var(--paint-rgb-0-0-0-14);
+  }
+  .rota-unified #formPage .ge-actions .btn {margin:0;min-height:35px;padding:7px 10px;white-space:normal}
+  .rota-unified #formPage .ge-core-grid {display:grid;grid-template-columns:minmax(0,2.2fr) minmax(235px,1fr);gap:var(--sp-3);align-items:start}
+  .rota-unified #formPage .ge-core-grid>* {min-width:0}
+  .rota-unified #formPage .ge-main,
+  .rota-unified #formPage .ge-summary-card {margin:0;padding:14px;border-radius:var(--r-lg)}
+  .rota-unified #formPage .ge-summary-card {padding:2px var(--sp-3)}
+  .rota-unified #formPage .ge-section-title {
+    display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:var(--sp-1) var(--sp-3);margin:0 0 var(--sp-3);
+  }
+  .rota-unified #formPage .ge-section-title h2 {font-size:var(--fs-base);margin:0}
+  .rota-unified #formPage .ge-section-title>span {color:var(--ge-muted);font-size:var(--fs-xs);font-variant-numeric:tabular-nums}
+  .rota-unified #formPage .editor-grid {gap:9px}
+  .rota-unified #formPage .ge-summary-card .editor-details {border:0;border-radius:0;box-shadow:none;margin:0;padding:0;background:none}
+  .rota-unified #formPage .ge-summary-card .editor-details+.editor-details {border-top:1px solid var(--ge-border)}
+  .rota-unified #formPage :is(.ge-secondary,.ge-summary-card) summary {
+    display:flex;align-items:center;gap:7px;min-height:43px;margin:0;padding:7px 0;cursor:pointer;list-style:none;
+  }
+  .rota-unified #formPage :is(.ge-secondary,.ge-summary-card) summary::-webkit-details-marker {display:none}
+  .rota-unified #formPage .ge-secondary {margin-top:10px;border-top:1px solid var(--ge-border)}
+  .rota-unified #formPage .ge-secondary .details-body {padding:3px 0 0}
+  .rota-unified #formPage .ge-summary-card .details-body {padding:2px 0 10px}
+  .rota-unified #formPage .ge-summary-card .pax-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .rota-unified #formPage .ge-summary-card .section-icon {display:none}
+  .rota-unified #formPage :is(.ge-summary,.notes-state) {min-width:0;margin-inline-start:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ge-muted);font-size:var(--fs-xs)}
+  .rota-unified #formPage .ge-summary-card .editor-total {margin-inline-start:auto;padding:0;background:none;border:0;white-space:nowrap}
+  .rota-unified #formPage .ge-summary-card .editor-total strong {font-size:var(--fs-sm)}
+  .rota-unified #formPage .details-chevron {flex:none}
+  .rota-unified #formPage :is(.ge-main,.ge-summary-card) .field {font-size:var(--fs-xs);gap:var(--sp-1)}
+  .rota-unified #formPage :is(.ge-main,.ge-summary-card) .field :is(input:not([type=checkbox]),select) {min-height:36px;padding-block:6px}
+  .rota-unified #formPage .group-code-field {min-width:0}
+  .rota-unified #formPage .ops-space {gap:0;margin-top:14px;border:1px solid var(--ge-border);background:var(--ge-panel);border-radius:var(--r-lg);padding:var(--sp-3);min-width:0}
+  .rota-unified #formPage .ge-plan-title {padding:0 2px;margin-bottom:9px}
+  .rota-unified #formPage .ops-nav {border:0;padding:0 0 var(--sp-2);margin:0 0 10px;box-shadow:none;border-bottom:1px solid var(--ge-border);border-radius:0;min-width:0}
+  .rota-unified #formPage .ops-panel {padding:0;margin:0;border:0;box-shadow:none;min-width:0}
+  .rota-unified #formPage .ops-tab {font-size:var(--fs-xs);gap:5px}
+  .rota-unified #formPage .ge-tab-count {min-width:1.2em;text-align:center;padding:1px var(--sp-1);border-radius:var(--r-sm);font-size:var(--fs-xs);background:color-mix(in srgb,currentColor 11%,transparent);font-variant-numeric:tabular-nums}
+  .rota-unified #formPage .ops-head {gap:6px 10px}
+  .rota-unified #formPage .ops-head h2 {font-size:var(--fs-base)}
+  .rota-unified #formPage .ge-plan-totals {margin:var(--sp-2) 2px 0;overflow-wrap:anywhere}
+  .rota-unified #formPage .ops-item {min-width:0;box-shadow:none;gap:var(--sp-2);padding:10px;border-radius:var(--r-lg)}
+  .rota-unified #formPage :is(.ops-row-head,.ops-item,.day-card) :is(strong,small) {overflow-wrap:anywhere}
+  @media(max-width:768px) {
+    .rota-unified #formPage .ge-core-grid {grid-template-columns:minmax(0,1fr)}
+  }
+  @media(max-width:480px) {
+    .rota-unified #formPage .ge-actionbar {flex-direction:column;align-items:stretch;padding:6px var(--sp-2);gap:3px}
+    .rota-unified #formPage .ge-actions .btn,.rota-unified #formPage :is(.ge-main,.ge-summary-card) .field :is(input:not([type=checkbox]),select) {min-height:44px}
+    .rota-unified #formPage .ge-actions .btn {font-size:var(--fs-xs);padding-inline:var(--sp-2)}
+    .rota-unified #formPage .ge-main-fields>* {grid-column:1/-1}
+    .rota-unified #formPage .ge-main,.rota-unified #formPage .ops-space {padding:10px}
+    .rota-unified #formPage .ops-nav {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;overflow:visible}
+    .rota-unified #formPage .ops-tab {min-width:0;min-height:44px;white-space:normal;justify-content:center}
+    .rota-unified #formPage .ops-tab svg {display:none}
+    .rota-unified #formPage .ops-head {flex-wrap:wrap}
+    .rota-unified #formPage .ops-item .field :is(input,select,textarea) {min-height:44px}
+  }
+}
+@media screen and (min-width:480px) {
+  .rota-unified #formPage .ge-main-fields .col-5 {grid-column:span 5}
+  .rota-unified #formPage .ge-main-fields .col-7 {grid-column:span 7}
+}
+
+@media screen {
+  .rota-unified #formPage .ge-pax-summary {display:flex;gap:var(--sp-1) 9px;flex-wrap:wrap;justify-content:flex-end;white-space:normal;text-align:end}
+  .rota-unified #formPage .ge-pax-summary b,.rota-unified #formPage .ge-pax-summary strong {color:var(--ge-text);font-variant-numeric:tabular-nums}
+  .rota-unified #formPage .ge-booking {min-width:0;border:1px solid var(--ge-border);border-radius:var(--r-lg)}
+  .rota-unified #formPage .ge-booking>summary {display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:6px var(--sp-3);cursor:pointer;list-style:none;padding:9px 11px;min-height:44px}
+  .rota-unified #formPage .ge-booking>summary::-webkit-details-marker {display:none}
+  .rota-unified #formPage .ge-booking>summary::after {content:'▾';color:var(--ge-muted)}
+  .rota-unified #formPage .ge-booking[open]>summary::after {transform:rotate(180deg)}
+  .rota-unified #formPage .ge-booking>summary :is(span,small) {color:var(--ge-muted);font-size:var(--fs-xs);overflow-wrap:anywhere}
+  .rota-unified #formPage .ge-booking .ops-item {border:0;border-top:1px solid var(--ge-border);border-radius:0 0 var(--r-md) var(--r-md)}
+  .rota-unified #formPage .ge-booking .ops-row-head {justify-content:flex-end}
+  @media (max-width:480px) {
+    .rota-unified #formPage .ge-actionbar {position:static;backdrop-filter:none}
+    .rota-unified #formPage .ge-booking>summary {grid-template-columns:minmax(0,1fr) auto auto;gap:2px 7px}
+    .rota-unified #formPage .ge-booking>summary strong {grid-column:1/-1}
+  }
+}
+@media screen {
+  .rota-unified #formPage .ge-booking>summary strong {min-width:0;overflow-wrap:anywhere}
+}
+
+/* Review actions reuse the editor's common button styles and wrap on narrow screens. */
+.rota-unified #sourceConflictNote{display:grid;gap:var(--sp-3);padding:var(--sp-3);border:1px solid var(--border-strong);border-radius:var(--r-lg);background:var(--bg-card-soft);color:var(--text-1);overflow-wrap:anywhere;min-width:0}
+.ge-review-row,.ge-review-picker{display:grid;gap:var(--sp-2);min-width:0}
+.ge-review-row p,#sourceConflictNote details p{margin:0;color:var(--text-1);font-size:var(--fs-sm)}
+.ge-review-choice{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-1);padding:var(--sp-2);border:1px solid var(--border);border-radius:var(--r-md);min-width:0}
+.ge-review-choice select{width:100%;max-width:100%;min-width:0;min-height:44px;color:var(--text-1);background:var(--bg-card);border:1px solid var(--border-strong)}
+.ge-review-row .btn{justify-self:start;min-height:44px;max-width:100%;white-space:normal}
+#sourceConflictNote details{min-width:0;color:var(--text-1);padding:var(--sp-2);border-radius:var(--r-md);background:var(--bg-card)}
+#sourceConflictNote summary{cursor:pointer;font-weight:650;color:var(--text-1)}

@@ -1,0 +1,22 @@
+/* Shared, scoped additions, loaded on both rendering paths. */
+.rota-shell-header a{text-decoration:none}
+.rota-shell-header .nav-pill.active{background:var(--pill-active-bg);color:var(--pill-active-text)}
+.rota-shell-header .tools-island{margin-left:auto}
+.rota-shell-header .nav-island{min-width:0}
+.rota-shell-header .nav-pill{flex:none}
+.rota-shell-header [hidden]{display:none}
+@media(max-width:1280px){.rota-shell-header .floating-header{flex-wrap:wrap}.rota-shell-header .nav-island{order:3;width:100%}}
+@media(max-width:768px){.rota-shell-header .floating-header{gap:var(--sp-2)}.rota-shell-header .nav-pill{min-height:38px}.rota-shell-header .tool-btn{padding-inline:var(--sp-2)}.rota-shell-header .tool-icon-btn{padding:0}.rota-shell-header .kbd{display:none}.rota-shell-header .brand-island{padding-right:11px}}
+@media print{.rota-shell-header{display:none !important}}
+@media(max-width:480px){.toolbar.toolbar input[type=search]{min-width:0;max-width:100%;width:100%}}
+
+/* Text-only menu; compact phones get two complete rows rather than clipped tabs. */
+.rota-shell-header .nav-island{gap:1px;justify-content:space-between}
+.rota-shell-header .nav-pill{justify-content:center;text-align:center}
+@media(max-width:768px){
+  .rota-shell-header .nav-island,.rota-unified .rota-shell-header .nav-island{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;overflow:visible;border-radius:var(--r-xl);min-height:0;
+  }
+  .rota-shell-header .nav-pill,.rota-unified .rota-shell-header .nav-pill{
+    padding:5px 2px;min-height:35px;width:100%;white-space:normal;line-height:1.14;font-size:var(--fs-xs);box-sizing:border-box;border-radius:var(--r-md)}
+}

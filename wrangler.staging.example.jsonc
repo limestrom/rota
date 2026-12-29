@@ -1,0 +1,18 @@
+{
+  // Özel hazırlık ortamı: yalnız kurgusal kayıt. wrangler.staging.jsonc olarak kopyala (Git'e girmez).
+  "name": "rota-hazirlik",
+  "main": "standalone/staging.mjs",
+  "compatibility_date": "2026-12-28",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "build": { "command": "npm run build" },
+  "vars": {
+    "ACCESS_TEAM_DOMAIN": "REPLACE.cloudflareaccess.com",
+    "ACCESS_AUD": "REPLACE_WITH_ACCESS_APPLICATION_AUD",
+    "ROTA_TEAM_OWNER_EMAIL": "REPLACE_WITH_OWNER_EMAIL"
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "rota-hazirlik", "database_id": "REPLACE_WITH_D1_DATABASE_ID", "migrations_dir": "migrations" }
+  ]
+}

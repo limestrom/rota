@@ -1,0 +1,73 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>Rota · Ortak işlem geçmişi</title>
+<style>
+body{font:var(--fs-base) var(--font);background:var(--bg-card);color:var(--text-1);margin:0}main{max-width:1050px;margin:auto;padding:var(--sp-6)}h1{font-size:var(--fs-3xl);margin-bottom:.4em}p{line-height:1.5}a{color:var(--blue)}.filters{display:flex;flex-wrap:wrap;gap:var(--sp-3);align-items:end}label{display:grid;gap:5px}input,select,button{font:inherit;color:inherit;background:var(--bg-card);padding:var(--sp-2);border:1px solid GrayText;border-radius:var(--r-md);max-width:100%}button{cursor:pointer}li{margin:.35em 0}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:9px;border-bottom:1px solid GrayText;overflow-wrap:anywhere}th{white-space:nowrap}.table{overflow:auto}small{display:block;margin-top:.3em}#edits,#legacy{padding:var(--sp-4)}.edit{border:1px solid var(--border-strong);border-radius:var(--r-lg);padding:var(--sp-3) var(--sp-4);margin:0 0 var(--sp-3)}.edit-head{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}.edit-head time{margin-left:auto;color:var(--text-2)}.edit-by{margin:4px 0 0;color:var(--text-2)}.edit ul{list-style:none;padding:0;margin:var(--sp-2) 0 0}.edit li{overflow-wrap:anywhere}.edit del{color:var(--text-2)}.edit ins{text-decoration:none;font-weight:600}[hidden]{display:none!important}</style>
+<main><a href="/#operasyon-masasi">← Plan</a><h1>İşlem geçmişi</h1>
+<section id="edits" hidden><p>Her ekleme, değişiklik ve silme; kim, ne zaman, neyi neye çevirmiş. Bu kayıtlar programdan değiştirilemez veya silinemez.</p>
+<div class="filters"><label>Kişi<select id="eActor"><option value="">Herkes</option></select></label><label>Bölüm<select id="eArea"><option value="">Tümü</option></select></label><label>Ara<input id="eText" type="search" maxlength="100" placeholder="Grup, otel, plaka…"></label><label>Başlangıç<input id="eFrom" type="date"></label><label>Bitiş<input id="eTo" type="date"></label></div>
+<p id="eStatus" role="status">Yükleniyor…</p><div id="eRows"></div><p><button id="eMore" type="button" hidden>Daha eski kayıtlar</button></p></section>
+<section id="legacy" hidden><p>Transfer değişiklikleri, program ve saha kayıtlarının son güncellemesi ve kayda girilmiş teyit saatleri. Tüm işlemleri kapsamaz; teyit saati sistemdeki kayıt zamanı değildir.</p>
+<div class="filters"><label>Kaynak<select id="source"><option value="">Tümü</option></select></label><label>Grup ara<input id="group" type="search"></label><label>Başlangıç<input id="from" type="date"></label><label>Bitiş<input id="to" type="date"></label><button id="refresh">Yenile</button></div>
+<ul id="warnings"></ul><p id="status" role="status">Yükleniyor…</p><div class="table"><table aria-label="Ortak işlem geçmişi"><thead><tr><th>İstanbul saati</th><th>Grup</th><th>İşlem</th><th>Kaydeden</th><th>Kaynak</th></tr></thead><tbody id="rows"></tbody></table></div><p><button id="more" hidden>Daha fazla göster</button></p></section></main>
+<script>
+const el=id=>document.getElementById(id), allowed=new Set(['/#gece-transferleri','/#program-saha','/#aylik-program']);
+const fmt=new Intl.DateTimeFormat('tr-TR',{timeZone:'Europe/Istanbul',dateStyle:'short',timeStyle:'short'});
+const iso=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'});
+let events=[],sources=new Map(),limit=50,loaded=false;
+function render(){
+ if(!loaded)return;
+ const source=el('source').value,query=el('group').value.trim().toLocaleLowerCase('tr'),from=el('from').value,to=el('to').value;
+ const filtered=events.filter(r=>{const day=iso.format(new Date(r.at));return (!source||source===r.source)&&(!query||r.group.toLocaleLowerCase('tr').includes(query))&&(!from||day>=from)&&(!to||day<=to);});
+ el('rows').replaceChildren();
+ for(const r of filtered.slice(0,limit)){
+   const tr=document.createElement('tr');
+   for(const value of [fmt.format(new Date(r.at)),r.group||'—',r.event,r.actor||'—']){const td=tr.insertCell();td.textContent=value;}
+   const note=document.createElement('small');note.textContent=r.meaning;tr.cells[2].append(note);
+   const s=sources.get(r.source),td=tr.insertCell();
+   if(s&&allowed.has(s.href)){const a=document.createElement('a');a.href=s.href;a.textContent=s.label;td.append(a);}
+   el('rows').append(tr);
+ }
+ el('more').hidden=filtered.length<=limit;
+ el('status').textContent=from&&to&&from>to?'Başlangıç tarihi bitişten sonra olamaz.':source&&sources.get(source)?.available===false?'Bu kaynak okunamadı.':!filtered.length?'Bu filtrelerle kayıt bulunamadı.':filtered.length+' kayıt · '+Math.min(limit,filtered.length)+' gösteriliyor';
+}
+async function load(){
+ el('refresh').disabled=true;el('status').textContent='Yükleniyor…';el('warnings').replaceChildren();el('rows').replaceChildren();loaded=false;el('more').hidden=true;
+ try{
+   const response=await fetch('/api/operation-history',{cache:'no-store'}),data=await response.json();
+   if(!Array.isArray(data.sources)||!Array.isArray(data.events))throw Error();
+   events=data.events;sources=new Map(data.sources.map(s=>[s.id,s]));
+   const prev=el('source').value;el('source').replaceChildren(new Option('Tümü',''));
+   for(const s of sources.values()){el('source').add(new Option(s.label,s.id));if(!s.available){const li=document.createElement('li');li.textContent=s.label+' okunamadı; diğer kaynakların sonuçları gösteriliyor.';el('warnings').append(li);}}
+   if(!response.ok)throw Error();
+   el('source').value=sources.has(prev)?prev:'';loaded=true;limit=50;render();
+ }catch{el('status').textContent='İşlem geçmişi şu an okunamadı. Tekrar yenileyebilirsin.';}
+ finally{el('refresh').disabled=false;}
+}
+for(const id of ['source','group','from','to'])el(id).addEventListener('input',()=>{limit=50;render();});
+el('more').onclick=()=>{limit+=50;render();};el('refresh').onclick=load;
+let last=0,ask=0;
+const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
+const choices=(select,rows)=>{const old=select.value;select.replaceChildren(select.options[0],...rows.map(([value,label])=>new Option(label,value)));select.value=rows.some(r=>r[0]===old)?old:'';};
+function editCard(r){
+ const card=node('article',null,'edit'),head=node('div',null,'edit-head'),time=node('time',fmt.format(new Date(r.at)));time.dateTime=r.at;
+ head.append(node('strong',r.target),node('span',r.area+' · '+r.action),time);card.append(head,node('p',r.name+(r.name===r.email?'':' · '+r.email),'edit-by'));
+ const line=c=>{const li=node('li',c.field+': ');if(c.from)li.append(node('del',c.from));if(c.from&&c.to)li.append(' → ');if(c.to)li.append(node('ins',c.to));else li.append(' (boşaltıldı)');return li;};
+ if(r.changes.length){const ul=node('ul');ul.append(...r.changes.slice(0,4).map(line));card.append(ul);
+  if(r.changes.length>4){const rest=node('details'),more=node('ul');more.append(...r.changes.slice(4).map(line));rest.append(node('summary',(r.changes.length-4)+' değişiklik daha'),more);card.append(rest);}}
+ return card;
+}
+async function edits(older=false){
+ const mine=++ask;el('eMore').disabled=true;if(!older)el('eStatus').textContent='Yükleniyor…';
+ try{
+  const q=new URLSearchParams({actor:el('eActor').value,area:el('eArea').value,q:el('eText').value.trim(),from:el('eFrom').value,to:el('eTo').value,...(older?{before:last}:{})});
+  const r=await fetch('/api/edit-history?'+q,{cache:'no-store'}),d=await r.json();if(!r.ok)throw Error();if(mine!==ask)return;
+  el('edits').hidden=!d.available;el('legacy').hidden=d.available;if(!d.available)return load();
+  choices(el('eActor'),d.people.map(p=>[p.email,p.name]));choices(el('eArea'),d.areas.map(a=>[a,a]));
+  if(!older)el('eRows').replaceChildren();el('eRows').append(...d.rows.map(editCard));last=d.rows.at(-1)?.id||last;
+  el('eMore').hidden=!d.more;const n=el('eRows').children.length;el('eStatus').textContent=n?n+(d.more?'+':'')+' kayıt':'Bu seçimle kayıt bulunamadı.';
+ }catch{if(mine===ask){el('edits').hidden=false;el('eStatus').textContent='İşlem kayıtları şu anda okunamadı. Sayfayı yenile.';}}
+ finally{el('eMore').disabled=false;}
+}
+let wait;for(const id of ['eActor','eArea','eText','eFrom','eTo'])el(id).addEventListener('input',()=>{clearTimeout(wait);wait=setTimeout(edits,id==='eText'?300:0);});
+el('eMore').onclick=()=>edits(true);el('eText').value=new URLSearchParams(location.search).get('ara')||'';edits();
+</script>
+</html>

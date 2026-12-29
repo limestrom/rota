@@ -1,0 +1,100 @@
+# Rota
+
+[English](README.en.md)
+
+Tur acenteleri için Türkçe operasyon programı. Gruplar, günlük program, bölge girişleri, havalimanı transferleri, araçlar, kontratlar, teyitler, grup finansı ve ekip tek yerde durur.
+
+![Rota ana ekranı: günün hareketleri, takvim ve uyarılar](docs/ana-ekran.jpg)
+
+Bu sayfadaki görüntüler ve depodaki bütün kayıtlar kurgusaldır.
+
+## Neler var
+
+- **Gruplar:** otel, uçuş, günlük program, opsiyonel satış, Excel ile alma ve verme, silineni 30 gün içinde geri alma
+- **Eksikler:** yaklaşan gruplarda rehber, araç, otel, transfer veya teyit eksiklerini tek listede gösterir
+- **Transferler ve araçlar:** çakışma denetimi, gece transferleri, vardiya devri
+- **Rehber ekranı:** rehber telefonunda yalnız kendi gruplarını görür ve sahadan bildirim gönderir
+- **Çok kişi, çok acente:** kişi başı hesap, davet bağlantısı, üç rol, kimin neyi değiştirdiğini gösteren kayıt
+- **Acenteye özel listeler:** bölgeler, turlar, havalimanları ve diğer seçenekler Ayarlar'dan değişir
+
+## Ekranlar
+
+| Gruplar | Eksikler |
+| --- | --- |
+| ![Grup listesi](docs/gruplar.jpg) | ![Eksik işler listesi](docs/eksikler.jpg) |
+| **Araçlar** | **Açık tema** |
+| ![Araç operasyonu ve çakışma uyarıları](docs/araclar.jpg) | ![Ana ekranın açık teması](docs/ana-ekran-acik.jpg) |
+
+<p>
+  <img src="docs/telefon-ana.jpg" width="260" alt="Telefonda ana ekran">
+  <img src="docs/telefon-rehber.jpg" width="260" alt="Telefonda rehber ekranı">
+</p>
+
+## Bilgisayarında dene
+
+[Node.js 24](https://nodejs.org) gerekir.
+
+```sh
+npm run setup
+npm run build
+npm start
+```
+
+`http://127.0.0.1:4173` adresini aç. Program örnek kayıtlarla, giriş sormadan açılır ve yalnız kendi bilgisayarından erişilir. Kayıtlar `.rota-data/rota.sqlite` dosyasında durur.
+
+## Cloudflare'de yayınla
+
+Program Cloudflare Workers üzerinde çalışır, kayıtları D1 veritabanında tutar. İki hazır yol var:
+
+| Yol | Ayar örneği | Giriş |
+| --- | --- | --- |
+| Tek şifreli deneme | `wrangler.example.jsonc` | Ortak demo şifresi. Gerçek müşteri verisi için kullanma. |
+| Ekip kullanımı | `wrangler.staging.example.jsonc` | Cloudflare Access ve isteğe bağlı kişi başı Rota hesabı |
+
+**Tek şifreli deneme**
+
+1. `npx wrangler login`
+2. `npx wrangler d1 create rota-demo`; ayar örneğini `wrangler.jsonc` adıyla kopyala ve verilen veritabanı kimliğini yaz.
+3. `npx wrangler d1 migrations apply DB --remote`
+4. `npx wrangler secret put ROTA_DEMO_PASSWORD` (en az 24 karakter)
+5. `npx wrangler deploy`; kullanıcı adı `demo`.
+
+**Ekip kullanımı**
+
+1. Cloudflare Access'te uygulamayı oluştur ve girecek kişileri belirle.
+2. Ayar örneğini `wrangler.staging.jsonc` adıyla kopyala ve `REPLACE` yazan yerleri doldur. Rota hesapları için `vars` içine `"ROTA_ACCOUNTS": "1"` ekle.
+3. Şemayı kur ve yayınla; komutlara `--config wrangler.staging.jsonc` ekle.
+4. `node scripts/acente-ac.mjs <kod> "<Acente adı>" <e-posta> <site adresi> <klasör>` komutu acenteyi açan SQL dosyasını ve yöneticinin tek kullanımlık bağlantısını hazırlar. SQL dosyasını `npx wrangler d1 execute DB --remote --file <dosya> --config wrangler.staging.jsonc` ile çalıştır.
+
+`wrangler.jsonc`, `wrangler.staging.jsonc`, `.rota-data/` ve `.env*` dosyaları Git dışında kalır. Şifre, bağlantı veya gerçek kayıt gönderme.
+
+## Güvenlik
+
+- Tarayıcı şifreyi göndermeden önce PBKDF2 ile işler; sunucu yalnız tuzlanmış özetini saklar.
+- Oturum ve davet anahtarları veritabanında yalnız özet olarak durur. Davet bağlantısı bir kez çalışır.
+- Hatalı girişler ağ adresine ve hesaba göre sınırlanır.
+- Yetkiler her istekte sunucuda denetlenir. Rehber yalnız kendisine açılan bilgiyi alır.
+- Her acentenin kaydı ayrı tutulur ve bu ayrım `tests/guvenlik.test.mjs` ile sınanır.
+
+v1.0.0 öncesinde kod yapay zekâ yardımıyla incelendi. Bağımsız bir güvenlik denetimi yapılmadı. Açık bildirmek için: [SECURITY.md](SECURITY.md).
+
+## Bilinen sınırlar
+
+- Rota e-posta veya mesaj göndermez; davet bağlantısını yönetici iletir.
+- Otomatik yedek yoktur. Gerçek kullanımda D1 yedeğini kendin planla.
+- Çevrimdışı çalışmaz. Arayüz Türkçedir; menü ve başlıkların bir kısmı yedi dilde daha vardır.
+- Kişisel veri işleyeceksen aydınlatma ve saklama yükümlülükleri sana aittir.
+
+## Geliştirme
+
+Kaynak `worker/` ve `standalone/` içindedir. `dist/` derlemede üretilir; elle değiştirme. Ayrıntı: [PROJECT-GUIDE.md](PROJECT-GUIDE.md).
+
+```sh
+npm test
+```
+
+## Haklar
+
+© 2026 limestrom. Tüm hakları saklıdır.
+
+Ana ekrandaki Kapadokya çizimi Google Gemini ile üretildi. Figtree yazı tipi SIL Open Font License 1.1 ile dağıtılır: [lisans metni](worker/fonts/LICENSE-Figtree.txt).

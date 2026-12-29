@@ -1,0 +1,30 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rota · Eksikler</title>
+<style>.wrap{width:min(100% - 2rem,64rem);margin:auto;padding:1.4rem 0 3rem}.lead{color:var(--text-2)}.bar{display:flex;gap:.8rem;flex-wrap:wrap;align-items:end;margin:1rem 0}.bar label{display:grid;gap:.3rem;flex:1 1 11rem;max-width:18rem}.card{background:var(--bg-card);border:1px solid var(--border-strong);border-radius:var(--r-xl);margin:.8rem 0;padding:1rem}.card h2{margin:0;font-size:var(--fs-lg);overflow-wrap:anywhere}.card h2 a{color:inherit}.meta{color:var(--text-2);margin:.2rem 0 .6rem}.list{list-style:none;margin:0;padding:0}.list li{border-top:1px solid var(--border-strong)}.list a{display:grid;grid-template-columns:6.5rem minmax(0,1fr) auto;gap:.7rem;align-items:center;min-height:44px;padding:.45rem 0;color:inherit;text-decoration:none;overflow-wrap:anywhere}.list a:hover span{text-decoration:underline}.list b{color:var(--text-2);font-weight:600}.list time{white-space:nowrap}.urgent time{font-weight:700}.urgent time::before{content:"Acil · "}@media(max-width:480px){.list a{grid-template-columns:minmax(0,1fr) auto}.list a span{grid-column:1/-1;grid-row:2}}</style></head><body><main class="wrap">
+<h1>Eksikler</h1><p class="lead">Turda olan ve yaklaşan gruplarda tamamlanmamış işler. Bir satıra basınca düzelteceğin ekran açılır.</p>
+<div class="bar"><label>Önümüzdeki<select id="span"><option value="3">3 gün</option><option value="7" selected>7 gün</option><option value="14">14 gün</option><option value="30">30 gün</option></select></label><label>Konu<select id="kind"><option value="">Tümü</option></select></label><button type="button" id="again">Yenile</button></div>
+<p id="status" role="status">Denetleniyor…</p><p id="error" role="alert" class="warn"></p><div id="list"></div>
+</main><script>
+(()=>{
+const $=id=>document.getElementById(id);let data=null,turn=0;
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
+const day=v=>v.split('-').reverse().join('.');
+function draw(){
+  const kind=$('kind').value,groups=data.groups.map(g=>({...g,items:g.items.filter(i=>!kind||i.kind===kind)})).filter(g=>g.items.length),count=groups.reduce((n,g)=>n+g.items.length,0),urgent=groups.reduce((n,g)=>n+g.items.filter(i=>i.urgent).length,0);
+  $('status').textContent=count?groups.length+' grupta '+count+' eksik'+(urgent?' · '+urgent+' tanesi acil (bugün ve iki gün içinde)':'')+(kind?'':' · '+data.clear+' grup tamam'):kind?'Bu konuda eksik yok.':data.clear?'Eksik yok. '+data.clear+' grup tamam.':'Bu günlerde grup yok.';
+  $('error').textContent=data.failed.length?data.failed.join(', ')+' okunamadı; bu konulardaki eksikler listede yok.':'';
+  $('list').replaceChildren(...groups.map(g=>{
+    const card=el('article',null,'card'),head=el('h2'),link=el('a',g.name),list=el('ul',null,'list');link.href='/gruplar/'+g.id;head.append(link);
+    list.append(...g.items.map(i=>{const li=el('li',null,i.urgent?'urgent':''),a=el('a');a.href=i.href;a.append(el('b',data.kinds[i.kind]),el('span',i.text),el('time',day(i.date)));li.append(a);return li;}));
+    card.append(head,el('p',[g.displayName,day(g.arrival)+' – '+day(g.departure)].filter(Boolean).join(' · '),'meta'),list);return card;
+  }));
+}
+async function load(){
+  const mine=++turn;$('status').textContent='Denetleniyor…';$('error').textContent='';
+  try{
+    const r=await fetch('/api/check?sure='+$('span').value,{cache:'no-store'}),out=await r.json();if(mine!==turn)return;if(!r.ok)throw Error(out.error);
+    data=out;const old=$('kind').value;$('kind').replaceChildren(new Option('Tümü',''),...Object.entries(out.kinds).map(([k,v])=>new Option(v,k)));$('kind').value=old;draw();
+  }catch(e){if(mine!==turn)return;data=null;$('list').replaceChildren();$('status').textContent='';$('error').textContent=e.message||'Eksikler okunamadı.';}
+}
+$('span').onchange=load;$('again').onclick=load;$('kind').onchange=()=>data&&draw();load();
+})();
+</script></body></html>
