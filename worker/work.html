@@ -75,11 +75,11 @@ const vendor=(name,date,meal,status,menu='',price='',drinks='',payment='',note='
 function seed(){
   if(globalThis.rotaRealData)return {version:1,projects:[]};
   const date=new Date().toISOString().slice(0,10);
-  return {version:1,projects:[{id:'demo-project',name:'DEMO · Örnek Tur Operasyonu',type:'Özel tur',code:'DEMO-101',
-    start:date,end:date,pax:'24 misafir',regions:'İstanbul · Kapadokya',guide:'Örnek Rehber',phone:'',organization:'Rota Demo',
-    archived:false,group:'DEMO-101',rules:['Yalnızca kurgusal kayıtlar.'],notes:'Örnek çalışma alanı',emails:[],
-    team:[{id:'coordinator',name:'Demo Operasyon',role:'Koordinasyon',scope:'Örnek görev takibi',phone:''}],
-    vendors:[vendor('Örnek Restoran',date,'Öğle',AWAITING)],tasks:[task('Örnek otel teyidini tamamla','Demo Operasyon',date)]}]};
+  return {version:1,projects:[{id:'demo-project',name:'DEMO · Sample Tour Operation',type:'Özel tur',code:'DEMO-101',
+    start:date,end:date,pax:'24 misafir',regions:'Istanbul · Cappadocia',guide:'Sample Guide',phone:'',organization:'Rota Demo',
+    archived:false,group:'DEMO-101',rules:['Invented records only.'],notes:'Sample workspace',emails:[],
+    team:[{id:'coordinator',name:'Demo Operations',role:'Coordination',scope:'Sample task tracking',phone:''}],
+    vendors:[vendor('Sample Restaurant',date,'Öğle',AWAITING)],tasks:[task('Complete the sample hotel confirmation','Demo Operations',date)]}]};
 }
 function iso(date=new Date()){
  const pad=n=>String(n).padStart(2,'0');

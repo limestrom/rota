@@ -7,7 +7,7 @@ import {describe,auditStatement,auditReader} from './audit.mjs';
 import * as accounts from './accounts.mjs';
 import {shareLinks,readShare} from './paylasim.mjs';
 import {signInPage,invitePage,closedPage} from './giris.mjs';
-const publicFiles=new Set(['/assets/tokens.css','/assets/figtree-latin.woff2','/assets/figtree-latin-ext.woff2','/assets/manzara.webp','/assets/manzara-aksam.webp']);
+const publicFiles=new Set(['/assets/tokens.css','/assets/figtree-latin.woff2','/assets/figtree-latin-ext.woff2','/assets/manzara.webp','/assets/manzara-aksam.webp','/assets/english.js']);
 // same-origin, because no-referrer would blank the Origin of the sign-out form.
 const headers={'Cache-Control':'no-store','Referrer-Policy':'same-origin'};
 const json=(body,status=200,more={})=>secure(Response.json(body,{status,headers:{...headers,...more}}));

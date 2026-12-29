@@ -2,8 +2,13 @@
   const d=document, w=window;
   const attrs=[['data-rota-copy-title','title'],['data-rota-copy-placeholder','placeholder'],['data-rota-copy-aria','aria-label']];
   const lc=['en','es','pt','ja','zh-Hans','fr','de'];
+  // English is drawn by translate.js, which is loaded with the page; changing to or from it opens the page again.
+  let first;
   function setLanguage(){
     const lang=w.rotaPrefs?.get('interfaceLanguage')||'tr';
+    first??=lang;
+    if(lang!==first&&(w.rotaTranslated||lang==='en')){first=lang;return w.location.reload();}
+    if(lang==='en')return;
     const index=lc.indexOf(lang);
     const translate=key=>ROTA_INTERFACE_MESSAGES[key]?.[index]??key;
     for(const e of d.querySelectorAll('[data-rota-copy]')){

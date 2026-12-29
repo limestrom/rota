@@ -1,31 +1,38 @@
-# Rota: geliştirici rehberi
+# Rota: developer guide
 
-Depodaki bütün kayıtlar kurgusaldır.
+Every record in this repository is invented.
 
-## Nereden başlanır?
+## Where to start
 
-| Alan | Kaynak |
+| Area | Source |
 | --- | --- |
-| Adresler ve sunucu | `worker/server-head.js`, `worker/server-tail.js` |
-| Uygulama kabuğu ve menüleri | `worker/navigation.js`, `worker/unified-ui.js`, `worker/unified-client.js`, `worker/route-client.js` |
-| Ana ekran ve operasyon | `worker/reference-dashboard.*`, `worker/ui.html` |
-| Gruplar ve gün gün program | `worker/groups*.js`, `worker/groups.html` |
-| Bölge, Balon, Chios | `worker/region-design.*`, `worker/calendars-*.js` |
-| Transferler ve araçlar | `worker/transfer-*.js`, `worker/fleet-*.js` |
-| Kontratlar ve belgeler | `worker/contracts*`, `worker/docs*` |
-| Ayarlar ve diller | `worker/settings-workspace.js`, `worker/device-preferences.js`, `worker/interface-messages.json` |
-| Acenteye özel listeler | `worker/catalog*.js` |
-| Eksikler, silinen gruplar | `worker/check*`, `worker/trash.js` |
-| Hesaplar, acenteler, düzenleme kaydı | `standalone/site.mjs`, `standalone/accounts.mjs`, `standalone/audit.mjs` |
-| Renk, yazı ve ortak görünüm | `worker/tokens.css`, `worker/design-system.css` |
-| Yerel ve çevrimiçi çalışma | `standalone/local.mjs`, `standalone/cloudflare.mjs`, `standalone/storage.mjs` |
+| Addresses and server | `worker/server-head.js`, `worker/server-tail.js` |
+| App shell and menus | `worker/navigation.js`, `worker/unified-ui.js`, `worker/unified-client.js`, `worker/route-client.js` |
+| Home screen and operations | `worker/reference-dashboard.*`, `worker/ui.html` |
+| Groups and day-by-day programme | `worker/groups*.js`, `worker/groups.html` |
+| Regions, balloon, Chios | `worker/region-design.*`, `worker/calendars-*.js` |
+| Transfers and vehicles | `worker/transfer-*.js`, `worker/fleet-*.js` |
+| Contracts and documents | `worker/contracts*`, `worker/docs*` |
+| Settings | `worker/settings-workspace.js`, `worker/device-preferences.js` |
+| Languages | `worker/translate.js`, `worker/english-messages.json`, `worker/interface-messages.json` |
+| Each agency's own lists | `worker/catalog*.js` |
+| Missing items, deleted groups | `worker/check*`, `worker/trash.js` |
+| Accounts, agencies, change log | `standalone/site.mjs`, `standalone/accounts.mjs`, `standalone/audit.mjs` |
+| Colour, type and shared look | `worker/tokens.css`, `worker/design-system.css` |
+| Running locally and online | `standalone/local.mjs`, `standalone/cloudflare.mjs`, `standalone/storage.mjs` |
 
-Node.js 24 gerekir. İlk kez `npm run setup`, kaynak her değiştiğinde `npm run build`, açmak için `npm start` çalıştır. `scripts/build.mjs`, `worker/` içindeki dosyaları tek programda birleştirip `dist/server/index.js` dosyasını yazar. Yeni bir kaynak dosyası eklersen oradaki listeye de ekle.
+You need Node.js 24. Run `npm run setup` once, `npm run build` whenever the source changes and `npm start` to open the program. `scripts/build.mjs` joins the files in `worker/` into one program and writes `dist/server/index.js`. If you add a source file, add it to the list there too.
 
-Yeni örnekler açıkça uydurma olmalı: DEMO kodları, `.invalid` e-posta alanı, yapay personel ve işletme isimleri. Gerçek kaynak URL'si, hesap bilgisi veya sır commit'leme. Yerel SQLite dosyası Git dışında kalır.
+New examples must be clearly invented: DEMO codes, `.invalid` e-mail addresses, made-up staff and business names. Never commit a real source URL, account details or a secret. The local SQLite file stays out of Git.
 
-Giriş ve deneme sınırı `standalone/auth.mjs`, güvenlik başlıkları `standalone/runtime.mjs`, `/api/state` ve `/api/projects` yazma kontrolleri `worker/server-tail.js` içindedir. `/api/state` mevcut bir grupta yalnız rehber, araç, not, program, kontrol kutuları ve rota alanlarını değiştirir; ekrana yeni alan eklersen `guardGroupFields` listesine de ekle.
+## Languages
 
-Herkese açık demo `standalone/demo.mjs` içindedir: her ziyaretçiye `demo-` ile başlayan ayrı bir acente açar, hesap işlemlerini kapatır, boyutu sınırlar; `standalone/cloudflare-demo.mjs` bunu yayınlar ve saatte bir eski kopyaları siler. Giriş dosyasından yalnız işlev veya varsayılan nesne dışa aktar; Workers sabitleri kabul etmez.
+Texts in the source are Turkish. `worker/translate.js` shows them in English before the browser paints them, using `worker/english-messages.json`; stored records do not change. A key may hold a changing part: `"{} grup": "{} groups"`. When you add a text to a screen, add its English line as well. If one Turkish word needs a second English one, set `data-rota-english` on the element. Mark parts with a language of their own, such as printed letters, with `translate="no"`. The other languages cover only the menus, from `worker/interface-messages.json`. The demo records are written in English and shown in Turkish through `worker/demo-turkish.json`.
 
-Özel hazırlık ortamı `standalone/staging.mjs` ile açılır: ortak parola yerine Cloudflare Access imzası (`standalone/access.mjs`) doğrulanır. Sınamalar `npm test` ile çalışır.
+## Rules worth knowing
+
+Sign-in and its limits are in `standalone/auth.mjs`, security headers in `standalone/runtime.mjs`, and the write checks of `/api/state` and `/api/projects` in `worker/server-tail.js`. On an existing group, `/api/state` changes only the guide, vehicle, notes, programme, check boxes and route; if you add a field to that screen, add it to `guardGroupFields` too.
+
+The public demo is in `standalone/demo.mjs`. It opens a separate agency starting with `demo-` for each visitor, closes the account actions and limits the size. `standalone/cloudflare-demo.mjs` publishes it and removes old copies every hour. Export only functions or the default object from that entry file; Workers does not accept constants.
+
+The private staging environment opens through `standalone/staging.mjs`, which checks the Cloudflare Access signature (`standalone/access.mjs`) instead of a shared password. Run the tests with `npm test`.

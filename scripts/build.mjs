@@ -80,6 +80,8 @@ const pages={
 const lowered=await build({stdin:{contents:read('design-system.css'),loader:'css'},write:false,charset:'utf8',target:['chrome105','safari15.4','firefox110'],logLevel:'warning'});
 const styles=join('map.css','header.css','unified-ui.css','reference-dashboard.css','groups-workspace.css','group-editor-theme.css','shell.css','components.css')+'\n'+lowered.outputFiles[0].text;
 const messages='const ROTA_INTERFACE_MESSAGES='+JSON.stringify(JSON.parse(read('interface-messages.json')))+';\n';
+// The whole program in another language: a dictionary and the code that applies it, loaded only when that language is chosen.
+const words=(file,language)=>'(()=>{const ROTA_WORDS='+JSON.stringify(JSON.parse(read(file)))+',ROTA_WORDS_LANGUAGE='+JSON.stringify(language)+';\n'+read('translate.js')+'})();\n';
 const navigation=read('navigation.js'),tabs=navigation.slice(navigation.indexOf('const rotaDashboardTabs'));
 const client=messages+tabs+'\n'+join('catalog.js','device-preferences.js','unified-client.js','route-client.js','interface-language.js');
 
@@ -91,7 +93,7 @@ const program=[
     'personal-tools-api.js','mobile-install.js','operation-history.js','groups-model.js','groups-api.js','trash.js','check-model.js','check-api.js','today-api.js','map-model.js','map-api.js','share-model.js','share-api.js','report-model.js','report-api.js','fleet-api.js','contracts-api.js'),
   ...Object.entries(pages).map(([name,html])=>constant(name,page(html))),
   constant('INSTALL_ICONS',Object.fromEntries([180,192,512].map(n=>['/rota-icon-'+n+'.png',base64('install-icons/'+n+'.png')]))),
-  constant('TOKEN_CSS',read('tokens.css')),constant('UNIFIED_CSS',styles),constant('UNIFIED_JS',client),
+  constant('TOKEN_CSS',read('tokens.css')),constant('UNIFIED_CSS',styles),constant('UNIFIED_JS',client),constant('ROTA_WORD_FILES',{'/assets/english.js':words('english-messages.json','en'),'/assets/demo-turkish.js':words('demo-turkish.json','tr')}),
   constant('ROTA_LANDSCAPES',Object.fromEntries(['manzara','manzara-aksam'].map(n=>['/assets/'+n+'.webp',base64('images/'+n+'.webp')]))),
   constant('ROTA_FONTS',Object.fromEntries(['figtree-latin','figtree-latin-ext'].map(n=>[n,base64('fonts/'+n+'.woff2')]))),
   messages,navigation,join('unified-ui.js','server-tail.js','linked-flight-review.js')

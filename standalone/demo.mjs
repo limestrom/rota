@@ -5,7 +5,7 @@ import {agencyPrefix,openSession,closeSession,readSession,secret} from './accoun
 import {site,html,problem,go,cookie,readCookie,shortBody} from './site.mjs';
 import {demoPage} from './giris.mjs';
 export const COPY_HOURS=24,MAX_COPIES=250,MAX_BODY=300000,MAX_COPY_SIZE=1200000,STARTS=10;
-export const roles={yonetici:'Deneme Yöneticisi',operasyon:'Deneme Operasyon',rehber:'Deneme Rehberi'};
+export const roles={yonetici:'Trial Manager',operasyon:'Trial Operations',rehber:'Trial Guide'};
 const address=(id,role)=>role+'@'+id+'.invalid';
 // Fixed length, so a copy's records can be found from the start of their key.
 const newId=()=>'demo-'+secret().slice(0,8);
@@ -27,12 +27,12 @@ async function newCopy(db,now=Date.now()){
   const id=newId(),at=new Date(now).toISOString(),guide=address(id,'rehber');
   const team={
     members:[{email:address(id,'operasyon'),role:'operator',groups:[]},{email:guide,role:'guide',groups:[1,7,9]}],
-    papers:[1,7,9].map(groupId=>({groupId,email:guide,text:groupId===7?'Örnek not: buluşma saatini gruba bir gün önce hatırlat.':'',released:true,program:true,updatedAt:at})),
+    papers:[1,7,9].map(groupId=>({groupId,email:guide,text:groupId===7?'Sample note: remind the group of the meeting time one day before.':'',released:true,program:true,updatedAt:at})),
     reports:[]
   };
   await db.batch([
     ...cleaning(db,MAX_COPIES-1,now),
-    db.prepare('INSERT INTO rota_agencies(id,name,owner_email,demo,created_at) VALUES(?,?,?,1,?)').bind(id,'Örnek Turizm',address(id,'yonetici'),at),
+    db.prepare('INSERT INTO rota_agencies(id,name,owner_email,demo,created_at) VALUES(?,?,?,1,?)').bind(id,'Sample Travel',address(id,'yonetici'),at),
     // Random values in place of a password: these accounts open only from the demo screen.
     ...Object.entries(roles).map(([role,name])=>db.prepare('INSERT INTO rota_users(email,agency_id,name,salt,key_hash,created_at) VALUES(?,?,?,?,?,?)').bind(address(id,role),id,name,secret(),secret(),at)),
     db.prepare('INSERT INTO rota_objects(k,value,etag) VALUES(?,?,?)').bind(agencyPrefix(id)+'rota-team-v1.json',JSON.stringify(team),crypto.randomUUID())

@@ -24,7 +24,7 @@ export function own(request,person=null){
   headers.delete('cookie');
   headers.set(prefixes[0],person?.id||'demo-owner');
   headers.set(prefixes[1],person?.email||demoOwner);
-  headers.set(prefixes[2],encodeURIComponent(person?.name||'Demo Operasyon'));
+  headers.set(prefixes[2],encodeURIComponent(person?.name||'Demo Operations'));
   headers.set(prefixes[3],'percent-encoded-utf-8');
   return new Request(request,{headers});
 }

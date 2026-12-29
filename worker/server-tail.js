@@ -305,6 +305,7 @@ async function rotaFetch(request,env){
   if(font)return new Response(rotaBytes(ROTA_FONTS[font[1]]),{headers:{'Content-Type':'font/woff2','Cache-Control':'private, max-age=31536000, immutable','X-Content-Type-Options':'nosniff'}});
   if(request.method==='GET'&&Object.hasOwn(ROTA_LANDSCAPES,url.pathname))return assetResponse(rotaBytes(ROTA_LANDSCAPES[url.pathname]),'image/webp');
   if(request.method==='GET'&&url.pathname==='/assets/unified.css')return assetResponse(UNIFIED_CSS,'text/css; charset=utf-8');
+  if(request.method==='GET'&&Object.hasOwn(ROTA_WORD_FILES,url.pathname))return assetResponse(ROTA_WORD_FILES[url.pathname],'text/javascript; charset=utf-8');
   if(request.method==='GET'&&url.pathname==='/assets/unified.js')return assetResponse(UNIFIED_JS,'text/javascript; charset=utf-8');
   if(url.pathname==='/hesabim'&&identity.accounts)return request.method==='GET'?rotaUnifiedView(ACCOUNT_HTML,url,identity):teamReply({error:'İşlem desteklenmiyor.'},405);
   if(identity.role==='guide'){

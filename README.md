@@ -1,48 +1,48 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/kapak-koyu.jpg">
-  <img src="docs/kapak-acik.jpg" alt="Rota: tur operasyonunun tamamı tek yerde">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/kapak-koyu-en.jpg">
+  <img src="docs/kapak-acik-en.jpg" alt="Rota: your whole tour operation in one place">
 </picture>
 
 # Rota
 
-[English](README.en.md)
+[Türkçe](README.tr.md)
 
-Tur acenteleri için Türkçe operasyon programı. Gruplar, günlük program, bölge girişleri, havalimanı transferleri, araçlar, kontratlar, teyitler, grup finansı ve ekip tek yerde durur.
+An operations program for tour agencies. It keeps groups, daily programmes, region arrivals, airport transfers, vehicles, contracts, confirmations, group finance and the team in one place. The interface is in English and Turkish; menus are also available in six other languages.
 
-**[Canlı demoyu dene](https://rota-demo.rota-v123-standalone.workers.dev)**: kayıt gerekmez. Yönetici, operasyon veya rehber olarak gir; sana özel deneme kopyası 24 saat sonra silinir.
+**[Try the live demo](https://rota-demo.rota-v123-standalone.workers.dev)**: no sign-up. Enter as manager, operations or guide; your own copy is deleted after 24 hours. It opens in English; you can switch to Turkish on the first screen or in Settings.
 
-![Rota ana ekranı: günün hareketleri, takvim ve uyarılar](docs/ana-ekran.jpg)
+![Rota home screen: today's movements, calendar and alerts](docs/ana-ekran.jpg)
 
-Bu sayfadaki görüntüler ve depodaki bütün kayıtlar kurgusaldır.
+Every record in this repository and in the pictures is invented.
 
-## Neler var
+## What it does
 
-- **Gruplar:** otel, uçuş, günlük program, opsiyonel satış, Excel ile alma ve verme, silineni 30 gün içinde geri alma
-- **Eksikler:** yaklaşan gruplarda rehber, araç, otel, transfer veya teyit eksiklerini tek listede gösterir
-- **Transferler ve araçlar:** çakışma denetimi, gece transferleri, vardiya devri
-- **Rehber ekranı:** rehber telefonunda yalnız kendi gruplarını görür, günün işlerini işaretler ve sahadan bildirim gönderir
-- **Çok kişi, çok acente:** kişi başı hesap, davet bağlantısı, üç rol, kimin neyi değiştirdiğini gösteren kayıt
-- **Tur haritası:** her grup o gün hangi şehirdeyse haritada orada durur
-- **Müşteri sayfası:** tur programı, gruba gönderilen özel bağlantıyla giriş yapmadan açılır. Yolcu, rehber, fiyat ve iç notlar bu sayfaya hiçbir zaman çıkmaz
-- **Raporlar:** aylara, şehirlere, acentelere ve rehberlere göre yolcu ve grup sayıları, Excel'e aktarma
-- **Acenteye özel listeler:** bölgeler, turlar, havalimanları ve diğer seçenekler Ayarlar'dan değişir
+- **Groups:** hotels, flights, daily programme, optional sales, Excel import and export, deleted groups can be restored for 30 days
+- **Missing items:** lists upcoming groups that still lack a guide, vehicle, hotel, transfer or confirmation
+- **Transfers and vehicles:** clash checks, night transfers, shift handover
+- **Guide screen:** guides see only their own groups on their phone, tick off the day's tasks and report back from the field
+- **Several people, several agencies:** personal accounts, invitation links, three roles, and a log of who changed what
+- **Tour map:** every group stands on the city it is in that day
+- **Customer page:** a tour programme opens without signing in, through a private link sent to the group. Passengers, guides, prices and internal notes never appear on it
+- **Reports:** passengers and groups by month, city, agency and guide, with export to Excel
+- **Each agency's own lists:** regions, tours, airports and other choices are edited in Settings
 
-## Ekranlar
+## Screens
 
-| Gruplar | Eksikler |
+| Groups | Missing items |
 | --- | --- |
-| ![Grup listesi](docs/gruplar.jpg) | ![Eksik işler listesi](docs/eksikler.jpg) |
-| **Araçlar** | **Açık tema** |
-| ![Araç operasyonu ve çakışma uyarıları](docs/araclar.jpg) | ![Ana ekranın açık teması](docs/ana-ekran-acik.jpg) |
+| ![Group list](docs/gruplar.jpg) | ![List of missing items](docs/eksikler.jpg) |
+| **Vehicles** | **Light theme** |
+| ![Vehicle operations with clash warnings](docs/araclar.jpg) | ![Home screen in the light theme](docs/ana-ekran-acik.jpg) |
 
 <p>
-  <img src="docs/telefon-ana.jpg" width="260" alt="Telefonda ana ekran">
-  <img src="docs/telefon-rehber.jpg" width="260" alt="Telefonda rehber ekranı">
+  <img src="docs/telefon-ana.jpg" width="260" alt="Home screen on a phone">
+  <img src="docs/telefon-rehber.jpg" width="260" alt="Guide screen on a phone">
 </p>
 
-## Bilgisayarında dene
+## Try it on your computer
 
-[Node.js 24](https://nodejs.org) gerekir.
+You need [Node.js 24](https://nodejs.org).
 
 ```sh
 npm run setup
@@ -50,66 +50,61 @@ npm run build
 npm start
 ```
 
-`http://127.0.0.1:4173` adresini aç. Program örnek kayıtlarla, giriş sormadan açılır ve yalnız kendi bilgisayarından erişilir. Kayıtlar `.rota-data/rota.sqlite` dosyasında durur.
+Open `http://127.0.0.1:4173`. Rota starts with example records, without a sign-in, and only your own computer can reach it. Records are kept in `.rota-data/rota.sqlite`.
 
-## Cloudflare'de yayınla
+## Publish it on Cloudflare
 
-Program Cloudflare Workers üzerinde çalışır, kayıtları D1 veritabanında tutar. Üç hazır yol var:
+Rota runs on Cloudflare Workers and stores its records in a D1 database.
 
-| Yol | Ayar örneği | Giriş |
+| Way | Example settings | Sign-in |
 | --- | --- | --- |
-| Tek şifreli deneme | `wrangler.example.jsonc` | Ortak demo şifresi. Gerçek müşteri verisi için kullanma. |
-| Herkese açık demo | `wrangler.demo.example.jsonc` | Giriş sormaz. Her ziyaretçiye 24 saatlik ayrı bir kurgusal kopya açar. |
-| Ekip kullanımı | `wrangler.staging.example.jsonc` | Cloudflare Access ve isteğe bağlı kişi başı Rota hesabı |
+| Demo with one password | `wrangler.example.jsonc` | One shared demo password. Do not use it for real customer data. |
+| Public demo | `wrangler.demo.example.jsonc` | No sign-in. Each visitor gets a separate copy with invented records for 24 hours. |
+| Team use | `wrangler.staging.example.jsonc` | Cloudflare Access, with optional personal Rota accounts |
 
-**Tek şifreli deneme**
+**Demo with one password**
 
 1. `npx wrangler login`
-2. `npx wrangler d1 create rota-demo`; ayar örneğini `wrangler.jsonc` adıyla kopyala ve verilen veritabanı kimliğini yaz.
+2. `npx wrangler d1 create rota-demo`, then copy the example settings to `wrangler.jsonc` and fill in the database id.
 3. `npx wrangler d1 migrations apply DB --remote`
-4. `npx wrangler secret put ROTA_DEMO_PASSWORD` (en az 24 karakter)
-5. `npx wrangler deploy`; kullanıcı adı `demo`.
+4. `npx wrangler secret put ROTA_DEMO_PASSWORD` (at least 24 characters)
+5. `npx wrangler deploy`. The user name is `demo`.
 
-**Herkese açık demo**
+**Public demo**
 
-Bilgisayarında `ROTA_DEMO=1 npm start` ile dene. Yayınlamak için yeni ve boş bir D1 veritabanı aç, ayar örneğini `wrangler.demo.jsonc` adıyla kopyala, sonra 3. ve 5. adımı `--config wrangler.demo.jsonc` ile çalıştır. Gerçek kayıtlarla aynı veritabanını kullanma.
+Try it on your computer with `ROTA_DEMO=1 npm start`. To publish it, create a new, empty D1 database, copy the example settings to `wrangler.demo.jsonc`, then run steps 3 and 5 with `--config wrangler.demo.jsonc`. Never point it at a database with real records.
 
-**Ekip kullanımı**
+**Team use**
 
-1. Cloudflare Access'te uygulamayı oluştur ve girecek kişileri belirle.
-2. Ayar örneğini `wrangler.staging.jsonc` adıyla kopyala ve `REPLACE` yazan yerleri doldur. Rota hesapları için `vars` içine `"ROTA_ACCOUNTS": "1"` ekle.
-3. Şemayı kur ve yayınla; komutlara `--config wrangler.staging.jsonc` ekle.
-4. `node scripts/acente-ac.mjs <kod> "<Acente adı>" <e-posta> <site adresi> <klasör>` komutu acenteyi açan SQL dosyasını ve yöneticinin tek kullanımlık bağlantısını hazırlar. SQL dosyasını `npx wrangler d1 execute DB --remote --file <dosya> --config wrangler.staging.jsonc` ile çalıştır.
+1. Create the application in Cloudflare Access and choose who may enter.
+2. Copy the example settings to `wrangler.staging.jsonc` and fill in every `REPLACE`. For Rota accounts, add `"ROTA_ACCOUNTS": "1"` to `vars`.
+3. Apply the migrations and deploy, adding `--config wrangler.staging.jsonc` to the commands.
+4. `node scripts/acente-ac.mjs <code> "<Agency name>" <email> <site address> <folder>` writes the SQL file that opens the agency and a single-use link for its manager. Run the SQL with `npx wrangler d1 execute DB --remote --file <file>`, again with `--config wrangler.staging.jsonc`.
 
-`wrangler.jsonc`, `wrangler.staging.jsonc`, `wrangler.demo.jsonc`, `.rota-data/` ve `.env*` dosyaları Git dışında kalır. Şifre, bağlantı veya gerçek kayıt gönderme.
+## Security
 
-## Güvenlik
+- The browser stretches the password with PBKDF2 before sending it; the server keeps only a salted hash.
+- Session and invitation keys are stored only as hashes. An invitation link works once.
+- Failed sign-ins are limited per network address and per account.
+- Roles are checked on the server for every request. A guide receives only what was opened for them.
+- Each agency's records are kept apart, and `tests/guvenlik.test.mjs` tests that separation.
 
-- Tarayıcı şifreyi göndermeden önce PBKDF2 ile işler; sunucu yalnız tuzlanmış özetini saklar.
-- Oturum ve davet anahtarları veritabanında yalnız özet olarak durur. Davet bağlantısı bir kez çalışır.
-- Hatalı girişler ağ adresine ve hesaba göre sınırlanır.
-- Yetkiler her istekte sunucuda denetlenir. Rehber yalnız kendisine açılan bilgiyi alır.
-- Her acentenin kaydı ayrı tutulur ve bu ayrım `tests/guvenlik.test.mjs` ile sınanır.
+The code was reviewed with AI assistance before v1.0.0. It has not had an independent security audit. To report a problem, see [SECURITY.md](SECURITY.md).
 
-v1.0.0 öncesinde kod yapay zekâ yardımıyla incelendi. Bağımsız bir güvenlik denetimi yapılmadı. Açık bildirmek için: [SECURITY.md](SECURITY.md).
+## Known limits
 
-## Bilinen sınırlar
+- Rota does not send e-mail or messages; the manager passes on the invitation link.
+- There is no automatic backup. Plan your own D1 backups for real use. D1 refuses a single statement over 100 KB, so large records are restored in pieces (see `tests/staging.test.mjs`).
+- It does not work offline.
+- Excel files, the guide cover and saved values such as meal or vehicle types keep their Turkish wording in the English interface.
+- If you process personal data, the legal duties are yours.
 
-- Rota e-posta veya mesaj göndermez; davet bağlantısını yönetici iletir.
-- Otomatik yedek yoktur. Gerçek kullanımda D1 yedeğini kendin planla. D1 100 KB’den uzun tek komutu kabul etmez; büyük kayıtlar parça parça geri yüklenir (örnek: `tests/staging.test.mjs`).
-- Çevrimdışı çalışmaz. Arayüz Türkçedir; menü ve başlıkların bir kısmı yedi dilde daha vardır.
-- Kişisel veri işleyeceksen aydınlatma ve saklama yükümlülükleri sana aittir.
+## Development
 
-## Geliştirme
+The source is in `worker/` and `standalone/`. The build writes `dist/`; do not edit it by hand. Run the tests with `npm test`. See the [developer guide](PROJECT-GUIDE.md).
 
-Kaynak `worker/` ve `standalone/` içindedir. `dist/` derlemede üretilir; elle değiştirme. Ayrıntı: [PROJECT-GUIDE.md](PROJECT-GUIDE.md).
+## Rights
 
-```sh
-npm test
-```
+© 2026 limestrom. All rights reserved.
 
-## Haklar
-
-© 2026 limestrom. Tüm hakları saklıdır.
-
-Ana ekrandaki Bodrum çizimi ve bu sayfanın başındaki İstanbul çizimi Google Gemini ile üretildi. Figtree yazı tipi SIL Open Font License 1.1 ile dağıtılır: [lisans metni](worker/fonts/LICENSE-Figtree.txt).
+The Bodrum drawing on the home screen and the Istanbul drawing at the top of this page were made with Google Gemini. The Figtree font is distributed under the SIL Open Font License 1.1: [licence text](worker/fonts/LICENSE-Figtree.txt).

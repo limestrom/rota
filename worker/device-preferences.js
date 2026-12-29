@@ -3,7 +3,7 @@
  const options=(...values)=>values,own=list=>rotaChoices(rotaCatalog(),list);
  const groups=[
   {id:'language',title:'Dil · Language',fields:[
-   ['interfaceLanguage','Site dili','Ana menü ve temel ekran öğeleri.','tr',options(['tr','Türkçe'],['en','English'],['es','Español'],['pt','Português'],['ja','日本語'],['zh-Hans','简体中文'],['fr','Français'],['de','Deutsch'])],
+   ['interfaceLanguage','Site dili','Menüler, ekranlar ve mesajlar.',globalThis.rotaDefaultLanguage||'tr',options(['tr','Türkçe'],['en','English'],['es','Español'],['pt','Português'],['ja','日本語'],['zh-Hans','简体中文'],['fr','Français'],['de','Deutsch'])],
   ]},
   {id:'appearance',title:'Görünüm ve Erişilebilirlik',fields:[
    ['theme','Tema','Açık, koyu veya cihazın görünümü.','dark',options(['dark','Koyu'],['light','Açık'],['system','Cihazı izle'])],

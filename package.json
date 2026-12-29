@@ -12,7 +12,7 @@
     "test": "npm run build && node --test tests/*.test.mjs"
   },
   "version": "1.0.0",
-  "description": "Tur acenteleri için operasyon programı: gruplar, transferler, bölge girişleri, araçlar, teyitler, finans ve ekip.",
+  "description": "Operations program for tour agencies: groups, transfers, regional visits, vehicles, confirmations, finance and team.",
   "devDependencies": {
     "esbuild": "0.25.12",
     "postcss": "8.5.35"

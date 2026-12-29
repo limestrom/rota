@@ -40,6 +40,8 @@ const rotaRealTexts=[
   ['DEMO-101</text>','GRUP-101</text>'],
   ['DEMO-118</text>','GRUP-118</text>']
 ];
+// Runs before anything is drawn, so a page never appears in one language and then changes to another. The demo opens in English.
+const rotaLanguageStart=real=>'<script>window.rotaDefaultLanguage="'+(real?'tr':'en')+'";(()=>{let l;try{l=JSON.parse(localStorage.getItem("rota-device-prefs-v1")||"{}").interfaceLanguage}catch{}l=l||window.rotaDefaultLanguage;const f=l==="en"?"english"'+(real?'':':l==="tr"?"demo-turkish"')+':"";if(f)document.write("<script src=\\"/assets/"+f+".js\\"><\\/script>")})()</script>';
 const teamEscape=value=>String(value).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function rotaUnifiedView(html,url,identity){
   const path=url.pathname;
@@ -50,13 +52,13 @@ function rotaUnifiedView(html,url,identity){
     :rotaNav.filter(item=>!item.owner||identity.role==='owner');
   const brand=identity.role==='guide'?'/rehber':'/';
   const makeLink=(item,tool=false)=>'<a data-rota-tab="'+item.key+'" href="'+item.url.replaceAll('&','&amp;')+'" class="'+
-    (tool?'rota-settings-link':'nav-pill'+(item.key===base?' active':''))+'"'+(item.key===base?' aria-current="page"':'')+'>'+item.label+'</a>';
+    (tool?'rota-settings-link':'nav-pill'+(item.key===base?' active':''))+'"'+(item.key===base?' aria-current="page"':'')+(item.english?' data-rota-english="'+item.english+'"':'')+'>'+item.label+'</a>';
   const settingsLinks=nav.filter(i=>i.more).map(i=>makeLink(i,true)).join('');
   const header='<header class="floating-header-wrap rota-shell-header" data-rota-base="'+base+'"><div class="floating-header">'+
     '<a class="brand-island" href="'+brand+'"><span class="brand-mark" aria-hidden="true"></span><span><span class="brand-title">rota</span><span class="brand-sub">'+(identity.agencyName?teamEscape(identity.agencyName):'Operasyon Kokpiti')+'</span></span></a>'+
     '<nav class="nav-island" aria-label="Ana menü"><span class="rota-nav-slider" aria-hidden="true"></span>'+nav.filter(i=>!i.more).map(i=>makeLink(i)).join('')+'</nav>'+
     '<div class="tools-island">'+(identity.role==='guide'?'':'<a class="tool-btn" href="/gruplar?ara=1">Ara</a>')+'<button type="button" class="tool-btn tool-icon-btn" data-rota-theme aria-label="Koyu tema">☾&#xFE0E;</button>'+(identity.accounts?'<a class="rota-profile" href="'+(identity.role==='guide'?'/hesabim':'/ayarlar?bolum=hesap')+'" aria-label="Hesabım" hidden>':'<div class="rota-profile" hidden>')+'<i aria-hidden="true"></i><span></span>'+(identity.accounts?'</a>':'</div>')+'</div></div></header>';
-  const skin='<link rel="icon" type="image/png" href="/rota-icon-192.png">'+(identity.catalogStored?'<script>window.rotaCatalogStored='+JSON.stringify(identity.catalogStored).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029')+'</script>':'')+(identity.realData?'<script>window.rotaRealData=true</script>':'')+'<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/figtree-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/figtree-latin-ext.woff2"><link data-rota-unified-css rel="stylesheet" href="/assets/unified.css"><script src="/assets/unified.js"></script>';
+  const skin=rotaLanguageStart(identity.realData)+'<link rel="icon" type="image/png" href="/rota-icon-192.png">'+(identity.catalogStored?'<script>window.rotaCatalogStored='+JSON.stringify(identity.catalogStored).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029')+'</script>':'')+(identity.realData?'<script>window.rotaRealData=true</script>':'')+'<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/figtree-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/figtree-latin-ext.woff2"><link data-rota-unified-css rel="stylesheet" href="/assets/unified.css"><script src="/assets/unified.js"></script>';
   const oldPaths={'bolge-girisi':'/bolge-girisi','chios':'/opsiyonel-turlar','balon':'/opsiyonel-turlar?tur=balon','operasyon-masasi':'/transferler','gece-transferleri':'/transferler?sekme=gece','vardiya-devir':'/transferler?sekme=devir','program-saha':'/transferler?sekme=saha','arac':'/arac','ayarlar':'/ayarlar','projeler':'/is-takibi','aylik-program':'/gruplar?view=operasyon'};
   const updateLinks=raw=>raw.replace(/href="(?:\/operasyon|\/)#([a-z-]+)"/g,(whole,key)=>oldPaths[key]?'href="'+oldPaths[key]+'"':whole);
   let page=updateLinks(html).replace('<!-- ROTA_SETTINGS_LINKS -->',()=>settingsLinks);
