@@ -1,28 +1,8 @@
 // Preview SVG text is illustrative only; the accessible settings labels are outside the SVGs.
     function rsArtTheme(mode) {
-      const dark = mode === 'dark';
-      const bg = dark ? '#0E1014' : '#F3F1EC';
-      const surf = dark ? '#161A23' : '#FFFFFF';
-      const elev = dark ? '#1F2430' : '#EFECE5';
-      const bd = dark ? '#2D3342' : '#DDD8CE';
-      const tx = dark ? '#F2ECE1' : '#1C1A17';
-      return `<svg viewBox="0 0 220 96" fill="none" aria-hidden="true">
-        <rect width="220" height="96" fill="${bg}"/>
-        <rect x="44" y="8" width="132" height="12" rx="6" fill="${surf}" stroke="${bd}"/>
-        <rect x="134" y="10.5" width="24" height="7" rx="3.5" fill="#D9823B" opacity=".55"/>
-        <rect x="10" y="27" width="46" height="60" rx="6" fill="${surf}" stroke="${bd}"/>
-        <rect x="15" y="34" width="36" height="8" rx="3" fill="#14B8A6" opacity=".45"/>
-        <rect x="15" y="46" width="30" height="5" rx="2" fill="#8B5CF6" opacity=".45"/>
-        <rect x="15" y="55" width="34" height="5" rx="2" fill="#F59E0B" opacity=".45"/>
-        <rect x="15" y="64" width="26" height="5" rx="2" fill="${elev}"/>
-        <rect x="62" y="27" width="148" height="26" rx="6" fill="${surf}" stroke="${bd}"/>
-        <rect x="69" y="33" width="44" height="14" rx="3.5" fill="#14B8A6" opacity=".45"/>
-        <rect x="118" y="33" width="41" height="14" rx="3.5" fill="#8B5CF6" opacity=".42"/>
-        <rect x="164" y="33" width="39" height="14" rx="3.5" fill="#F97316" opacity=".44"/>
-        <rect x="62" y="58" width="148" height="29" rx="6" fill="${surf}" stroke="${bd}"/>
-        <rect x="70" y="65" width="70" height="5" rx="2" fill="${tx}" opacity=".75"/>
-        <rect x="70" y="75" width="128" height="5" rx="2" fill="${elev}"/>
-      </svg>`;
+      const [bg,card,line,ink,mark]=mode==='dark'?['#121316','#1c1f24','#2f343c','#8d939d','#a9c4d4']:['#f2f2ef','#ffffff','#dcdeda','#8b8f94','#2c5266'];
+      const box=(x,y,w,h,fill,r=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`;
+      return `<svg viewBox="0 0 220 96" fill="none" aria-hidden="true">${box(0,0,220,96,bg,0)}${box(12,10,28,6,mark)}${box(62,8,96,10,card,5)}${box(66,10.5,24,5,mark)}${[12,80,148].map(x=>box(x,28,60,24,card,4)+box(x+7,34,24,4,ink,2)+box(x+7,42,34,5,mark,2)).join('')}${box(12,60,196,28,card,4)}${box(20,67,60,4,ink,2)}${box(20,77,150,3,line,1.5)}</svg>`;
     }
 
     function rsArtDoc(kind, lang) {
@@ -118,7 +98,7 @@ if(rsPrefs){
     const system=radioPills([['system','Cihazı izle']],rsPrefs.get('theme'),value=>writePreference('theme',value,'Tema'),'Otomatik tema');
     const buttons=['dark','light'].map((mode,i)=>{
       const b=document.createElement('button');b.type='button';b.className='rs-preview-card';
-      b.innerHTML=rsArtTheme(mode)+'<span><strong>'+['Koyu Tema (Kömür / Füme)','Açık Tema (Sıcak Taş)'][i]+'</strong><small>Aktif</small></span>';
+      b.innerHTML=rsArtTheme(mode)+'<span><strong>'+['Koyu','Açık'][i]+'</strong><small>Aktif</small></span>';
       b.onclick=()=>writePreference('theme',mode,'Tema');cards.append(b);return b;
     });
     function draw(){
@@ -201,7 +181,7 @@ if(rsPrefs){
       row.append(text,control);(primary&&!primary.includes(key)?advancedGrid:grid).append(row);
     }
     const foot=document.createElement('div'),reset=document.createElement('button');
-    foot.className='rp-actions';reset.className='secondary-button';reset.type='button';reset.textContent='Bu bölümün varsayılanlarına dön';
+    foot.className='rp-actions';reset.className='rs-reset';reset.type='button';reset.textContent='Bu bölümün varsayılanlarına dön';
     reset.onclick=()=>{
       try{
         rsPrefs.set(Object.fromEntries(group.fields.map(([k,,,v])=>[k,v])));
@@ -216,11 +196,18 @@ if(rsPrefs){
     const query=fold(search.value.trim()),terms=query.split(/\s+/);
     results.replaceChildren();results.hidden=!query;
     if(!query)return;
+    const places={account:'hesap şifre parola oturum çıkış ad soyad',data:'excel csv içe dışa aktar yedek kayıt',lists:'acente adı bölge tur liste şehir',team:'ekip rol yetki rehber'};
+    for(const [view,words] of Object.entries(places)){
+      const target=nav.querySelector('[data-rs-view="'+view+'"]');
+      if(!target||target.hidden||!terms.every(t=>fold(words+' '+target.textContent).includes(t)))continue;
+      const b=document.createElement('button');b.type='button';b.className='rs-link';b.textContent=target.textContent.trim();
+      b.onclick=()=>{target.click();search.value='';results.hidden=true};results.append(b);
+    }
     const matches=[...controls.values()].filter(row=>{
       const group=rsPrefs.groups.find(g=>g.id===row.group)?.title||'';
       return terms.every(t=>fold(row.label+' '+row.detail+' '+group).includes(t));
     });
-    if(!matches.length){const p=document.createElement('p');p.textContent='Bu aramaya uygun ayar yok.';results.append(p);return}
+    if(!matches.length&&!results.childElementCount){const p=document.createElement('p');p.textContent='Bu aramaya uygun ayar yok.';results.append(p);return}
     for(const row of matches){
       const b=document.createElement('button');b.type='button';b.className='rs-link';
       b.textContent=row.label;
@@ -234,4 +221,31 @@ if(rsPrefs){
       results.append(b);
     }
   };
+}
+// The address keeps the open section: /ayarlar?bolum=hesap
+{
+  const names={account:'hesap',appearance:'gorunum',notifications:'bildirimler',lists:'liste-ayarlari',team:'ekip',groups:'gruplar',calendar:'bolgeler',operations:'transferler',contracts:'kontratlar',docs:'belgeler',data:'veri'};
+  const tabs=[...rsRoot.querySelectorAll('.rs-rail [data-rs-view]:not([hidden])')],here=()=>new URL(location.href);
+  const onSettings=()=>activeSection==='settings'&&here().pathname.replace(/\/$/,'')==='/ayarlar';
+  let applied='';
+  // On a phone the sections are one sideways strip: keep the open one in view.
+  const centre=()=>requestAnimationFrame(()=>{
+    const tab=tabs.find(b=>b.getAttribute('aria-pressed')==='true'),rail=tab?.parentElement;
+    if(rail)rail.scrollLeft+=tab.getBoundingClientRect().left-rail.getBoundingClientRect().left-(rail.clientWidth-tab.offsetWidth)/2;
+  });
+  const follow=()=>{
+    const wanted=here().searchParams.get('bolum');
+    if(!onSettings())return;
+    centre();if(wanted==='listeler'){applied='yes';return}
+    const tab=tabs.find(b=>names[b.dataset.rsView]===wanted)||(applied?null:tabs[0]);
+    if(tab&&(tab.getAttribute('aria-pressed')!=='true'||!applied))tab.click();
+    applied='yes';
+  };
+  rsRoot.addEventListener('click',event=>{
+    const tab=event.target.closest('.rs-rail [data-rs-view]');
+    if(!tab||!onSettings())return;
+    const to=here();to.searchParams.set('bolum',names[tab.dataset.rsView]);history.replaceState(history.state,'',to);centre();
+  });
+  window.addEventListener('rota:navigation',follow);
+  follow();
 }

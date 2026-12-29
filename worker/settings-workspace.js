@@ -231,35 +231,3 @@ function rsApplyDataPrefs(changed){
  }
 }
 rsApplyDataPrefs();
-
-// Reference-design sandbox: these presets never drive exports or server permissions.
-{
-  const roles=['Yönetici','Operasyon','Rezervasyon','Salt Okunur'];
-  const checks=['İçe Aktar','Toplu Düzenle','Hassas Dışa Aktar','Kayıt Sil'];
-  const defaults=[[true,true,true,true],[true,true,false,false],[true,false,false,false],[false,false,false,false]];
-  let active=1;
-  const picked=$('rsPreviewRoles'), body=$('rsPreviewPermissions'), summary=$('rsPreviewExport');
-  const rows=[], selections=[], buttons=[];
-  function update(){
-    rows.forEach((row,i)=>{
-      row.classList.toggle('is-preview',i===active);
-      buttons[i].setAttribute('aria-pressed',String(i===active));
-    });
-    summary.textContent=roles[active]+' rolüyle dışa aktarma örneği: '+(selections[active][2].checked?'iletişim ve fiyat alanları seçilebilir.':'iletişim ve fiyat alanları gizli.');
-  }
-  roles.forEach((label,i)=>{
-    const b=document.createElement('button'),row=document.createElement('tr'),name=document.createElement('th');
-    b.type='button';b.textContent=label;b.onclick=()=>{active=i;update()};buttons.push(b);picked.append(b);
-    name.scope='row';name.textContent=label;row.append(name);
-    selections.push(checks.map((check,j)=>{
-      const cell=document.createElement('td'),input=document.createElement('input');
-      input.type='checkbox';input.checked=defaults[i][j];input.setAttribute('aria-label',label+' · '+check);input.onchange=update;
-      cell.append(input);row.append(cell);return input;
-    }));
-    rows.push(row);body.append(row);
-  });
-  $('rsPreviewReset').onclick=()=>{
-    active=1;selections.forEach((row,i)=>row.forEach((input,j)=>input.checked=defaults[i][j]));update();
-  };
-  update();
-}

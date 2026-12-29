@@ -1,24 +1,5 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rota · Hesabım</title>
-<style>.wrap{width:min(100% - 2rem,40rem);margin:auto;padding:1.4rem 0 3rem}.card{background:var(--bg-card);border:1px solid var(--border-strong);border-radius:var(--r-xl);margin:1rem 0;padding:1rem}.card h2{margin-top:0}form{display:grid;gap:.8rem}label{display:grid;gap:.3rem}.row{display:flex;gap:.65rem;flex-wrap:wrap}.lead{color:var(--text-2)}</style></head><body><main class="wrap">
-<h1>Hesabım</h1><p class="lead" id="who"></p><p id="status" role="status"></p><p id="error" role="alert" class="warn"></p>
-<section class="card"><h2>Adın</h2><p>Yaptığın düzenlemelerin yanında bu ad görünür.</p><form id="nameForm"><label>Ad soyad<input name="name" autocomplete="name" maxlength="120" required></label><div class="row"><button type="submit" class="primary">Adımı kaydet</button></div></form></section>
-<section class="card"><h2>Şifre değiştir</h2><form id="passForm"><input type="email" name="email" autocomplete="username" hidden><label>Şimdiki şifre<input name="current" type="password" autocomplete="current-password" maxlength="200" required></label><label>Yeni şifre (en az 10 karakter)<input name="next" type="password" autocomplete="new-password" minlength="10" maxlength="200" required></label><label>Yeni şifre tekrar<input name="again" type="password" autocomplete="new-password" maxlength="200" required></label><div class="row"><button type="submit" class="primary">Şifreyi değiştir</button></div></form></section>
-<section class="card"><h2>Oturum</h2><p>Telefonunu kaybettiysen veya ortak bir bilgisayarda açık bıraktıysan bütün cihazlardan çık.</p><div class="row"><button type="button" id="signOut">Çıkış yap</button><button type="button" id="signOutAll">Bütün cihazlardan çık</button></div></section>
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rota · Hesabım</title></head><body><main>
+<h1>Hesabım</h1><section class="card ac-card"><!-- ACCOUNT_PANEL --></section>
 </main><script>
-/* ACCOUNT_PROOF */
-(()=>{
-const $=id=>document.getElementById(id);let account={};
-async function call(path,body){const r=await fetch(path,{method:body?'POST':'GET',cache:'no-store',...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});const out=await r.json().catch(()=>({}));if(!r.ok)throw Error(out.error||'İşlem tamamlanamadı.');return out;}
-async function act(button,work,message){button.disabled=true;$('error').textContent='';$('status').textContent='';try{await work();$('status').textContent=message||'';}catch(e){$('error').textContent=e.message;}finally{button.disabled=false;}}
-const roles={owner:'Yönetici',operator:'Operasyon',guide:'Rehber'};
-async function load(){account=await call('/api/account');$('who').textContent=account.email+' · '+(roles[account.role]||'');$('nameForm').elements.name.value=account.displayName;$('passForm').elements.email.value=account.email;}
-$('nameForm').onsubmit=e=>{e.preventDefault();act(e.submitter,async()=>{await call('/hesap/ad',{name:e.target.elements.name.value});await load();},'Adın kaydedildi.');};
-$('passForm').onsubmit=e=>{e.preventDefault();const f=e.target.elements;act(e.submitter,async()=>{
-  if(f.next.value!==f.again.value)throw Error('İki yeni şifre aynı değil.');
-  await call('/hesap/sifre',{current:await rotaProof(account.email,f.current.value),proof:await rotaProof(account.email,f.next.value)});e.target.reset();f.email.value=account.email;
-},'Şifren değişti. Diğer cihazlardaki oturumların kapandı.');};
-$('signOut').onclick=e=>act(e.target,async()=>{await fetch('/hesap/cikis',{method:'POST'});location.replace('/giris');});
-$('signOutAll').onclick=e=>act(e.target,async()=>{await call('/hesap/oturumlari-kapat',{});location.replace('/giris');});
-load().catch(e=>{$('error').textContent=e.message;});
-})();
+/* ACCOUNT_CLIENT */
 </script></body></html>

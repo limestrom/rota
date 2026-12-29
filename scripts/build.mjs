@@ -17,10 +17,12 @@ const page=html=>/<\/head>/i.test(html)?html.replace(/<\/head>/i,tokens+'</head>
 const land=JSON.parse(read('turkiye.json'));
 const mapClient=fill('map-ui.js',{'/* MAP_DATA */null':JSON.stringify(land)});
 const projects=read('work.html').match(/^([\s\S]*)<script>([\s\S]*)<\/script>\s*$/);
+const accountClient=fill('account-ui.js',{'/* ACCOUNT_PROOF */':proofScript});
 const desk=fill('ui.html',{
   '/* DASHBOARD_MODEL */':read('dashboard-model.js'),
   '/* DASHBOARD_GROUPS_UI */':read('dashboard-groups-ui.js'),
-  '/* SETTINGS_WORKSPACE_CLIENT */':join('settings-workspace.js','preferences-settings.js','catalog-ui.js'),
+  '/* SETTINGS_WORKSPACE_CLIENT */':accountClient+'\n'+join('settings-workspace.js','preferences-settings.js','catalog-ui.js'),
+  '<!-- ACCOUNT_PANEL -->':read('account-panel.html'),
   '/* FLEET_STYLE */':read('fleet-design.css'),
   '<!-- FLEET_LAYOUT -->':read('fleet.html'),
   '/* FLEET_CLIENT */':fill('fleet-ui.js',{'/* FLEET_VIEWS */':read('fleet-views.js')}),
@@ -69,7 +71,7 @@ const pages={
   ASSISTANT_HTML:read('assistant.html'),
   PERSONAL_TOOLS_HTML:read('personal-tools.html'),
   INSTALL_HTML:read('mobile-install.html'),
-  ACCOUNT_HTML:fill('account.html',{'/* ACCOUNT_PROOF */':proofScript}),
+  ACCOUNT_HTML:fill('account.html',{'<!-- ACCOUNT_PANEL -->':read('account-panel.html'),'/* ACCOUNT_CLIENT */':accountClient}),
   OPERATION_HISTORY_HTML:read('operation-history.html'),
   GROUPS_HTML:groups
 };
