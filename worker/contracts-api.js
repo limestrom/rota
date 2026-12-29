@@ -18,10 +18,7 @@ async function contractsRequest(request,env,url,user,identity){
   if(!['owner','operator'].includes(identity.role))return reply({error:teamNoAccess},403);
   const key='rota-contracts-v1.json';
   try{
-    const object=await env.BUCKET.get(key),items=object?JSON.parse(await object.text()):env.ROTA_REQUIRE_DATA==='1'?[]:[
-      {...contractNormalize({kind:'restaurant',name:'Örnek Vadi Restoranı',city:'Kapadokya',menuName:'Örnek Menü A',meal:'Öğle',currency:'EUR',price:24,validFrom:demoDay(-3),validTo:demoDay(90)}),id:'demo-menu',archived:false},
-      {...contractNormalize({kind:'hotel',name:'Örnek Kıyı Oteli',city:'İstanbul',roomType:'Standart',board:'BB',currency:'EUR',singleRate:52,doubleRate:74,tripleRate:98,validFrom:demoDay(-3),validTo:demoDay(90)}),id:'demo-hotel',archived:false}
-    ];
+    const object=await env.BUCKET.get(key),items=object?JSON.parse(await object.text()):env.ROTA_REQUIRE_DATA==='1'?[]:demoContracts();
     if(!Array.isArray(items))return reply({error:'Kontrat veritabanı okunamadı.'},503);
     if(request.method==='GET')return reply({items,revision:object?.etag||'new'});
     if(!['POST','PUT','DELETE'].includes(request.method))return reply({error:'İşlem desteklenmiyor.'},405);
@@ -40,7 +37,7 @@ async function contractsRequest(request,env,url,user,identity){
       if(request.method==='DELETE')next[index]={...items[index],archived:true,updatedAt:now,updatedBy:actor};
       else {const value=contractNormalize(body.item,items[index]);if(!value)return reply({error:'Zorunlu alanları ve fiyat bilgilerini kontrol et.'},400);next[index]={...items[index],...value,archived:body.restore===true?false:items[index].archived,updatedAt:now,updatedBy:actor};}
     }
-    const saved=await env.BUCKET.put(key,JSON.stringify(next),{onlyIf:object?{etagMatches:object.etag}:{etagDoesNotMatch:'*'}});
+    const saved=await env.BUCKET.put(key,JSON.stringify(next),{start:demoStart(env,demoContracts),onlyIf:object?{etagMatches:object.etag}:{etagDoesNotMatch:'*'}});
     if(!saved)return reply({error:'Kontrat listesi eşzamanlı değişti. Yenileyip tekrar dene.',conflict:true},409);
     return reply({ok:true,items:next,revision:saved.etag});
   }catch{return reply({error:'Kontrat veritabanına ulaşılamadı.'},503)}

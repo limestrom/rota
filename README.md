@@ -91,7 +91,7 @@ v1.0.0 öncesinde kod yapay zekâ yardımıyla incelendi. Bağımsız bir güven
 ## Bilinen sınırlar
 
 - Rota e-posta veya mesaj göndermez; davet bağlantısını yönetici iletir.
-- Otomatik yedek yoktur. Gerçek kullanımda D1 yedeğini kendin planla.
+- Otomatik yedek yoktur. Gerçek kullanımda D1 yedeğini kendin planla. D1 100 KB’den uzun tek komutu kabul etmez; büyük kayıtlar parça parça geri yüklenir (örnek: `tests/staging.test.mjs`).
 - Çevrimdışı çalışmaz. Arayüz Türkçedir; menü ve başlıkların bir kısmı yedi dilde daha vardır.
 - Kişisel veri işleyeceksen aydınlatma ve saklama yükümlülükleri sana aittir.
 

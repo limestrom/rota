@@ -64,7 +64,7 @@ function calendarRegionDetails(records,groups,manual,overrides){
     if(group&&regionsByDay.get(group.id+'|'+row[0])?.size===1&&Array.isArray(group.operationalPlan?.days)){
       for(const event of group.operationalPlan.days){
         if(event.date!==row[0]||!['Restoran','Mağaza'].includes(event.type))continue;
-        const name=calendarText(event.title,100);if(!name)continue;
+        const name=calendarText(event.title,100);if(!name||name===event.meal)continue;
         const list=event.type==='Restoran'?restaurants:shops;
         if(!list.some(x=>key(x)===key(name)))list.push(name);
       }

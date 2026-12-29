@@ -4,8 +4,8 @@ async function fbRead(env,key,empty){
   const file=await env.BUCKET.get(key);
   return {value:file?JSON.parse(await file.text()):empty,revision:file?.etag||''};
 }
-async function fbSave(env,key,value,rev){
-  const saved=await env.BUCKET.put(key,JSON.stringify(value),{onlyIf:rev?{etagMatches:rev}:{etagDoesNotMatch:'*'}});
+async function fbSave(env,key,value,rev,start){
+  const saved=await env.BUCKET.put(key,JSON.stringify(value),{start:demoStart(env,start),onlyIf:rev?{etagMatches:rev}:{etagDoesNotMatch:'*'}});
   return saved?.etag||'';
 }
 function fbSummary(rows){
@@ -31,7 +31,7 @@ async function feedbackRequest(request,env,url,user,identity){
     const now=new Date().toISOString();
     if(url.pathname==='/api/rota-notices'){
       const key='rota-notices-v1.json',personal='rota-users/'+encodeURIComponent(user.id)+'/notice-read-v1.json';
-      const [records,read]=await Promise.all([fbRead(env,key,[]),fbRead(env,personal,[])]);
+      const [records,read]=await Promise.all([fbRead(env,key,demoOnly(env,demoNotices,[])),fbRead(env,personal,[])]);
       const view=()=>({revision:records.revision,canPublish:identity.role==='owner',
         rows:records.value.map(r=>({...r,read:read.value.includes(r.id)}))});
       if(!input)return teamReply(view());
@@ -42,12 +42,12 @@ async function feedbackRequest(request,env,url,user,identity){
         if(!title||!text)return fbProblem('Başlık ve duyuru metni gerekli.');
         if(records.value.length>=200)return fbProblem('Duyuru sınırına ulaşıldı.',413);
         records.value.unshift({id:crypto.randomUUID(),title,text,at:now});
-        records.revision=await fbSave(env,key,records.value,records.revision);
+        records.revision=await fbSave(env,key,records.value,records.revision,demoNotices);
         if(!records.revision)return stale();
       }else if(input.action==='read'){
         if(!records.value.some(r=>r.id===input.id))return fbProblem('Duyuru bulunamadı.',404);
         if(!read.value.includes(input.id)){
-          read.value.push(input.id);if(!await fbSave(env,personal,read.value,read.revision))return stale();
+          read.value.push(input.id);if(!await fbSave(env,personal,read.value,read.revision,()=>[]))return stale();
         }
       }else return fbProblem('İşlem desteklenmiyor.',400);
       return teamReply(view());
@@ -57,7 +57,7 @@ async function feedbackRequest(request,env,url,user,identity){
     if(!/^[1-9]\d{0,14}$/.test(groupId??''))return fbProblem('Geçerli grup seç.',400);
     const g=teamGroups(shared).find(r=>r.id===Number(groupId));
     if(!g)return fbProblem('Grup bulunamadı.',404);
-    const key='rota-feedback-v1/'+g.id+'.json',records=await fbRead(env,key,[]);
+    const key='rota-feedback-v1/'+g.id+'.json',records=await fbRead(env,key,demoOnly(env,()=>demoFeedback(shared.groups.find(r=>r.id===g.id)),[]));
     const view=()=>({group:g,revision:records.revision,rows:records.value,summary:fbSummary(records.value)});
     if(!input)return teamReply(view());
     if(input.revision!==records.revision)return stale();
@@ -76,7 +76,7 @@ async function feedbackRequest(request,env,url,user,identity){
       }else if(input.state==='open'&&row.followup!=='open'){row.followup='open';}
       else return fbProblem('İşlem veya kapanış notu geçersiz.');
     }else return fbProblem('İşlem desteklenmiyor.',400);
-    records.revision=await fbSave(env,key,records.value,records.revision);
+    records.revision=await fbSave(env,key,records.value,records.revision,()=>demoFeedback(shared.groups.find(r=>r.id===g.id)));
     return records.revision?teamReply(view()):stale();
   }catch{return fbProblem('Bu alana şu anda erişilemiyor.',503);}
 }

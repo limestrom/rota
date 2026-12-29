@@ -4,7 +4,7 @@ async function checkSources(env,shared){
   const failed=[],part=async(name,read)=>{try{return await read();}catch(error){console.error('Daily check source failed',name,error?.name||'Error');failed.push(name);return null;}};
   const [transfers,confirmations,reports]=await Promise.all([
     part('Transferler',async()=>transferVisibleItems(shared,(await readTransferBook(env)).book)),
-    part('Teyitler',async()=>{const o=await env.BUCKET.get('rota-confirmations-v1.json');return o?JSON.parse(await o.text()).records:[];}),
+    part('Teyitler',async()=>{const o=await env.BUCKET.get('rota-confirmations-v1.json');return o?JSON.parse(await o.text()).records:demoOnly(env,demoConfirmations,{records:[]}).records;}),
     part('Saha bildirimleri',async()=>(await readTeam(env)).state.reports)
   ]);
   return {transfers,confirmations,reports,failed};

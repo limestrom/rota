@@ -89,7 +89,7 @@ The code was reviewed with AI assistance before v1.0.0. It has not had an indepe
 ## Known limits
 
 - Rota does not send e-mail or messages; the manager passes on the invitation link.
-- There is no automatic backup. Plan your own D1 backups for real use.
+- There is no automatic backup. Plan your own D1 backups for real use. D1 refuses a single statement over 100 KB, so large records are restored in pieces (see `tests/staging.test.mjs`).
 - It does not work offline.
 - If you process personal data, the legal duties are yours.
 

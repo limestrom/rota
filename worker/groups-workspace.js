@@ -42,6 +42,8 @@ function renderMonths(){
   const title=month?gwMonthLabel.format(new Date(month+'-01T00:00:00Z')):'Tüm aylar';
   return '<button type="button" class="gw-month" data-gw-month="'+month+'" aria-pressed="'+(month===selectedMonth)+'">'+esc(title)+'</button>';
  }).join('');
+ const box=$('groupMonths'),on=box.querySelector('[aria-pressed=true]');
+ if(on)box.scrollLeft=on.offsetLeft-box.offsetLeft-(box.clientWidth-on.offsetWidth)/2;
 }
 function matching(){
  const q=gwCode($('q').value),from=$('from').value,to=$('to').value,archived=$('archived').checked,today=gwToday();

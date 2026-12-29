@@ -74,6 +74,9 @@ html.rota-unified:not(#_#_) {
     box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:2px;width:fit-content;max-width:100%;
     padding:3px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg-card-soft);box-shadow:none;overflow:visible;
   }
+  /* Months can be many: one line that scrolls sideways. */
+  & .gw-months:not(#_) { flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none; }
+  & .gw-months .gw-month { flex:none; }
   & :is(.gw-month,.ct-tab,.v-tab,.rd-segment button,.desk-tabs .filter-chip,.ops-tab,.bar[role=tablist] [role=tab],.actions > [data-view]) {
     box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;height:auto;margin:0;padding:0 var(--sp-3);
     border:1px solid transparent;border-radius:var(--r-sm);background:transparent;color:var(--text-2);box-shadow:none;
@@ -153,6 +156,8 @@ html.rota-unified:not(#_#_) {
 
   /* ---- Small status badges ---- */
   & :is(.status-chip,.tour-badge,.ct-status,.tag,.badge,#fleet .chip) { width:fit-content; border-radius:var(--r-pill);padding:3px 9px;font-size:var(--fs-xs);line-height:1.3;font-weight:600;border-style:solid;border-color:transparent;white-space:nowrap; }
+
+  & p.tag:not(#_) { white-space:normal;border-radius:var(--r-md); }
 
   /* ---- Menu bar ---- */
   & .rota-shell-header .brand-title { font-size:var(--fs-xl);font-weight:800;letter-spacing:-.02em; }

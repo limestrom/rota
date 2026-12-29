@@ -114,7 +114,9 @@ test('yedek ayrı ve boş veritabanına geri yüklenir',async()=>{
   const source=wrangler('d1','execute','DB','--local','--persist-to',storeA,'--json','--command','SELECT k,value,etag FROM rota_objects ORDER BY k');
   const rows=JSON.parse(source)[0].results,q=v=>"'"+v.replaceAll("'","''")+"'";
   assert.ok(rows.length>=3);
-  writeFileSync(file,rows.map(r=>`INSERT INTO rota_objects(k,value,etag) VALUES(${q(r.k)},${q(r.value)},${q(r.etag)});`).join('\n'));
+  // D1 refuses a statement over 100 KB, so a long record is restored in pieces.
+  const pieces=v=>v.match(/[\s\S]{1,20000}/gu);
+  writeFileSync(file,rows.map(r=>{const [first,...rest]=pieces(r.value);return [`INSERT INTO rota_objects(k,value,etag) VALUES(${q(r.k)},${q(first)},${q(r.etag)});`,...rest.map(p=>`UPDATE rota_objects SET value=value||${q(p)} WHERE k=${q(r.k)};`)].join('\n');}).join('\n'));
   wrangler('d1','migrations','apply','DB','--local','--persist-to',storeB);
   wrangler('d1','execute','DB','--local','--persist-to',storeB,'--yes','--file',file);
   await start(storeB);await check();

@@ -31,7 +31,8 @@ export function agencyBucket(db,{agency,prefix,actor},describe,statement){
       if(privateKey(name))return simple.put(key,value,options);
       if(typeof value!=='string')throw new TypeError('Expected JSON text');
       const old=await db.prepare(queries.get).bind(key).first(),c=options.onlyIf,tag=crypto.randomUUID();
-      const rows=describe(name,old?.value,value);
+      // `start` is what the screen showed before the first save, such as the demo's example records.
+      const rows=describe(name,old?.value??options.start,value);
       // Per-group files carry only the group number; the log should show its name.
       const group=rows.length&&name.match(/\/(\d+)\.json$/);
       if(group){

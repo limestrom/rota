@@ -5,7 +5,7 @@ const fleetTxt=(v,max)=>typeof v==='string'&&v.trim().length<=max?v.trim():null;
 async function fleetRequest(request,env,url,user,identity){
   if(!['owner','operator'].includes(identity.role))return groupReply({error:teamNoAccess},403);
   try{
-    const object=await env.BUCKET.get(fleetKey),book=object?JSON.parse(await object.text()):{vehicles:env.ROTA_REQUIRE_DATA==='1'?[]:[1,2,3].map(i=>({plate:'ÖRNEK ARAÇ '+i,driver:'Örnek Sürücü '+i,type:'Otobüs',cap:35+i,status:'Aktif'})),jobs:[]};
+    const object=await env.BUCKET.get(fleetKey),book=object?JSON.parse(await object.text()):{vehicles:env.ROTA_REQUIRE_DATA==='1'?[]:structuredClone(demoVehicles),jobs:[]};
     if(!Array.isArray(book.vehicles)||!Array.isArray(book.jobs))throw Error();
     const revision=object?.etag||'';
     if(request.method==='GET')return groupReply({...book,revision});
@@ -47,7 +47,7 @@ async function fleetRequest(request,env,url,user,identity){
       const value={id:j.id||crypto.randomUUID(),kind:j.kind,start:j.start,end:j.end,plate,pax:j.pax,...fields,status:j.cancelled?'İptal':j.kind==='Bakım'||j.kind==='Muayene'?'Servis dışı':j.kind==='İzin'?'İzin':plate||fields.supplier?'Planlandı':'Atanmamış'};
       if(i<0)book.jobs.push(value);else book.jobs[i]=value;
     }else return invalid();
-    const saved=await env.BUCKET.put(fleetKey,JSON.stringify(book),{onlyIf:revision?{etagMatches:revision}:{etagDoesNotMatch:'*'}});
+    const saved=await env.BUCKET.put(fleetKey,JSON.stringify(book),{start:demoStart(env,()=>({vehicles:demoVehicles,jobs:[]})),onlyIf:revision?{etagMatches:revision}:{etagDoesNotMatch:'*'}});
     return saved?groupReply({...book,revision:saved.etag}):stale();
   }catch{return groupReply({error:'Araç kayıtlarına şu anda erişilemiyor.'},503)}
 }

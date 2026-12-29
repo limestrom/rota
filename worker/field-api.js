@@ -7,7 +7,7 @@ async function fieldRequest(request,env,url,user){
   if(request.method==='PUT'&&request.headers.get('Origin')!==url.origin)return reply({error:'İstek doğrulanamadı.'},403);
   try{
     const key='rota-field-v1.json', previous=await env.BUCKET.get(key);
-    const records=previous?JSON.parse(await previous.text()):[],revision=previous?.etag||'';
+    const records=previous?JSON.parse(await previous.text()):demoOnly(env,demoField,[]),revision=previous?.etag||'';
     if(!Array.isArray(records))throw Error();
     if(request.method==='GET')return reply({records,revision});
     const raw=await request.text();
@@ -20,7 +20,7 @@ async function fieldRequest(request,env,url,user){
     if(!old&&records.length>=1000)return reply({error:'Saha kayıt listesi dolu.'},413);
     const now=new Date().toISOString();
     const next=[...records.filter(r=>r.id!==record.id),{...record,createdAt:old?.createdAt||now,updatedAt:now,updatedBy:user.displayName.slice(0,150)}];
-    const saved=await env.BUCKET.put(key,JSON.stringify(next),{onlyIf:revision?{etagMatches:revision}:{etagDoesNotMatch:'*'}});
+    const saved=await env.BUCKET.put(key,JSON.stringify(next),{start:demoStart(env,demoField),onlyIf:revision?{etagMatches:revision}:{etagDoesNotMatch:'*'}});
     if(!saved)return reply({error:'Liste başka bir sekmede değişti.'},409);
     return reply({records:next,revision:saved.etag});
   }catch{return reply({error:'Saha kayıtları şu an okunamıyor.'},503);}

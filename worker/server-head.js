@@ -13,21 +13,31 @@ const demoTours=[
   ['Kapadokya ve Akdeniz',21,0,['Kapadokya',3,'Konya',1,'Antalya',3],['Uçhisar Kalesi','Göreme Açık Hava Müzesi','Derinkuyu yeraltı şehri','Mevlana Müzesi','Kaleiçi','Aspendos','Serbest gün'],'vehicle'],
   ['Ege kıyıları',24,1,['İzmir',2,'Kuşadası',2,'Pamukkale',1,'Bodrum',2],['Kemeraltı','Bergama','Efes','Şirince','Travertenler','Bodrum Kalesi','Tekne gezisi'],null]
 ];
-const demoTourSeed=()=>demoTours.map(([displayName,pax,start,cities,days,missing],i)=>{
-  const id=7+i,arrival=demoDay(start),guide=missing==='guide'?'':'Örnek Rehber '+(4+i),vehicle=missing==='vehicle'?'':'Örnek Araç '+(4+i),hotels=[];
+const demoTourSeed=()=>demoTours.map(([displayName,pax,start,cities,days,missing],i)=>demoTour({id:7+i,displayName,pax,start,cities,days,
+  agency:'Örnek Seyahat '+(i%2+1),guide:missing==='guide'?'':'Örnek Rehber '+(4+i),vehicle:missing==='vehicle'?'':'Örnek Araç '+(4+i),driver:'Örnek Sürücü '+(4+i)}));
+function demoTour({id,displayName,pax,start,cities,days,agency,guide,vehicle,driver,lunch}){
+  const arrival=demoDay(start),hotels=[],at=n=>hotels.findLast(h=>h.checkIn<=demoDay(start+n));
   let night=start;
   for(let n=0;n<cities.length;n+=2){hotels.push({city:cities[n],hotel:cities[n]+' Örnek Otel',checkIn:demoDay(night),checkOut:demoDay(night+cities[n+1]),status:'Onaylı'});night+=cities[n+1];}
   const departure=demoDay(night),flights=[
-    {id:'1',kind:'Geliş',date:arrival,time:'09:10',flight:'DM'+(106+i),from:'IST Havalimanı',to:cities[0],greeter:guide},
-    {id:'2',kind:'Dönüş',date:departure,time:'18:40',flight:'DM'+(206+i),from:cities.at(-2),to:'IST Havalimanı',greeter:guide}
+    {id:'1',kind:'Geliş',date:arrival,time:'09:10',flight:'DM'+(99+id),from:'IST Havalimanı',to:cities[0],greeter:guide},
+    {id:'2',kind:'Dönüş',date:departure,time:'18:40',flight:'DM'+(199+id),from:cities.at(-2),to:'IST Havalimanı',greeter:guide}
   ];
-  return {id,name:'DEMO-'+(100+id),displayName,agency:'Örnek Seyahat '+(i%2+1),branch:'Rota Demo',market:'Demo',country:'TR',arrival,departure,pax,guide,vehicle,manual:true,groupType:'Series Group',status:'In Progress',
+  // Generated tours eat lunch at the region's restaurant; the detailed ones list their dinners.
+  const meal=n=>lunch?{time:'13:00',meal:'Öğle yemeği',title:at(n).city+' Örnek Restoran',location:at(n).city}:{time:'19:30',meal:'Akşam yemeği',title:'Akşam yemeği',location:at(n).hotel};
+  return {id,name:'DEMO-'+(100+id),displayName,agency,branch:'Rota Demo',market:'Demo',country:'TR',arrival,departure,pax,guide,vehicle,manual:true,groupType:'Series Group',status:'In Progress',
     checks:[true,true,true,true,true,true],itinerary:displayName+' kurgusal tur programı',notes:'Bu kayıt yalnızca demo içindir.',
-    ...(vehicle?{flightTransferRemaps:Object.fromEntries(flights.map(f=>[f.id,{offset:f.kind==='Geliş'?45:180,duration:60,status:'confirmed',vehicle,driver:'Örnek Şoför '+(1+i),contact:guide}]))}:{}),
-    operationalPlan:{flights,hotels,days:days.flatMap((title,n)=>[{linkId:'demo-'+id+'-'+n+'a',date:demoDay(start+n),time:n?'09:30':'12:30',type:'Tur',title,location:hotels.findLast(h=>h.checkIn<=demoDay(start+n)).city},
-      {linkId:'demo-'+id+'-'+n+'b',date:demoDay(start+n),time:'19:30',type:'Restoran',meal:'Akşam yemeği',title:'Akşam yemeği',location:hotels.findLast(h=>h.checkIn<=demoDay(start+n)).hotel}]),optionalTours:[]}};
-});
-const demoSeed=()=>[...demoCitySeed(),...demoTourSeed()];
+    ...(vehicle?{flightTransferRemaps:Object.fromEntries(flights.map(f=>[f.id,{offset:f.kind==='Geliş'?45:180,duration:60,status:'confirmed',vehicle,driver,contact:guide}]))}:{}),
+    operationalPlan:{flights,hotels,days:days.flatMap((title,n)=>[{linkId:'demo-'+id+'-'+n+'a',date:demoDay(start+n),time:n||lunch?'09:30':'12:30',type:'Tur',title,location:at(n).city},
+      {linkId:'demo-'+id+'-'+n+'b',date:demoDay(start+n),type:'Restoran',...meal(n)}]),optionalTours:[]}};
+}
+// Made once a day; every caller gets its own copy, because some of them change it.
+let demoMade={day:'',text:''};
+const demoSeed=()=>{
+  const day=demoDay();
+  if(demoMade.day!==day){const near=[...demoCitySeed(),...demoTourSeed()];demoMade={day,text:JSON.stringify([...near,...demoMoreSeed(near)])};}
+  return JSON.parse(demoMade.text);
+};
 const demoCitySeed=()=>demoCities.map((city,i)=>{
   const arrival=demoDay(i-2),departure=demoDay(i+2),name='DEMO-'+(101+i);
   const hotel=city+' Örnek Otel',guide='Örnek Rehber '+(i%3+1),vehicle='Örnek Araç '+(i%3+1);
@@ -48,13 +58,13 @@ function demoProgramRows(){
   return demoSeed().map((g,i)=>({name:g.name,start:g.arrival,end:g.departure,agency:g.agency,pax:g.pax,guide:g.guide,owner:'Demo Operasyon',notes:g.notes,vehicle:g.vehicle,codes:[g.name],line:i+1,tab:g.arrival.slice(0,7),month:g.arrival.slice(0,7),sourceN:String(i+1),bundle:''}));
 }
 function demoCalendarRows(type){
-  return demoCitySeed().flatMap((g,i)=>{
+  return [...demoCitySeed().flatMap((g,i)=>{
     const date=demoDay(i-1);
     if(type==='bolge')return [[date,g.name,null,g.pax,demoCities[i]+' Örnek Restoran','',demoRegions[i],'',g.guide]];
     if(type==='balon'&&i===1)return [[date,g.name,12,g.pax,'Örnek Balon İşletmesi','Teyitli','demo-balon','',g.guide]];
     if(type==='chios'&&i===3)return [[date,g.name,9,g.pax,'','Teyitli','demo-chios','',g.guide]];
     return [];
-  });
+  }),...demoTourVisits(type)];
 }
 
 async function projectState(request,env,url){

@@ -11,7 +11,7 @@ async function financeRequest(request,env,url,user,identity){
     if(!group)return problem('Grup bulunamadı.',404);
     const key='rota-finance-v1/'+id+'.json';
     const [file,imports]=await Promise.all([env.BUCKET.get(key),readGroupImport(env,Number(id))]);
-    const state=file?JSON.parse(await file.text()):finEmpty(),revision=file?.etag||'';
+    const state=file?JSON.parse(await file.text()):demoOnly(env,()=>demoFinance(group),finEmpty()),revision=file?.etag||'';
     const drafts=imports.records.amounts.map(r=>({...r,key:finDraftTag(r)}));
     const view=rev=>({group:finGroup(group),revision:rev,importRevision:imports.revision,
       drafts:drafts.filter(r=>!state.entries.some(e=>e.draft===r.key&&!e.voided)),state,totals:finStats(state)});
@@ -57,7 +57,7 @@ async function financeRequest(request,env,url,user,identity){
       row.voided={note,at:now,actor};event='Kayıt geri alındı · '+(row.item||gxShowMoney(row))+' · '+note;
     }else return problem('İşlem desteklenmiyor.',400);
     state.history.push({...meta,event});
-    const saved=await env.BUCKET.put(key,JSON.stringify(state),{onlyIf:revision?{etagMatches:revision}:{etagDoesNotMatch:'*'}});
+    const saved=await env.BUCKET.put(key,JSON.stringify(state),{start:demoStart(env,()=>demoFinance(group)),onlyIf:revision?{etagMatches:revision}:{etagDoesNotMatch:'*'}});
     if(!saved)return problem('Başka bir sekmede kayıt değişti. Yenile ve tekrar dene.',409);
     return teamReply(view(saved.etag));
   }catch{return problem('Grup finansına şu anda erişilemiyor.',503);}

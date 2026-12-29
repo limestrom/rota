@@ -75,7 +75,9 @@ async function groupReadObject(env,attempt=0,budget=env.groupMigrationBudget||{r
 }
 async function groupWriteObject(env,object,state,migration=false){
   if(!migration)state.lastSavedAt=new Date().toISOString();
-  const result=await env.BUCKET.put('operations-v1.json',JSON.stringify({...state,groups:state.groups.map(groupStoredSources)}),{onlyIf:object?{etagMatches:object.etag}:{etagDoesNotMatch:'*'}});
+  const stored=value=>JSON.stringify({...value,groups:value.groups.map(groupStoredSources)});
+  const start=object||env.ROTA_REQUIRE_DATA==='1'?undefined:stored((await groupReadObject(env)).state);
+  const result=await env.BUCKET.put('operations-v1.json',stored(state),{start,onlyIf:object?{etagMatches:object.etag}:{etagDoesNotMatch:'*'}});
   return result?.etag||null;
 }
 function groupIdFloor(state,extra=[]){

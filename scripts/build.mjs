@@ -83,7 +83,7 @@ const client=messages+tabs+'\n'+join('catalog.js','device-preferences.js','unifi
 
 const program=[
   constant('MAP_CITIES',land.sehirler.map(c=>[c.ad,...c.digerAdlar])),
-  join('server-head.js','catalog.js','catalog-api.js','transfer-model.js','transfer-import-model.js','transfer-api.js','monthly-model.js','monthly-api.js',
+  join('server-head.js','demo-data.js','catalog.js','catalog-api.js','transfer-model.js','transfer-import-model.js','transfer-api.js','monthly-model.js','monthly-api.js',
     'confirmations-model.js','confirmations-api.js','calendars-model.js','calendars-api.js','handover-model.js','handover-api.js','field-model.js','field-api.js',
     'team-api.js','docs-model.js','docs-api.js','group-import-model.js','group-import-api.js','finance-model.js','finance-api.js','feedback-api.js','assistant-api.js',
     'personal-tools-api.js','mobile-install.js','operation-history.js','groups-model.js','groups-api.js','trash.js','check-model.js','check-api.js','today-api.js','map-model.js','map-api.js','share-model.js','share-api.js','report-model.js','report-api.js','fleet-api.js','contracts-api.js'),
