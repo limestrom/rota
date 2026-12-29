@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/kapak-koyu.jpg">
+  <img src="docs/kapak-acik.jpg" alt="Rota: tur operasyonunun tamamı tek yerde">
+</picture>
+
 # Rota
 
 [English](README.en.md)
@@ -11,6 +16,10 @@ Tur acenteleri için Türkçe operasyon programı. Gruplar, günlük program, b�
 Bu sayfadaki görüntüler ve depodaki bütün kayıtlar kurgusaldır.
 
 ## Neler var
+
+| Bütün gruplar tek haritada | Transferde çakışma denetimi | Günün işi rehberin telefonunda |
+| --- | --- | --- |
+| ![](docs/gorsel-harita.jpg) | ![](docs/gorsel-transfer.jpg) | ![](docs/gorsel-telefon.jpg) |
 
 - **Gruplar:** otel, uçuş, günlük program, opsiyonel satış, Excel ile alma ve verme, silineni 30 gün içinde geri alma
 - **Eksikler:** yaklaşan gruplarda rehber, araç, otel, transfer veya teyit eksiklerini tek listede gösterir
@@ -107,4 +116,4 @@ npm test
 
 © 2026 limestrom. Tüm hakları saklıdır.
 
-Ana ekrandaki Kapadokya çizimi Google Gemini ile üretildi. Figtree yazı tipi SIL Open Font License 1.1 ile dağıtılır: [lisans metni](worker/fonts/LICENSE-Figtree.txt).
+Ana ekrandaki Kapadokya çizimi ve bu sayfadaki illüstrasyonlar Google Gemini ile üretildi. Figtree yazı tipi SIL Open Font License 1.1 ile dağıtılır: [lisans metni](worker/fonts/LICENSE-Figtree.txt).
