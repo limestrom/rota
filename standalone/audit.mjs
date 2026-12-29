@@ -1,12 +1,12 @@
 // Edit log: compares the stored record with the new one and describes what changed.
 const areas=[
   ['operations-v1.json','Gruplar'],['rota-transfers-v1.json','Transferler'],['rota-fleet-v1.json','Araç'],['rota-contracts-v1.json','Kontratlar'],
-  ['rota-confirmations-v1.json','Teyitler'],['rota-field-v1.json','Program ve saha'],['rota-handover-v1.json','Vardiya ve devir'],['rota-team-v1.json','Ekip'],['rota-trash-v1.json','Gruplar'],
+  ['rota-confirmations-v1.json','Teyitler'],['rota-field-v1.json','Program ve saha'],['rota-handover-v1.json','Vardiya ve devir'],['rota-team-v1.json','Ekip'],['rota-today-v1.json','Rehberin günü'],['rota-share-v1.json','Müşteri sayfası'],['rota-trash-v1.json','Gruplar'],
   ['rota-catalog-v1.json','Listeler ve ayarlar'],['rota-documents-v1/','Belgeler'],['rota-group-import-v1/','Excel aktarımı'],['rota-finance','Finans'],['rota-group-finance','Finans'],
   ['rota-feedback','Geri bildirim'],['rota-group-feedback','Geri bildirim'],['rota-notices','Duyurular'],['projects','İş takibi'],['rota-projects','İş takibi']
 ];
 export const auditArea=key=>areas.find(([start])=>key.startsWith(start))?.[1]||'Diğer';
-const parts={regionEntries:'Bölge Girişi',regionRestaurantOverrides:'Bölge Girişi',workItems:'İş takibi',papers:'Rehber cep dosyası',reports:'Saha bildirimleri',vehicles:'Araç',jobs:'Araç işleri',delivery:'Dosya teslimi',regions:'Bölgeler',tours:'Turlar'};
+const parts={regionEntries:'Bölge Girişi',regionRestaurantOverrides:'Bölge Girişi',workItems:'İş takibi',papers:'Rehber cep dosyası',reports:'Saha bildirimleri',marks:'Tamamlanan işler',vehicles:'Araç',jobs:'Araç işleri',delivery:'Dosya teslimi',regions:'Bölgeler',tours:'Turlar'};
 // Bookkeeping values change on every save and say nothing about the edit itself.
 const skip=new Set(['restoredAt','updatedAt','updatedBy','lastSavedAt','createdAt','createdBy','revision','nextGroupId','version','history','guide','sheetBase','sheetOverrides','sheetConflicts','hotelImportsMigrated','addedAt','actor','actorId','route','linkId','aliases']);
 const labels={
@@ -15,7 +15,7 @@ const labels={
   hotel:'Otel',city:'Şehir',checkIn:'Giriş',checkOut:'Çıkış',date:'Tarih',time:'Saat',flight:'Uçuş no',from:'Nereden',to:'Nereye',greeter:'Karşılayan',title:'Başlık',type:'Tür',meal:'Öğün',location:'Konum',price:'Fiyat',currency:'Para birimi',
   purchasers:'Katılımcılar',restaurant:'Restoran',restaurants:'Restoranlar',region:'Bölge',role:'Rol',email:'E-posta',groups:'Gruplar',text:'Metin',released:'Rehbere açık',program:'Program görünür',closed:'Kapandı',kind:'Tür',amount:'Tutar',item:'Açıklama',
   rooms:'Odalar',paxBreakdown:'PAX dağılımı',groupType:'Grup tipi',operationType:'Operasyon tipi',roomCategory:'Oda kategorisi',quoteRef:'Referans',itinerary:'Program metni',parentId:'Ana grup',isMain:'Ana grup mu',groupName:'Grup',
-  start:'Başlangıç',end:'Bitiş',due:'Son tarih',next:'Sonraki adım',menuName:'Menü',validFrom:'Geçerlilik başı',validTo:'Geçerlilik sonu',label:'Etiket',off:'Kapalı',agencyName:'Acente adı',steps:'Adımlar',done:'Tamamlandı',form:'Belge',voided:'Geri alındı',message:'Açıklama',service:'Hizmet',code:'Kod',source:'Kaynak'
+  start:'Başlangıç',end:'Bitiş',due:'Son tarih',next:'Sonraki adım',menuName:'Menü',validFrom:'Geçerlilik başı',validTo:'Geçerlilik sonu',label:'Etiket',welcome:'Karşılama yazısı',map:'Harita',off:'Kapalı',agencyName:'Acente adı',steps:'Adımlar',done:'Tamamlandı',form:'Belge',voided:'Geri alındı',message:'Açıklama',service:'Hizmet',code:'Kod',source:'Kaynak'
 };
 const listNames={regions:'Bölgeler',tours:'Opsiyonel turlar',dayTypes:'Program etkinlikleri',groupTypes:'Grup tipleri',groupChecks:'Hazırlık kontrolleri',confirmationServices:'Teyit alınan hizmetler',deliveryChecks:'Dosya teslim kontrolleri',fleetKinds:'Araç iş türleri',fieldTypes:'Program ve saha kayıt türleri',handoverTypes:'Vardiya kayıt türleri',airports:'Havalimanları',financeCategories:'Finans kalemleri',currencies:'Para birimleri',operationTypes:'Operasyon tipleri',roomCategories:'Oda kategorileri',agencies:'Acenteler ve müşteriler',guides:'Rehberler',branches:'Şubeler',markets:'Pazarlar'};
 const plain=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);

@@ -1,0 +1,144 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rota · Raporlar</title><style>
+.rr-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:var(--sp-3);margin-bottom:var(--sp-4)}
+.rr-head h1+p{margin-bottom:0}
+.rr-filter{display:flex;flex-wrap:wrap;gap:var(--sp-3);align-items:end}
+.rr-filter label:not(.tick){display:grid;gap:4px}
+.rr-filter .tick{display:flex;align-items:center;gap:var(--sp-2);min-height:var(--control);font-size:var(--fs-sm)}
+.rr-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-4);margin-bottom:var(--sp-4)}
+.rr-kpi{padding:var(--sp-4);border:1px solid var(--border);border-radius:var(--r-lg);background:var(--bg-card);box-shadow:var(--shadow-card)}
+.rr-kpi span{display:block;font-size:var(--fs-sm);color:var(--text-2)}
+.rr-kpi b{display:block;margin:2px 0;font-size:var(--fs-4xl);font-weight:750;line-height:1.1}
+.rr-kpi small{font-size:var(--fs-xs);color:var(--text-2)}
+.rr-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 var(--sp-4)}
+.rr-grid>.card{grid-column:span 6;padding:var(--sp-4)}
+.rr-grid>.wide{grid-column:span 8}.rr-grid>.slim{grid-column:span 4}.rr-grid>.full{grid-column:1/-1}
+.rr-title{display:flex;align-items:start;justify-content:space-between;gap:var(--sp-3);margin-bottom:var(--sp-4)}
+.rr-title h2{margin:0;font-size:var(--fs-lg)}.rr-title p{margin:2px 0 0;font-size:var(--fs-xs);color:var(--text-2)}
+.rr-cols{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;height:240px;border-bottom:1px solid var(--border-strong)}
+.rr-col{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:end;min-width:0;padding:0;border:0;background:none;color:var(--text-1);cursor:pointer}
+.rr-col i{width:min(24px,70%);height:calc(var(--v)*200px);border-radius:var(--r-sm) var(--r-sm) 0 0;background:var(--accent)}
+.rr-col b{margin-bottom:4px;font-size:var(--fs-xs)}
+.rr-col:hover i,.rr-bar:hover i::before{background:var(--accent-solid)}
+.rr-months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;margin-top:6px;font-size:var(--fs-xs);color:var(--text-2);text-align:center}
+.rr-bars{display:grid;gap:var(--sp-1)}
+.rr-bar{display:grid;grid-template-columns:112px minmax(0,1fr) 48px;gap:var(--sp-3);align-items:center;min-height:32px;padding:0;border:0;background:none;color:var(--text-1);font-size:var(--fs-sm);text-align:left;cursor:pointer}
+.rr-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rr-bar i{display:block;height:14px}.rr-bar i::before{content:"";display:block;width:calc(var(--v)*100%);height:100%;border-radius:0 var(--r-sm) var(--r-sm) 0;background:var(--accent)}
+.rr-bar b{text-align:right;font-variant-numeric:tabular-nums}
+.rr-year{overflow-x:auto;padding-bottom:var(--sp-2)}
+.rr-cal{display:grid;grid-template-rows:repeat(7,14px);grid-auto-flow:column;grid-auto-columns:minmax(14px,1fr);gap:3px;min-width:900px}
+.rr-cal i{border-radius:var(--r-sm);background:var(--bg-hover)}
+.rr-cal i[data-l="1"]{background:color-mix(in srgb,var(--accent) 28%,var(--bg-card))}
+.rr-cal i[data-l="2"]{background:color-mix(in srgb,var(--accent) 52%,var(--bg-card))}
+.rr-cal i[data-l="3"]{background:color-mix(in srgb,var(--accent) 76%,var(--bg-card))}
+.rr-cal i[data-l="4"]{background:var(--accent)}
+.rr-calm{display:grid;grid-template-columns:repeat(12,1fr);min-width:900px;margin-bottom:6px;font-size:var(--fs-xs);color:var(--text-2)}
+.rr-scale{display:flex;align-items:center;gap:4px;margin-top:var(--sp-2);font-size:var(--fs-xs);color:var(--text-2)}
+.rr-scale i{width:14px;height:14px;border-radius:var(--r-sm);background:var(--bg-hover)}
+.rr-scale i:nth-of-type(2){background:color-mix(in srgb,var(--accent) 28%,var(--bg-card))}.rr-scale i:nth-of-type(3){background:color-mix(in srgb,var(--accent) 52%,var(--bg-card))}.rr-scale i:nth-of-type(4){background:color-mix(in srgb,var(--accent) 76%,var(--bg-card))}.rr-scale i:nth-of-type(5){background:var(--accent)}
+.rr-table{width:100%;font-size:var(--fs-sm)}
+.rr-table th,.rr-table td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:right;font-variant-numeric:tabular-nums}
+.rr-table :is(th,td):first-child{text-align:left}
+.rr-note{margin:0 0 var(--sp-4);padding:var(--sp-3) var(--sp-4);border-radius:var(--r-md);background:var(--amber-soft);color:var(--amber);font-size:var(--fs-sm)}
+.rr-rules{font-size:var(--fs-sm);color:var(--text-2)}.rr-rules summary{min-height:32px;color:var(--text-1);font-weight:600;cursor:pointer}
+.rr-tip{position:fixed;z-index:9;padding:6px 10px;border-radius:var(--r-md);background:var(--bg-featured);color:var(--text-featured);font-size:var(--fs-xs);pointer-events:none}
+@media(max-width:1024px){.rr-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rr-grid>:is(.card,.wide,.slim){grid-column:1/-1}}
+@media(max-width:480px){.rr-col b{display:none}.rr-col:hover b,.rr-col:focus-visible b{display:block}.rr-bar{grid-template-columns:116px minmax(0,1fr) 44px}.rr-cols{height:200px}.rr-kpi b{font-size:var(--fs-2xl)}}
+@media print{.rr-filter,.rr-title .btn{display:none}}
+.rr-cal i[data-l]{cursor:pointer}
+.rr-cal i:focus-visible{outline:2px solid var(--text-1);outline-offset:1px}
+.rr-scroll{overflow-x:auto}
+.rr-dates{display:flex;gap:var(--sp-2)}
+.rr-say{margin:0 0 var(--sp-4);font-weight:600}
+.rr-say:empty{display:none}
+.rr-table .link{padding:0;border:0;background:none;color:var(--accent);font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.rr-box{box-sizing:border-box;width:min(100% - 24px,620px);max-height:80vh;margin:auto;padding:var(--sp-5);border:1px solid var(--border-strong);border-radius:var(--r-xl);background:var(--bg-card);color:var(--text-1)}
+.rr-box::backdrop{background:var(--paint-rgba-0-0-0-55)}
+.rr-box ul{margin:0 0 var(--sp-4);padding:0;list-style:none}
+.rr-box li{padding:var(--sp-2) 0;border-top:1px solid var(--border)}
+.rr-box li a{font-weight:600;overflow-wrap:anywhere}
+.rr-box small{display:block;color:var(--text-2)}
+.rr-empty{margin:0;color:var(--text-2)}
+</style></head><body><main><div class="rr-head"><div><h1>Raporlar</h1><p>Grup ve yolcu sayıları. Bir sayıya basınca onu oluşturan gruplar açılır.</p></div>
+<div class="rr-filter"><label>Dönem<select id="period"><option value="yil" id="year">Bu yıl</option><option value="12ay">Son 12 ay</option><option value="ay">Bu ay</option><option value="aralik">Tarih seç</option></select></label><div class="rr-dates" id="dates" hidden><label>Başlangıç<input type="date" id="from"></label><label>Bitiş<input type="date" id="to"></label></div><label class="tick"><input type="checkbox" id="all">İptal ve arşiv dahil</label><a class="btn" id="csv" download>CSV indir</a></div></div>
+<p id="say" class="rr-say" role="status"></p><div id="report" hidden>
+<div class="rr-kpis" id="kpis"></div><div id="notes"></div>
+<div class="rr-grid">
+<div class="card wide" id="months"></div><div class="card slim" id="cities"></div><div class="card full" id="year-card"></div><div class="card" id="agencies"></div><div class="card" id="guides"></div>
+</div></div>
+<details class="rr-rules"><summary>Nasıl sayılıyor?</summary><ul><li>Grup, geliş tarihinin ayında sayılır. Dönem öncesinde gelip hâlâ turda olan grup yalnız yoğunluk takviminde görünür.</li><li>İptal ve arşivdeki gruplar, kutuyu işaretlemedikçe dışarıda kalır.</li><li>Alt grubu olan ana grup sayılmaz; alt grupları sayılır.</li><li>Yolcu sayısı girilmemiş grup yolcu toplamlarına katılmaz ve ayrıca bildirilir.</li><li>Yolcu gecesi, yolcu ile otel gecesinin çarpımıdır. Aynı grubun aynı gecesi bir kez sayılır.</li><li>Aynı rehberin çakışan günleri bir kez sayılır. Bir grupta birden çok rehber varsa grup her biri için sayılır.</li></ul></details>
+<dialog class="rr-box" id="box" aria-labelledby="boxTitle"><h2 id="boxTitle"></h2><ul id="boxList"></ul><button type="button" class="btn" id="boxClose">Kapat</button></dialog></main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
+const count=n=>n.toLocaleString('tr-TR'),date=(day,options)=>new Date(day+'T12:00:00Z').toLocaleDateString('tr-TR',{...options,timeZone:'UTC'}),dots=day=>day.split('-').reverse().join('.');
+let data=null,turn=0;const tables=new Set(),tip=el('div',null,'rr-tip');tip.hidden=true;document.body.append(tip);
+function hint(node,text){
+  const show=(x,y)=>{tip.hidden=false;tip.textContent=text;tip.style.left=Math.max(8,Math.min(x+12,innerWidth-tip.offsetWidth-8))+'px';tip.style.top=Math.max(8,y-40)+'px';};
+  node.setAttribute('aria-label',text);node.onpointermove=e=>show(e.clientX,e.clientY);node.onpointerleave=node.onblur=()=>{tip.hidden=true;};
+  node.onfocus=()=>{if(node.matches(':focus-visible')){const r=node.getBoundingClientRect();show(r.left,r.top);}};
+}
+function openGroups(title,ids){
+  tip.hidden=true;const byId=new Map([...data.groups,...data.undated].map(g=>[g.id,g]));$('boxTitle').textContent=title;
+  $('boxList').replaceChildren(...(ids.length?ids.map(id=>{const g=byId.get(id),li=el('li'),a=el('a',[g.name,g.displayName].filter(Boolean).join(' · '));a.href='/gruplar/'+id;li.append(a,el('small',[g.arrival&&g.departure?dots(g.arrival)+' – '+dots(g.departure):'Tarihi eksik',g.pax?g.pax+' yolcu':'yolcu sayısı girilmemiş',g.agency].filter(Boolean).join(' · ')));return li;}):[el('li','Bu seçimde grup yok.')]));
+  $('box').showModal();
+}
+function table(head,rows){
+  const t=el('table',null,'rr-table'),tr=el('tr'),body=el('tbody'),top=el('thead'),wrap=el('div',null,'rr-scroll');head.forEach(h=>{const th=el('th',h);th.scope='col';tr.append(th);});top.append(tr);
+  for(const {cells,title,ids} of rows){const line=el('tr');cells.forEach((c,i)=>{const td=el('td');if(i)td.textContent=typeof c==='number'?count(c):c;else{const b=el('button',c,'link');b.type='button';b.onclick=()=>openGroups(title||c,ids);td.append(b);}line.append(td);});body.append(line);}
+  t.append(top,body);wrap.append(t);return wrap;
+}
+// A card with a drawing that can be turned into a table of the same numbers.
+function card(id,title,note,draw,asTable){
+  const head=el('div',null,'rr-title'),words=el('div'),on=!draw||tables.has(id);words.append(el('h2',title),el('p',note));head.append(words);
+  if(draw){const b=el('button',on?'Grafik':'Tablo','btn-mini');b.type='button';b.setAttribute('aria-label',title+': '+(on?'grafik':'tablo')+' olarak göster');b.onclick=()=>{on?tables.delete(id):tables.add(id);card(id,title,note,draw,asTable);$(id).querySelector('.btn-mini').focus();};head.append(b);}
+  $(id).replaceChildren(head,...(on?[asTable()]:draw()));
+}
+const nothing=()=>[el('p','Bu dönemde kayıt yok.','rr-empty')];
+function bars(rows,unit){
+  if(!rows.length)return nothing();
+  const box=el('div',null,'rr-bars'),short=rows.length>7?[...rows.slice(0,6),{name:'Diğer ('+(rows.length-6)+')',value:rows.slice(6).reduce((n,r)=>n+r.value,0),ids:[...new Set(rows.slice(6).flatMap(r=>r.ids))]}]:rows,top=Math.max(1,...short.map(r=>r.value));
+  for(const r of short){const b=el('button',null,'rr-bar'),i=el('i');b.type='button';i.style.setProperty('--v',r.value/top);b.append(el('span',r.name),i,el('b',count(r.value)));hint(b,r.name+': '+count(r.value)+' '+unit+', '+r.ids.length+' grup');b.onclick=()=>openGroups(r.name,r.ids);box.append(b);}
+  return [box];
+}
+const monthName=(m,year)=>date(m+'-01',{month:year?'long':'short',...(year?{year:'numeric'}:{})});
+function months(){
+  const box=el('div',null,'rr-cols'),names=el('div',null,'rr-months'),top=Math.max(1,...data.months.map(m=>m.pax)),columns='repeat('+data.months.length+',minmax(0,1fr))';box.style.gridTemplateColumns=names.style.gridTemplateColumns=columns;
+  for(const m of data.months){const b=el('button',null,'rr-col'),bar=el('i'),text=monthName(m.month,true)+': '+count(m.pax)+' yolcu, '+m.ids.length+' grup'+(m.unknown?' ('+m.unknown+' grubun yolcusu girilmemiş)':'');b.type='button';bar.style.setProperty('--v',m.pax/top);b.append(el('b',m.pax?count(m.pax):''),bar);hint(b,text);b.onclick=()=>openGroups(monthName(m.month,true),m.ids);box.append(b);names.append(el('span',data.months.length>12?date(m.month+'-01',{month:'narrow'}):monthName(m.month)));}
+  return [box,names];
+}
+const onDay=day=>data.groups.filter(g=>g.arrival<=day&&day<=g.departure).map(g=>g.id);
+function calendar(){
+  const wrap=el('div',null,'rr-year'),names=el('div',null,'rr-calm'),box=el('div',null,'rr-cal'),top=Math.max(...data.days.map(d=>d[1])),first=(new Date(data.from+'T12:00:00Z').getUTCDay()+6)%7,weeks=Math.ceil((first+data.days.length)/7);
+  const width=weeks*(weeks<30?31:17)+'px';names.style.minWidth=box.style.minWidth=width;if(weeks<30){names.style.width=box.style.width=width;box.style.gridAutoColumns='28px';}
+  const lengths=new Map();for(const [day] of data.days)lengths.set(day.slice(0,7),(lengths.get(day.slice(0,7))||0)+1);
+  names.style.gridTemplateColumns=[...lengths.values()].map(n=>n+'fr').join(' ');for(const m of lengths.keys())names.append(el('span',monthName(m)));
+  for(let i=0;i<first;i++)box.append(el('span'));
+  const cells=data.days.map(([day,groups,pax],n)=>{const c=el('i');c.dataset.l=groups?Math.max(1,Math.ceil(groups/top*4)):0;c.setAttribute('role','button');c.tabIndex=n?-1:0;c.style.minHeight='0';hint(c,date(day,{day:'numeric',month:'long',year:'numeric'})+': '+groups+' grup'+(pax?', '+count(pax)+' yolcu':''));c.onclick=()=>openGroups(date(day,{day:'numeric',month:'long',year:'numeric'}),onDay(day));return c;});
+  box.append(...cells);box.onkeydown=e=>{const at=cells.indexOf(document.activeElement);if(at<0)return;if(['Enter',' '].includes(e.key)){e.preventDefault();return cells[at].click();}const step={ArrowRight:7,ArrowLeft:-7,ArrowDown:1,ArrowUp:-1}[e.key];if(!step)return;e.preventDefault();const to=cells[Math.max(0,Math.min(cells.length-1,at+step))];cells[at].tabIndex=-1;to.tabIndex=0;to.focus();};
+  wrap.append(names,box);const scale=el('div',null,'rr-scale');scale.append(el('span','0'),...Array.from({length:5},()=>el('i')),el('span',top+' grup'));return [wrap,scale];
+}
+function draw(){
+  const t=data.total,kpi=(name,value,note)=>{const d=el('div',null,'rr-kpi');d.append(el('span',name),el('b',value),el('small',note));return d;};
+  $('kpis').replaceChildren(kpi('Yolcu',count(t.pax),t.groups+' grup'),kpi('Ortalama grup',t.average===null?'–':count(t.average),'yolcu'),kpi('En yoğun gün',t.busy?t.busy.groups+' grup':'–',t.busy?date(t.busy.day,{day:'numeric',month:'long'})+' · '+count(t.busy.pax)+' yolcu':'Bu dönemde tur yok'),kpi('Yolcu gecesi',count(t.nights),'otel girişlerinden'));
+  const note=(text,title,ids)=>{const p=el('p',text+' ','rr-note'),b=el('a','Grupları gör');b.href='#';b.onclick=e=>{e.preventDefault();openGroups(title,ids);};p.append(b);return p;};
+  $('notes').replaceChildren(...(data.unknown.length?[note(data.unknown.length+' grubun yolcu sayısı girilmemiş; yolcu toplamlarına katılmadı.','Yolcu sayısı girilmemiş',data.unknown)]:[]),...(data.undated.length?[note(data.undated.length+' grubun tarihi eksik; bu rapora hiç katılmadı.','Tarihi eksik',data.undated.map(g=>g.id))]:[]));
+  const some=t.groups>0;
+  card('months','Aylara göre yolcu','Grup, geliş tarihinin ayında sayılır',some?months:nothing,()=>table(['Ay','Yolcu','Grup'],data.months.map(m=>({cells:[monthName(m.month,true),m.pax,m.ids.length],ids:m.ids}))));
+  card('cities','Şehirler','Yolcu gecesi',()=>bars(data.cities,'yolcu gecesi'),()=>table(['Şehir','Yolcu gecesi','Grup'],data.cities.map(r=>({cells:[r.name,r.value,r.ids.length],ids:r.ids}))));
+  card('year-card','Dönemin yoğunluğu','Her kare bir gün; koyulaştıkça aynı anda turda olan grup artar',t.busy?calendar:nothing,()=>table(['Gün','Grup','Yolcu'],data.days.filter(d=>d[1]).map(d=>({cells:[date(d[0],{day:'numeric',month:'long',year:'numeric'}),d[1],d[2]],ids:onDay(d[0])}))));
+  card('agencies','Acenteler','Yolcu',()=>bars(data.agencies,'yolcu'),()=>table(['Acente','Yolcu','Grup'],data.agencies.map(r=>({cells:[r.name,r.value,r.ids.length],ids:r.ids}))));
+  card('guides','Rehberler','Çakışan günler bir kez sayılır',null,()=>data.guides.length?table(['Rehber','Grup','Gün'],data.guides.map(r=>({cells:[r.name,r.ids.length,r.days],ids:r.ids}))):nothing()[0]);
+}
+async function load(){
+  const kind=$('period').value;$('dates').hidden=kind!=='aralik';
+  const query=new URLSearchParams({donem:kind});if(kind==='aralik'){if(!$('from').value||!$('to').value)return;query.set('bas',$('from').value);query.set('son',$('to').value);}if($('all').checked)query.set('hepsi','1');
+  $('csv').href='/api/reports?'+query+'&bicim=csv';
+  const mine=++turn;$('say').textContent='Hesaplanıyor…';
+  try{const r=await fetch('/api/reports?'+query,{cache:'no-store'}),out=await r.json();if(mine!==turn)return;if(!r.ok)throw Error(out.error);data=out;$('say').textContent='';$('report').hidden=false;draw();}
+  catch(e){if(mine!==turn)return;$('report').hidden=true;const again=el('button','Yeniden dene','btn');again.type='button';again.onclick=load;$('say').replaceChildren((e instanceof TypeError?'Bağlantı yok.':e.message)+' ',again);}
+}
+$('year').textContent=new Date().toLocaleDateString('tr-TR',{timeZone:'Europe/Istanbul',year:'numeric'});
+for(const id of ['period','from','to','all'])$(id).onchange=load;$('boxClose').onclick=()=>$('box').close();addEventListener('scroll',()=>{tip.hidden=true;},true);load();
+})();
+</script></body></html>

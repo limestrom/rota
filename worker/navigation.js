@@ -7,6 +7,8 @@ const rotaNav = [
   {key:'fleet',label:'Araç',url:'/arac'},
   {key:'contracts',label:'Kontratlar',url:'/kontratlar'},
   {key:'settings',label:'Ayarlar',url:'/ayarlar'},
+  {key:'map',label:'Tur Haritası',url:'/harita',more:true},
+  {key:'reports',label:'Raporlar',url:'/raporlar',more:true},
   {key:'confirmations',label:'Teyit ve Saha',url:'/transferler?sekme=saha',more:true},
   {key:'handover',label:'Vardiya Devri',url:'/transferler?sekme=devir',more:true},
   {key:'finance',label:'Grup Finansı',url:'/grup-finans',more:true},

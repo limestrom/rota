@@ -133,6 +133,7 @@ function rdLoad(){
 }
 function rdSetup(){
   if(rdInitialized)return;rdInitialized=true;
+  rotaMap($('rdMap'),{compact:true});
   $('rdMonth').addEventListener('click',e=>{try{e.target.showPicker();}catch{}});
   $('rdMonth').addEventListener('change',e=>pickMonth(e.target.value));
   $('rdToday').addEventListener('click',()=>rdOpenDate(rdCurrent()));

@@ -94,7 +94,7 @@
   --fs-xl: 22px;
   --fs-2xl: 26px;
   --fs-3xl: 28px;
-  --fs-4xl: 32px;
+  --fs-4xl: 32px;--fs-hero:clamp(32px,7vw,64px);
   --r-sm: 6px;
   --r-md: 10px;
   --r-lg: 14px;

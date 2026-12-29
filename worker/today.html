@@ -1,0 +1,161 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rota · Bugün</title><style>
+.gd-wrap{width:min(100%,640px);margin:auto}
+.gd-top{display:flex;align-items:end;justify-content:space-between;gap:var(--sp-3);margin-bottom:var(--sp-3)}
+.gd-top h1+p{margin:2px 0 0}
+.gd-ring{--p:0;flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:radial-gradient(closest-side,var(--bg-page) 78%,transparent 80%),conic-gradient(var(--accent) calc(var(--p)*1%),var(--border-strong) 0);font-size:var(--fs-sm);font-weight:700}
+.gd-tabs{display:flex;gap:2px;margin-bottom:var(--sp-4);padding:3px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg-card-soft)}
+main .gd-tabs .gd-tab{flex:1;min-height:44px;border:0;border-radius:var(--r-sm);background:none;color:var(--text-2);font-size:var(--fs-sm);font-weight:600;cursor:pointer}
+main .gd-tabs .gd-tab[aria-pressed=true]{background:var(--bg-card);color:var(--text-1);box-shadow:var(--shadow-card)}
+.gd-next{position:relative;overflow:hidden;margin-bottom:var(--sp-4);padding:var(--sp-5);border-radius:var(--r-xl);background:linear-gradient(0deg,var(--paint-rgba-0-0-0-58),var(--paint-rgba-0-0-0-28)),url(/assets/kapadokya.webp) center 60%/cover;color:var(--on-dark);box-shadow:var(--shadow-card-hover)}
+.gd-next .when{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--sp-3)}
+.gd-next time{font-size:var(--fs-4xl);font-weight:750;line-height:1}
+.gd-next .left{font-size:var(--fs-sm);font-weight:600}
+.gd-next h2{margin:var(--sp-3) 0 4px;font-size:var(--fs-xl);line-height:1.25}
+.gd-next p{margin:0;font-size:var(--fs-base);line-height:1.45}
+.gd-next .who{margin-top:var(--sp-2);font-size:var(--fs-sm)}
+.gd-act{display:grid;grid-template-columns:2fr 1fr;gap:var(--sp-2);margin-top:var(--sp-5)}
+main .gd-act :is(.gd-done,.gd-problem){min-height:52px;border-radius:var(--r-lg);font-size:var(--fs-base);font-weight:700;cursor:pointer}
+.gd-done{border:0;background:var(--accent-solid);color:var(--on-dark)}
+.gd-problem{border:1px solid var(--on-dark);background:var(--paint-rgba-0-0-0-0-35);color:var(--on-dark)}
+.gd-line{list-style:none;margin:0;padding:0}
+.gd-line li{position:relative;display:grid;grid-template-columns:52px 24px minmax(0,1fr) auto;gap:var(--sp-2);align-items:start;padding-bottom:var(--sp-5)}
+.gd-line li::before{content:"";position:absolute;left:71px;top:22px;bottom:-2px;width:2px;background:var(--border-strong)}
+.gd-line li:last-child::before{display:none}
+.gd-line time{padding-top:2px;font-size:var(--fs-sm);font-weight:700}
+.gd-line i{width:22px;height:22px;border:2px solid var(--border-strong);border-radius:50%;background:var(--bg-card);font-style:normal;font-size:var(--fs-xs);line-height:18px;text-align:center}
+.gd-line .done i{border-color:var(--green-solid);background:var(--green-solid);color:var(--on-dark)}
+.gd-line .now i{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.gd-line .issue i{border-color:var(--accent);background:var(--accent-solid);color:var(--on-dark)}
+.gd-line b{display:block;font-size:var(--fs-base);line-height:1.35;overflow-wrap:anywhere}
+.gd-line small{display:block;font-size:var(--fs-sm);color:var(--text-2);overflow-wrap:anywhere}
+.gd-line .done b{color:var(--text-2);font-weight:500}
+.gd-line .gd-undo{min-height:40px;padding:0 var(--sp-3);border:0;background:none;color:var(--accent);font-size:var(--fs-sm);font-weight:600;cursor:pointer}
+.gd-note{display:flex;gap:var(--sp-3);margin-bottom:var(--sp-4);padding:var(--sp-4);border-radius:var(--r-lg);background:var(--biz-amber-bg);color:var(--biz-amber-fg);font-size:var(--fs-sm);line-height:1.5}
+.gd-note b{display:block}
+.gd-wrap .card{padding:var(--sp-4)}.gd-wrap .card h2{margin-bottom:var(--sp-4)}
+.gd-sheet{box-sizing:border-box;width:min(100% - 24px,560px);margin:auto auto 12px;padding:var(--sp-5);border:1px solid var(--border-strong);border-radius:var(--r-xl);background:var(--bg-card);color:var(--text-1)}
+.gd-sheet::backdrop{background:var(--paint-rgba-0-0-0-55)}
+.gd-sheet h2{margin:0 0 4px;font-size:var(--fs-lg)}.gd-sheet>form>p{margin:0 0 var(--sp-4);color:var(--text-2);font-size:var(--fs-sm)}
+.gd-kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-2);margin:0 0 var(--sp-4);padding:0;border:0}
+.gd-kinds label{display:grid;place-items:center;min-height:52px;border:1px solid var(--border-strong);border-radius:var(--r-md);font-size:var(--fs-sm);font-weight:600;text-align:center;cursor:pointer}
+.gd-kinds input{position:absolute;opacity:0}
+.gd-kinds label:has(:checked){border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.gd-kinds label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.gd-sheet textarea{width:100%;min-height:96px}
+.gd-row{display:grid;grid-template-columns:1fr 2fr;gap:var(--sp-2);margin-top:var(--sp-4)}
+.gd-empty{padding:var(--sp-8) var(--sp-4);text-align:center;color:var(--text-2)}
+.gd-day{margin:var(--sp-5) 0 var(--sp-3);font-size:var(--fs-base)}
+.gd-pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.gd-say{margin:0 0 var(--sp-3);font-size:var(--fs-sm);font-weight:600}
+.gd-say:empty{display:none}
+.gd-say.bad{color:var(--red)}
+.gd-old summary{min-height:44px;color:var(--text-2);font-weight:600;cursor:pointer}
+.gd-list{margin:0;padding:0;list-style:none}
+.gd-list li{padding:var(--sp-3) 0;border-top:1px solid var(--border)}
+.gd-list small{color:var(--text-2)}
+.gd-form{display:grid;gap:var(--sp-3)}
+.gd-form label{display:grid;gap:4px}
+.gd-form textarea{width:100%;min-height:96px}
+</style></head><body><main><div class="gd-wrap">
+<div class="gd-top"><div><h1 id="title">Bugün</h1><p id="lead">Program yükleniyor…</p></div><div class="gd-ring" id="ring" role="img" hidden></div></div>
+<div class="gd-tabs" role="group" aria-label="Gün" id="tabs"><button type="button" class="gd-tab" data-tab="today" aria-pressed="true">Bugün</button><button type="button" class="gd-tab" data-tab="next" aria-pressed="false">Yarın</button><button type="button" class="gd-tab" data-tab="all" aria-pressed="false">Tüm program</button></div>
+<p id="say" class="gd-say" role="status"></p>
+<div id="flow"></div>
+<div class="card"><h2>Sahadan bildir</h2><form id="report" class="gd-form"><label>Grup<select name="group" required></select></label><label>Durum<select name="kind"><option value="onroute">Turda</option><option value="done">Hizmet tamamlandı</option><option value="delay">Gecikme</option><option value="issue">Sorun</option><option value="request">Açık talep</option></select></label><label>Açıklama<textarea name="message" maxlength="700" required></textarea></label><button type="submit" class="btn primary">Operasyona bildir</button></form></div>
+<div class="card"><h2>Son bildirimlerin</h2><ul id="history" class="gd-list"></ul></div>
+</div>
+<dialog class="gd-sheet" id="sheet" aria-labelledby="sheetTitle"><form id="problem"><h2 id="sheetTitle">Sorun bildir</h2><p id="sheetTask"></p><fieldset class="gd-kinds" aria-label="Tür"><label><input type="radio" name="kind" value="delay" checked>Gecikme</label><label><input type="radio" name="kind" value="issue">Sorun</label><label><input type="radio" name="kind" value="request">Yardım iste</label></fieldset><label>Ne oldu?<textarea name="message" required placeholder="Örnek: Trafik var, 20 dakika gecikeceğiz."></textarea></label><p id="sheetSay" class="gd-say bad" role="alert"></p><div class="gd-row"><button type="button" class="btn" id="sheetClose">Vazgeç</button><button type="submit" class="btn primary">Operasyona bildir</button></div></form></dialog></main>
+<script>
+(()=>{
+/* TODAY_MODEL */
+const $=id=>document.getElementById(id),kinds={onroute:'Turda',done:'Hizmet tamamlandı',delay:'Gecikme',issue:'Sorun',request:'Açık talep'};
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
+const local=at=>new Date(at).toLocaleString('sv-SE',{timeZone:'Europe/Istanbul'}).replace(' ','T'),now=()=>local(Date.now()).slice(0,16);
+const shift=(day,n)=>new Date(Date.parse(day+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);
+const long=day=>day?new Date(day+'T12:00:00Z').toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long',timeZone:'UTC'}):'Tarih bekleniyor';
+const stamp=at=>new Date(at).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',dateStyle:'short',timeStyle:'short'});
+let data=null,tab='today',busy=false,open=null;
+const say=(text,bad=false)=>{$('say').textContent=text;$('say').classList.toggle('bad',bad);};
+async function call(method,body){
+  let r;
+  try{r=await fetch('/api/guide',{method,cache:'no-store',...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});}catch{throw Object.assign(Error('Bağlantı yok.'),{offline:true});}
+  const out=await r.json().catch(()=>({}));if(!r.ok)throw Error(out.error||'İşlem tamamlanamadı.');return out;
+}
+const tasks=()=>data.groups.flatMap(g=>(g.program||[]).map(t=>({...t,group:g,report:data.reports.find(r=>r.taskId===t.id&&!r.closed)}))).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')||(a.time||'').localeCompare(b.time||''));
+const label=g=>[g.name,g.displayName].filter(Boolean).join(' · ');
+async function mark(task,done,button){
+  if(busy)return;busy=true;button.disabled=true;say('');
+  try{const out=await call('PUT',{groupId:task.group.id,taskId:task.id,done});const row=data.groups.find(g=>g.id===task.group.id).program.find(t=>t.id===task.id);row.doneAt=out.doneAt;say(done?'Tamamlandı: '+task.title:'Geri alındı: '+task.title);busy=false;draw();}
+  catch(e){say(e.offline?'Bağlantı yok, işaret kaydedilmedi. Bağlantı gelince yeniden bas.':e.message,true);}
+  finally{busy=false;button.disabled=false;}
+}
+function ask(task){
+  open=task;$('sheetSay').textContent='';$('problem').reset();$('sheetTask').textContent=[task.time,task.title,task.group.name].filter(Boolean).join(' · ');
+  $('problem').elements.message.maxLength=700-todayPrefix(task).length;$('sheet').showModal();
+}
+function row(t,next,today){
+  const li=el('li',null,t.doneAt?'done':t.report?'issue':t===next?'now':''),words=el('div'),old=t.date<today;
+  words.append(el('b',t.title),el('small',[t.detail,t.group.name,t.doneAt&&local(t.doneAt).slice(11,16)+' tamamlandı',t.report&&kinds[t.report.kind]+' bildirildi'].filter(Boolean).join(' · ')));
+  li.append(el('time',t.time||'Saat yok'),el('i',t.doneAt?'✓':t.report?'!':''),words);
+  if(t.date&&t.date<=today&&(t!==next||t.doneAt)){const b=el('button',t.doneAt?'Geri al':'Tamamla','gd-undo');b.type='button';b.setAttribute('aria-label',b.textContent+': '+t.title);b.onclick=()=>mark(t,!t.doneAt,b);if(!old||t.doneAt)li.append(b);else li.append(el('span'));}
+  else li.append(el('span'));
+  return li;
+}
+function hero(t,clock){
+  const box=el('div',null,'gd-next'),when=el('div',null,'when'),act=el('div',null,'gd-act'),done=el('button','Tamamlandı','gd-done'),bad=el('button','Sorun var','gd-problem');
+  when.append(el('time',t.time),el('span',todayLeft(t.time,clock),'left'));done.type=bad.type='button';done.onclick=()=>mark(t,true,done);bad.onclick=()=>ask(t);act.append(done,bad);
+  box.append(when,el('h2',t.title));if(t.detail)box.append(el('p',t.detail));box.append(el('p',[label(t.group),t.group.pax&&t.group.pax+' yolcu'].filter(Boolean).join(' · '),'who'));
+  if(t.report)box.append(el('p',kinds[t.report.kind]+' bildirildi','who'));box.append(act);return box;
+}
+function notes(groups){
+  return groups.flatMap(g=>{
+    const out=[],note=(head,text)=>{const box=el('div',null,'gd-note'),sign=el('span','✎'),words=el('div',null,'gd-pre');sign.setAttribute('aria-hidden','true');words.append(el('b',head+' · '+g.name),text);box.append(sign,words);out.push(box);};
+    if(g.paper?.text)note('Operasyonun notu',g.paper.text);if(!g.program)note('Program henüz açılmadı','Operasyon programı açınca işler burada görünür.');return out;
+  });
+}
+function list(title,items,next,today){const card=el('div',null,'card'),ol=el('ol',null,'gd-line');ol.append(...items.map(t=>row(t,next,today)));card.append(el('h2',title),ol);return card;}
+function draw(){
+  const clock=now(),today=clock.slice(0,10),day=tab==='next'?shift(today,1):today,every=tasks(),flow=$('flow');
+  for(const b of $('tabs').children)b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
+  $('title').textContent={today:'Bugün',next:'Yarın',all:'Tüm program'}[tab];
+  if(tab==='all'){
+    $('ring').hidden=true;$('lead').textContent=data.groups.length+' grup';
+    const card=el('div',null,'card'),old=el('details',null,'gd-old'),days=new Map();old.append(el('summary','Geçen günler'));
+    for(const t of every)(days.get(t.date)||days.set(t.date,[]).get(t.date)).push(t);
+    for(const [d,items] of days){const ol=el('ol',null,'gd-line');ol.append(...items.map(t=>row(t,null,today)));(d&&d<today?old:card).append(el('h2',(d===today?'Bugün · ':'')+long(d),'gd-day'),ol);}
+    if(old.children.length>1)card.prepend(old);if(!every.length)card.append(el('p','Programa henüz kayıt girilmedi.','gd-empty'));
+    flow.replaceChildren(...notes(data.groups),card);return;
+  }
+  const on=data.groups.filter(g=>g.arrival<=day&&day<=g.departure),items=every.filter(t=>t.date===day),done=items.filter(t=>t.doneAt).length,pax=on.reduce((n,g)=>n+(g.pax||0),0);
+  $('lead').textContent=long(day)+' · '+on.length+' grup'+(pax?', '+pax+' yolcu':'');
+  const ring=$('ring');ring.hidden=tab!=='today'||!items.length;ring.style.setProperty('--p',items.length?done/items.length*100:0);ring.textContent=done+'/'+items.length;ring.setAttribute('aria-label',items.length+' işin '+done+' tanesi tamam');
+  const next=tab==='today'?items.find(t=>t.time&&!t.doneAt):null,parts=[];
+  if(next)parts.push(hero(next,clock));
+  else if(tab==='today'&&items.length&&done===items.length)parts.push(Object.assign(el('div','Bugünün işleri tamam','card gd-empty')));
+  parts.push(...notes(on));
+  if(items.length)parts.push(list('Günün akışı',items,next,today));
+  else parts.push(el('div',!data.groups.length?'Sana atanmış aktif grup yok.':tab==='today'?'Bugün için iş yok.':'Yarın için iş yok.','card gd-empty'));
+  flow.replaceChildren(...parts);
+}
+function drawReports(){
+  const select=$('report').elements.group,old=select.value;select.replaceChildren(new Option('Grup seç',''),...data.groups.map(g=>new Option(g.name,g.id)));select.value=data.groups.some(g=>String(g.id)===old)?old:data.groups.length===1?data.groups[0].id:'';
+  $('report').querySelector('button').disabled=!data.groups.length;
+  $('history').replaceChildren(...(data.reports.length?data.reports.map(r=>{const li=el('li');li.append(el('b',r.groupName+' · '+kinds[r.kind]),el('div',r.message,'gd-pre'),el('small',stamp(r.at)+' · '+(r.closed?'Kapandı':'Açık')));return li;}):[el('li','Henüz bildirim yok.')]));
+}
+async function load(){
+  try{data=await call('GET');draw();drawReports();return true;}
+  catch(e){if(data)say(e.offline?'Bağlantı yok. Ekrandaki program son okunan hâli.':e.message,true);else{$('lead').textContent='';const again=el('button','Yeniden dene','btn');again.type='button';again.onclick=load;const box=el('div',e.message+' ','card gd-empty');box.append(again);$('flow').replaceChildren(box);}return false;}
+}
+async function send(form,body,where,after){
+  const button=form.querySelector('[type=submit]');if(button.disabled)return;button.disabled=true;where('');
+  try{await call('POST',body);after();say('Bildirim operasyon paneline düştü.');await load();}catch(e){where(e.offline?'Bağlantı yok, bildirim gönderilmedi.':e.message);}finally{button.disabled=false;}
+}
+$('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b&&data){tab=b.dataset.tab;say('');draw();}};
+$('sheetClose').onclick=()=>$('sheet').close();
+$('problem').onsubmit=e=>{e.preventDefault();const f=e.target.elements;send(e.target,{groupId:open.group.id,taskId:open.id,kind:f.kind.value,message:todayPrefix(open)+f.message.value.trim()},t=>$('sheetSay').textContent=t,()=>$('sheet').close());};
+$('report').onsubmit=e=>{e.preventDefault();const f=e.target.elements;send(e.target,{groupId:Number(f.group.value),kind:f.kind.value,message:f.message.value},t=>say(t,true),()=>{f.message.value='';});};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy)load();});
+setInterval(()=>{if(data&&!busy&&!document.hidden&&tab==='today'&&!$('flow').contains(document.activeElement))draw();},30000);
+load();
+})();
+</script></body></html>

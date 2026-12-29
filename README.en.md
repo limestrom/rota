@@ -15,8 +15,11 @@ Every record in this repository and in the pictures is invented.
 - **Groups:** hotels, flights, daily programme, optional sales, Excel import and export, deleted groups can be restored for 30 days
 - **Missing items:** lists upcoming groups that still lack a guide, vehicle, hotel, transfer or confirmation
 - **Transfers and vehicles:** clash checks, night transfers, shift handover
-- **Guide screen:** guides see only their own groups on their phone and report back from the field
+- **Guide screen:** guides see only their own groups on their phone, tick off the day's tasks and report back from the field
 - **Several people, several agencies:** personal accounts, invitation links, three roles, and a log of who changed what
+- **Tour map:** every group stands on the city it is in that day
+- **Customer page:** a tour programme opens without signing in, through a private link sent to the group. Passengers, guides, prices and internal notes never appear on it
+- **Reports:** passengers and groups by month, city, agency and guide, with export to Excel
 - **Each agency's own lists:** regions, tours, airports and other choices are edited in Settings
 
 ## Screens

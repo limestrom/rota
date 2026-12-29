@@ -303,15 +303,15 @@ async function rotaFetch(request,env){
   if(request.method==='GET'&&url.pathname==='/assets/tokens.css')return assetResponse(TOKEN_CSS,'text/css; charset=utf-8');
   const font=request.method==='GET'&&url.pathname.match(/^\/assets\/(figtree-latin(?:-ext)?)\.woff2$/);
   if(font)return new Response(rotaBytes(ROTA_FONTS[font[1]]),{headers:{'Content-Type':'font/woff2','Cache-Control':'private, max-age=31536000, immutable','X-Content-Type-Options':'nosniff'}});
+  if(request.method==='GET'&&url.pathname==='/assets/kapadokya.webp')return assetResponse(rotaBytes(ROTA_LANDSCAPE),'image/webp');
   if(request.method==='GET'&&url.pathname==='/assets/unified.css')return assetResponse(UNIFIED_CSS,'text/css; charset=utf-8');
   if(request.method==='GET'&&url.pathname==='/assets/unified.js')return assetResponse(UNIFIED_JS,'text/javascript; charset=utf-8');
   if(url.pathname==='/hesabim'&&identity.accounts)return request.method==='GET'?rotaUnifiedView(ACCOUNT_HTML,url,identity):teamReply({error:'İşlem desteklenmiyor.'},405);
   if(identity.role==='guide'){
-    if(url.pathname==='/rehber'&&request.method==='GET')return rotaUnifiedView(TEAM_HTML,url,identity);
+    if(url.pathname==='/rehber'&&request.method==='GET')return rotaUnifiedView(TODAY_HTML,url,identity);
     if(url.pathname==='/'&&request.method==='GET')return Response.redirect(new URL('/rehber',url),302);
     return teamReply({error:teamNoAccess},403);
   }
-  if(request.method==='GET'&&url.pathname==='/assets/kapadokya.webp')return assetResponse(rotaBytes(ROTA_LANDSCAPE),'image/webp');
   if(url.pathname==='/ekip'&&identity.role==='owner'||url.pathname==='/saha-gelen')return rotaUnifiedView(TEAM_HTML,url,identity);
   if(url.pathname==='/ekip'||url.pathname==='/rehber')return teamReply({error:teamNoAccess},403);
   if(url.pathname==='/telefon-kurulum'&&request.method==='GET')return rotaUnifiedView(INSTALL_HTML,url,identity);
@@ -321,6 +321,13 @@ async function rotaFetch(request,env){
   if(url.pathname==='/islem-gecmisi')return request.method==='GET'?rotaUnifiedView(OPERATION_HISTORY_HTML,url,identity):teamReply({error:'Bu ekran salt okunur.'},405);
   if(url.pathname==='/kisisel'&&request.method==='GET')return rotaUnifiedView(PERSONAL_TOOLS_HTML,url,identity);
   if(url.pathname==='/eksikler'&&request.method==='GET')return rotaUnifiedView(CHECK_HTML,url,identity);
+  if(url.pathname==='/harita'&&request.method==='GET')return rotaUnifiedView(MAP_HTML,url,identity);
+  if(url.pathname==='/musteri-sayfasi'&&request.method==='GET')return rotaUnifiedView(SHARE_HTML,url,identity);
+  if(url.pathname==='/api/share')return shareRequest(request,env,url,identity);
+  if(url.pathname==='/program'&&request.method==='GET')return sharePage();
+  if(url.pathname==='/raporlar'&&request.method==='GET')return rotaUnifiedView(REPORTS_HTML,url,identity);
+  if(url.pathname==='/api/reports')return reportRequest(request,env,url);
+  if(url.pathname==='/api/map')return mapRequest(request,env,url);
   if(url.pathname==='/api/check')return checkRequest(request,env,url);
   if(url.pathname==='/api/groups'||url.pathname==='/api/groups/trash'||url.pathname==='/api/groups/bulk'||url.pathname==='/api/groups/import'||url.pathname==='/api/groups/regions'||/^\/api\/groups\/\d+(?:\/(?:preparation|operations|review))?$/.test(url.pathname))return groupsRequest(request,env,url,user,identity);
   if(request.method==='GET'&&['/gruplar','/gruplar/'].includes(url.pathname)&&url.searchParams.has('view')){

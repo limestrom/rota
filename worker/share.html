@@ -1,0 +1,57 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rota · Müşteri sayfası</title><style>
+.ps-grid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:var(--sp-5);align-items:start}
+.ps-grid .card{padding:var(--sp-4)}
+.ps-check{display:grid;gap:var(--sp-3);margin:var(--sp-4) 0;padding:0;border:0}
+.ps-check legend{padding:0 0 var(--sp-2);font-size:var(--fs-sm);font-weight:650}
+.ps-check label{display:flex;gap:var(--sp-2);align-items:center;font-size:var(--fs-sm)}
+.ps-text{width:100%;min-height:110px}
+.ps-link{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--sp-2);margin:var(--sp-3) 0}
+.ps-link input{width:100%}
+.ps-state{display:flex;align-items:center;gap:var(--sp-2);margin:0;font-size:var(--fs-sm);font-weight:600;color:var(--emerald)}
+.ps-state::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.ps-meta{margin:4px 0 0;font-size:var(--fs-xs);color:var(--text-2);line-height:1.5}
+.ps-actions{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-3)}
+.ps-hidden{margin:0;padding-left:18px;font-size:var(--fs-sm);color:var(--text-2);line-height:1.7}
+.ps-frame{box-sizing:border-box;display:block;width:100%;height:760px;border:1px solid var(--border-strong);border-radius:var(--r-xl);background:var(--bg-page)}
+.ps-view{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);margin-bottom:var(--sp-2)}
+.ps-view h2{margin:0;font-size:var(--fs-lg)}
+@media(max-width:1024px){.ps-grid{grid-template-columns:minmax(0,1fr)}.ps-frame{height:560px}}
+.ps-state.off{color:var(--text-2)}
+.ps-say{margin:0 0 var(--sp-3);font-weight:600}
+.ps-say:empty{display:none}
+.ps-say.bad{color:var(--red)}
+</style></head><body><main><h1>Müşteri sayfası</h1><p id="lead">Yükleniyor…</p><p id="say" class="ps-say" role="status"></p>
+<div class="ps-grid" id="page" hidden><div>
+<div class="card"><h2>Bağlantı</h2><p class="ps-state" id="state"></p><p class="ps-meta" id="meta"></p><div id="fresh" hidden><div class="ps-link"><input id="address" readonly aria-label="Bağlantı"><button type="button" class="btn primary" id="copy">Kopyala</button></div><p class="ps-meta">Bağlantı yalnız şimdi tam görünür. Kaybedersen yenisini oluştur; eskisi kapanır.</p></div><div class="ps-actions"><button type="button" class="btn" id="create"></button><button type="button" class="btn danger" id="close">Bağlantıyı kapat</button></div></div>
+<div class="card"><h2>Sayfada görünenler</h2><form id="settings"><label>Karşılama yazısı<textarea class="ps-text" name="welcome" rows="5" maxlength="600" placeholder="Boş bırakırsan hazır bir karşılama yazısı görünür."></textarea></label><fieldset class="ps-check"><legend>Bölümler</legend><label><input type="checkbox" name="hotels">Otel adları</label><label><input type="checkbox" name="flights">Uçuş numaraları ve saatleri</label><label><input type="checkbox" name="map">Rota haritası</label></fieldset><button type="submit" class="btn primary">Kaydet</button></form></div>
+<div class="card"><h2>Hiçbir zaman görünmez</h2><ul class="ps-hidden"><li>Yolcu, rehber ve şoför bilgileri</li><li>Fiyat, maliyet ve opsiyonel satışlar</li><li>İç notlar, teyit ve eksik durumu</li></ul><p class="ps-meta">Günlük programın başlık ve yer yazıları aynen görünür. Oraya özel bilgi yazma.</p></div>
+</div><div><div class="ps-view"><h2>Önizleme</h2><a class="btn" id="full" target="_blank" rel="noopener">Tam sayfa aç</a></div><iframe class="ps-frame" id="frame" title="Müşteri sayfası önizlemesi"></iframe></div></div></main><script>
+(()=>{
+const $=id=>document.getElementById(id),id=Number(new URLSearchParams(location.search).get('grup'));let data=null;
+const say=(text,bad=false)=>{$('say').textContent=text;$('say').classList.toggle('bad',bad);};
+const day=at=>new Date(at).toLocaleDateString('tr-TR',{timeZone:'Europe/Istanbul',day:'2-digit',month:'2-digit',year:'numeric'}),stamp=at=>new Date(at).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',dateStyle:'short',timeStyle:'short'});
+async function call(method,body){
+  const r=await fetch('/api/share'+(method==='GET'?'?grup='+id:''),{method,cache:'no-store',...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify({groupId:id,...body})}:{})}),out=await r.json().catch(()=>({}));
+  if(!r.ok)throw Error(out.error||'İşlem tamamlanamadı.');return out;
+}
+async function act(button,work){if(button.disabled)return;button.disabled=true;say('');try{await work();}catch(e){say(e instanceof TypeError?'Bağlantı yok. Biraz sonra tekrar dene.':e.message,true);}finally{button.disabled=false;}}
+function drawLink(address=''){
+  const {link}=data,open=!!link;$('state').textContent=open?'Açık':'Kapalı';$('state').classList.toggle('off',!open);
+  $('meta').textContent=open?day(link.until)+' gününe kadar geçerli · '+stamp(link.at)+", oluşturan: "+link.by:!data.links?'Bağlantı oluşturma burada kapalı; sayfayı önizlemede görebilirsin.':data.program?'Bağlantı oluşturunca adresi alan herkes sayfayı açabilir. Rota kendisi mesaj göndermez.':'İptal, arşiv veya tarihi eksik grup paylaşılamaz.';
+  $('fresh').hidden=!address;$('address').value=address;$('create').textContent=open?'Yeni bağlantı oluştur':'Bağlantı oluştur';$('create').hidden=!data.links||!data.program;$('close').hidden=!open;
+}
+const preview=()=>{const url='/program?onizleme='+id;$('full').href=url;$('frame').src=url+'&v='+Date.now();};
+async function load(){
+  if(!id){$('lead').textContent='Önce Gruplar ekranından bir grup seç.';return;}
+  try{data=await call('GET');}catch(e){$('lead').textContent='';say(e.message,true);return;}
+  $('lead').textContent=[data.group.name,data.group.displayName].filter(Boolean).join(' · ')+' programını grupla paylaşacağın sayfa. Bağlantıyı alan herkes açabilir.';
+  const f=$('settings').elements;f.welcome.value=data.settings.welcome;for(const k of ['hotels','flights','map'])f[k].checked=data.settings[k];
+  $('page').hidden=false;drawLink();preview();
+}
+$('settings').onsubmit=e=>{e.preventDefault();const f=e.target.elements;act(e.submitter,async()=>{const out=await call('PUT',{revision:data.revision,welcome:f.welcome.value,hotels:f.hotels.checked,flights:f.flights.checked,map:f.map.checked});data.revision=out.revision;say('Kaydedildi.');preview();});};
+$('create').onclick=e=>{if(data.link&&!confirm('Yeni bağlantı oluşturulsun mu? Daha önce gönderdiğin bağlantı çalışmaz olur.'))return;act(e.target,async()=>{const out=await call('POST',{action:'create'});data.link=out.link;drawLink(out.address);});};
+$('close').onclick=e=>{if(!confirm('Bağlantı kapatılsın mı? Sayfa hemen açılmaz olur.'))return;act(e.target,async()=>{await call('POST',{action:'close'});data.link=null;drawLink();say('Bağlantı kapatıldı.');});};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('address').value);say('Bağlantı kopyalandı.');}catch{$('address').select();say('Bağlantıyı seçtim; kopyalayabilirsin.');}};
+load();
+})();
+</script></body></html>

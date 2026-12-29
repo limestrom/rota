@@ -6,7 +6,29 @@ const demoDay=(offset=0)=>{
 };
 const demoCities=['İstanbul','Kapadokya','Pamukkale','Kuşadası','Bursa','İstanbul'];
 const demoRegions=['SEHIR','CAP','PAM','KUS','BUR','BOGAZ'];
-const demoSeed=()=>demoCities.map((city,i)=>{
+// Longer example tours that move from city to city. Two are complete, two still miss something.
+const demoTours=[
+  ['Doğu ve Güneydoğu',32,-3,['Gaziantep',2,'Şanlıurfa',1,'Mardin',2,'Van',3],['Zeugma Müzesi','Halfeti teknesi','Göbeklitepe','Mardin çarşısı','Dara antik kenti','Akdamar Adası','Van Kalesi','Van kahvaltısı'],null],
+  ['Karadeniz yaylaları',16,-1,['Trabzon',3,'Rize',2,'Samsun',1],['Sümela Manastırı','Uzungöl','Trabzon çarşısı','Ayder Yaylası','Çay bahçesi','Bandırma Vapuru'],'guide'],
+  ['Kapadokya ve Akdeniz',21,0,['Kapadokya',3,'Konya',1,'Antalya',3],['Uçhisar Kalesi','Göreme Açık Hava Müzesi','Derinkuyu yeraltı şehri','Mevlana Müzesi','Kaleiçi','Aspendos','Serbest gün'],'vehicle'],
+  ['Ege kıyıları',24,1,['İzmir',2,'Kuşadası',2,'Pamukkale',1,'Bodrum',2],['Kemeraltı','Bergama','Efes','Şirince','Travertenler','Bodrum Kalesi','Tekne gezisi'],null]
+];
+const demoTourSeed=()=>demoTours.map(([displayName,pax,start,cities,days,missing],i)=>{
+  const id=7+i,arrival=demoDay(start),guide=missing==='guide'?'':'Örnek Rehber '+(4+i),vehicle=missing==='vehicle'?'':'Örnek Araç '+(4+i),hotels=[];
+  let night=start;
+  for(let n=0;n<cities.length;n+=2){hotels.push({city:cities[n],hotel:cities[n]+' Örnek Otel',checkIn:demoDay(night),checkOut:demoDay(night+cities[n+1]),status:'Onaylı'});night+=cities[n+1];}
+  const departure=demoDay(night),flights=[
+    {id:'1',kind:'Geliş',date:arrival,time:'09:10',flight:'DM'+(106+i),from:'IST Havalimanı',to:cities[0],greeter:guide},
+    {id:'2',kind:'Dönüş',date:departure,time:'18:40',flight:'DM'+(206+i),from:cities.at(-2),to:'IST Havalimanı',greeter:guide}
+  ];
+  return {id,name:'DEMO-'+(100+id),displayName,agency:'Örnek Seyahat '+(i%2+1),branch:'Rota Demo',market:'Demo',country:'TR',arrival,departure,pax,guide,vehicle,manual:true,groupType:'Series Group',status:'In Progress',
+    checks:[true,true,true,true,true,true],itinerary:displayName+' kurgusal tur programı',notes:'Bu kayıt yalnızca demo içindir.',
+    ...(vehicle?{flightTransferRemaps:Object.fromEntries(flights.map(f=>[f.id,{offset:f.kind==='Geliş'?45:180,duration:60,status:'confirmed',vehicle,driver:'Örnek Şoför '+(1+i),contact:guide}]))}:{}),
+    operationalPlan:{flights,hotels,days:days.flatMap((title,n)=>[{linkId:'demo-'+id+'-'+n+'a',date:demoDay(start+n),time:n?'09:30':'12:30',type:'Tur',title,location:hotels.findLast(h=>h.checkIn<=demoDay(start+n)).city},
+      {linkId:'demo-'+id+'-'+n+'b',date:demoDay(start+n),time:'19:30',type:'Restoran',meal:'Akşam yemeği',title:'Akşam yemeği',location:hotels.findLast(h=>h.checkIn<=demoDay(start+n)).hotel}]),optionalTours:[]}};
+});
+const demoSeed=()=>[...demoCitySeed(),...demoTourSeed()];
+const demoCitySeed=()=>demoCities.map((city,i)=>{
   const arrival=demoDay(i-2),departure=demoDay(i+2),name='DEMO-'+(101+i);
   const hotel=city+' Örnek Otel',guide='Örnek Rehber '+(i%3+1),vehicle='Örnek Araç '+(i%3+1);
   return {id:i+1,name,displayName:city+' Örnek Turu',agency:'Örnek Seyahat '+(i%2+1),branch:'Rota Demo',market:'Demo',country:'TR',
@@ -26,7 +48,7 @@ function demoProgramRows(){
   return demoSeed().map((g,i)=>({name:g.name,start:g.arrival,end:g.departure,agency:g.agency,pax:g.pax,guide:g.guide,owner:'Demo Operasyon',notes:g.notes,vehicle:g.vehicle,codes:[g.name],line:i+1,tab:g.arrival.slice(0,7),month:g.arrival.slice(0,7),sourceN:String(i+1),bundle:''}));
 }
 function demoCalendarRows(type){
-  return demoSeed().flatMap((g,i)=>{
+  return demoCitySeed().flatMap((g,i)=>{
     const date=demoDay(i-1);
     if(type==='bolge')return [[date,g.name,null,g.pax,demoCities[i]+' Örnek Restoran','',demoRegions[i],'',g.guide]];
     if(type==='balon'&&i===1)return [[date,g.name,12,g.pax,'Örnek Balon İşletmesi','Teyitli','demo-balon','',g.guide]];

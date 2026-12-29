@@ -26,8 +26,8 @@ export function cleaning(db,keep=MAX_COPIES,now=Date.now()){
 async function newCopy(db,now=Date.now()){
   const id=newId(),at=new Date(now).toISOString(),guide=address(id,'rehber');
   const team={
-    members:[{email:address(id,'operasyon'),role:'operator',groups:[]},{email:guide,role:'guide',groups:[1,2,3]}],
-    papers:[1,2,3].map(groupId=>({groupId,email:guide,text:'Örnek not: buluşma saatini gruba bir gün önce hatırlat.',released:true,program:true,updatedAt:at})),
+    members:[{email:address(id,'operasyon'),role:'operator',groups:[]},{email:guide,role:'guide',groups:[1,7,9]}],
+    papers:[1,7,9].map(groupId=>({groupId,email:guide,text:groupId===7?'Örnek not: buluşma saatini gruba bir gün önce hatırlat.':'',released:true,program:true,updatedAt:at})),
     reports:[]
   };
   await db.batch([
@@ -75,7 +75,7 @@ export async function demo(request,db,{address:network='yerel'}={}){
         request=new Request(url,{method:request.method,headers,...(body?{body}:{})});
       }
     }
-    const response=await site(request,db,{address:network});
+    const response=await site(request,db,{address:network,share:false});
     if(!(response.headers.get('Content-Type')||'').startsWith('text/html'))return response;
     const text=(await response.text()).replace('DEMO · Kurgusal veri</aside>','DEMO · Kurgusal veri · <a href="/giris">Rol değiştir</a></aside>');
     return secure(new Response(text,response));

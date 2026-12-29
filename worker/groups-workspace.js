@@ -146,7 +146,7 @@ function gwRenderDrawer(g){
  gwDetails('Yolcu ve oda',gwDef(Object.entries({Yetişkin:publicPax.adults,Çocuk:publicPax.children,Rehber:publicPax.guideCount,'Tur lideri':publicPax.tourLeaders,Kaptan:publicPax.captains,Single:rooms.single,Twin:rooms.twin,Double:rooms.double,Triple:rooms.triple,Quadruple:rooms.quadruple,'Oda kategorisi':g.roomCategory})))+
  gwDetails('Rota ve konaklama',route+stays)+gwDetails('Uçuşlar ve transfer',flights+'<p><a class="btn" href="/transferler?gun='+esc(gwDate(g.arrival))+'">Transferleri aç</a></p>')+
  gwDetails('Gün gün program ve opsiyonel turlar',days+tours+(g.itinerary?'<p class="gw-text">'+esc(g.itinerary)+'</p>':'')+(!g.programOnly?'<p><a class="btn" href="/gruplar/'+id+'?plan=days">Programı aç / Yazdır</a></p>':''))+
- gwDetails('Hazırlık, teyitler ve belgeler',readiness+(!g.programOnly?'<div class="gw-dossier-actions"><a class="btn" href="/transferler?sekme=saha&teyit='+id+'">Hizmet teyitleri ve teslim</a><a class="btn" href="/belgeler?grup='+id+'">Grup belgeleri</a><a class="btn" href="/grup-finans?grup='+id+'">Grup finansı</a></div>':''),false)+
+ gwDetails('Hazırlık, teyitler ve belgeler',readiness+(!g.programOnly?'<div class="gw-dossier-actions"><a class="btn" href="/transferler?sekme=saha&teyit='+id+'">Hizmet teyitleri ve teslim</a><a class="btn" href="/belgeler?grup='+id+'">Grup belgeleri</a><a class="btn" href="/musteri-sayfasi?grup='+id+'">Müşteri sayfası</a><a class="btn" href="/grup-finans?grup='+id+'">Grup finansı</a></div>':''),false)+
  '</div>';
 }
 function gwOpenDrawer(id,source){const g=gwData.find(row=>String(row.id)===String(id));if(!g)return;gwCurrentGroup=g;gwLaunch=source;gwPlanDirty=false;gwRenderDrawer(g);$('gwDossier').showModal();}

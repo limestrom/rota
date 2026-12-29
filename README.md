@@ -15,8 +15,11 @@ Bu sayfadaki görüntüler ve depodaki bütün kayıtlar kurgusaldır.
 - **Gruplar:** otel, uçuş, günlük program, opsiyonel satış, Excel ile alma ve verme, silineni 30 gün içinde geri alma
 - **Eksikler:** yaklaşan gruplarda rehber, araç, otel, transfer veya teyit eksiklerini tek listede gösterir
 - **Transferler ve araçlar:** çakışma denetimi, gece transferleri, vardiya devri
-- **Rehber ekranı:** rehber telefonunda yalnız kendi gruplarını görür ve sahadan bildirim gönderir
+- **Rehber ekranı:** rehber telefonunda yalnız kendi gruplarını görür, günün işlerini işaretler ve sahadan bildirim gönderir
 - **Çok kişi, çok acente:** kişi başı hesap, davet bağlantısı, üç rol, kimin neyi değiştirdiğini gösteren kayıt
+- **Tur haritası:** her grup o gün hangi şehirdeyse haritada orada durur
+- **Müşteri sayfası:** tur programı, gruba gönderilen özel bağlantıyla giriş yapmadan açılır. Yolcu, rehber, fiyat ve iç notlar bu sayfaya hiçbir zaman çıkmaz
+- **Raporlar:** aylara, şehirlere, acentelere ve rehberlere göre yolcu ve grup sayıları, Excel'e aktarma
 - **Acenteye özel listeler:** bölgeler, turlar, havalimanları ve diğer seçenekler Ayarlar'dan değişir
 
 ## Ekranlar

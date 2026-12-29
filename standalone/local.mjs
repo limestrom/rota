@@ -17,7 +17,7 @@ mkdirSync(directory,{recursive:true,mode:0o700});
 const db=new DatabaseSync(new URL(tryOut?'rota-demo.sqlite':'rota.sqlite',directory));
 db.exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;');
 db.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
-for(const file of ['0002_hesaplar.sql'])db.exec(readFileSync(new URL('../migrations/'+file,import.meta.url),'utf8'));
+for(const file of ['0002_hesaplar.sql','0003_paylasim.sql'])db.exec(readFileSync(new URL('../migrations/'+file,import.meta.url),'utf8'));
 const accounts=process.env.ROTA_ACCOUNTS==='1',d1=localDatabase(db);
 const store=bucket((query,args)=>db.prepare(query).get(...args));
 const base='http://127.0.0.1:'+port;

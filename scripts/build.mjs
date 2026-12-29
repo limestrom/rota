@@ -14,6 +14,8 @@ const fill=(name,parts={})=>Object.entries(parts).reduce((html,[mark,text])=>{
 const tokens='<link rel="stylesheet" href="/assets/tokens.css">';
 const page=html=>/<\/head>/i.test(html)?html.replace(/<\/head>/i,tokens+'</head>'):html.replace(/<style\b/i,tokens+'<style');
 
+const land=JSON.parse(read('turkiye.json'));
+const mapClient=fill('map-ui.js',{'/* MAP_DATA */null':JSON.stringify(land)});
 const projects=read('work.html').match(/^([\s\S]*)<script>([\s\S]*)<\/script>\s*$/);
 const desk=fill('ui.html',{
   '/* DASHBOARD_MODEL */':read('dashboard-model.js'),
@@ -25,7 +27,7 @@ const desk=fill('ui.html',{
   '/* TRANSFER_DESIGN_STYLE */':read('transfer-design.css'),
   '<!-- REGION_DESIGN -->':'<style>'+read('region-design.css')+'</style>'+read('region-design.html'),
   '<!-- REFERENCE_DASHBOARD -->':read('reference-dashboard.html'),
-  '/* REFERENCE_CLIENT */':read('reference-dashboard.js'),
+  '/* REFERENCE_CLIENT */':mapClient+read('reference-dashboard.js'),
   '/* CENTRE_JS */':read('centre.js'),
   '/* CENTRE_STYLE */':read('centre.css'),
   '<!-- LAND -->':read('land.html'),
@@ -56,6 +58,11 @@ const pages={
   FINANCE_HTML:fill('finance.html',{'/* FIN_CLIENT */':join('docs-model.js','transfer-model.js','transfer-import-model.js','group-import-model.js','finance-model.js')}),
   GROUP_EXCEL_HTML:fill('group-program-excel.html',{'/* GP_CLIENT */':join('transfer-import-model.js','transfer-workbook.js','group-program-excel.js')}),
   CHECK_HTML:read('check.html'),
+  REPORTS_HTML:read('reports.html'),
+  SHARE_HTML:read('share.html'),
+  PROGRAM_HTML:fill('program.html',{'/* MAP_CLIENT */':mapClient}),
+  TODAY_HTML:fill('today.html',{'/* TODAY_MODEL */':read('today-model.js')}),
+  MAP_HTML:fill('map.html',{'/* MAP_CLIENT */':mapClient}),
   CONTRACTS_HTML:read('contracts.html'),
   REGION_EXCEL_HTML:fill('region-excel.html',{'/* REGION_CLIENT */':join('transfer-model.js','transfer-import-model.js','transfer-workbook.js','region-excel.js')}),
   FEEDBACK_HTML:read('feedback.html'),
@@ -69,16 +76,17 @@ const pages={
 
 // Nested rules are lowered here so older phones read them too.
 const lowered=await build({stdin:{contents:read('design-system.css'),loader:'css'},write:false,charset:'utf8',target:['chrome105','safari15.4','firefox110'],logLevel:'warning'});
-const styles=join('header.css','unified-ui.css','reference-dashboard.css','groups-workspace.css','group-editor-theme.css','shell.css','components.css')+'\n'+lowered.outputFiles[0].text;
+const styles=join('map.css','header.css','unified-ui.css','reference-dashboard.css','groups-workspace.css','group-editor-theme.css','shell.css','components.css')+'\n'+lowered.outputFiles[0].text;
 const messages='const ROTA_INTERFACE_MESSAGES='+JSON.stringify(JSON.parse(read('interface-messages.json')))+';\n';
 const navigation=read('navigation.js'),tabs=navigation.slice(navigation.indexOf('const rotaDashboardTabs'));
 const client=messages+tabs+'\n'+join('catalog.js','device-preferences.js','unified-client.js','route-client.js','interface-language.js');
 
 const program=[
+  constant('MAP_CITIES',land.sehirler.map(c=>[c.ad,...c.digerAdlar])),
   join('server-head.js','catalog.js','catalog-api.js','transfer-model.js','transfer-import-model.js','transfer-api.js','monthly-model.js','monthly-api.js',
     'confirmations-model.js','confirmations-api.js','calendars-model.js','calendars-api.js','handover-model.js','handover-api.js','field-model.js','field-api.js',
     'team-api.js','docs-model.js','docs-api.js','group-import-model.js','group-import-api.js','finance-model.js','finance-api.js','feedback-api.js','assistant-api.js',
-    'personal-tools-api.js','mobile-install.js','operation-history.js','groups-model.js','groups-api.js','trash.js','check-model.js','check-api.js','fleet-api.js','contracts-api.js'),
+    'personal-tools-api.js','mobile-install.js','operation-history.js','groups-model.js','groups-api.js','trash.js','check-model.js','check-api.js','today-api.js','map-model.js','map-api.js','share-model.js','share-api.js','report-model.js','report-api.js','fleet-api.js','contracts-api.js'),
   ...Object.entries(pages).map(([name,html])=>constant(name,page(html))),
   constant('INSTALL_ICONS',Object.fromEntries([180,192,512].map(n=>['/rota-icon-'+n+'.png',base64('install-icons/'+n+'.png')]))),
   constant('TOKEN_CSS',read('tokens.css')),constant('UNIFIED_CSS',styles),constant('UNIFIED_JS',client),

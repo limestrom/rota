@@ -11,7 +11,7 @@ import {agencySetup,acceptInvite,openSession,createInvite} from '../standalone/a
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8'),origin='http://127.0.0.1:4173',proof=n=>String(n).repeat(64);
 async function open(){
   const sqlite=new DatabaseSync(':memory:');
-  for(const file of ['standalone/schema.sql','migrations/0002_hesaplar.sql'])sqlite.exec(read(file));
+  for(const file of ['standalone/schema.sql','migrations/0002_hesaplar.sql','migrations/0003_paylasim.sql'])sqlite.exec(read(file));
   const db=localDatabase(sqlite),people={};
   const call=(who,path,method='GET',body,more={})=>site(new Request(origin+path,{method,headers:{...(who?{Cookie:'rota-yerel='+people[who]}:{}),...(method==='GET'?{}:{Origin:origin,'Content-Type':'application/json'}),...more},...(method==='GET'?{}:{body:typeof body==='string'?body:JSON.stringify(body??{})})}),db);
   for(const id of ['bir','iki']){
@@ -56,10 +56,11 @@ test('girişsiz adresler büyük gövdeyi okumadan keser',async()=>{
 });
 test('girişsiz kimse hiçbir adresten veri alamaz',async()=>{
   assert.ok(paths.length>45,'adres '+paths.length);
-  for(const path of paths){const r=await call('',path);assert.ok(r.status===401||r.status===303&&r.headers.get('Location').startsWith('/giris'),path+' '+r.status);}
+  // /program is the customer page: it opens without records, and its data needs a link key (musteri-sayfasi.test.mjs).
+  for(const path of paths.filter(p=>p!=='/program')){const r=await call('',path);assert.ok(r.status===401||r.status===303&&r.headers.get('Location').startsWith('/giris'),path+' '+r.status);}
 });
 test('rehber yalnız kendi ekranını açar; başka her adres kapalı',async()=>{
-  const allowed=new Set(['/','/rehber','/hesabim','/api/guide','/api/account']);
+  const allowed=new Set(['/','/rehber','/hesabim','/api/guide','/api/account','/program']);
   for(const path of paths)for(const method of ['GET','POST','PUT','DELETE']){
     if(allowed.has(path))continue;
     const r=await call('guide',path,method);assert.equal(r.status,403,method+' '+path);

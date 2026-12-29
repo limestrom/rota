@@ -3,7 +3,7 @@ const rotaPageTabs={
   '/grup-finans':'finance','/kontratlar':'contracts','/belgeler':'docs','/ekip':'team',
   '/saha-gelen':'fieldInbox','/islem-gecmisi':'audit','/kisisel':'personal',
   '/bolge-girisi':'regions','/opsiyonel-turlar':'regions','/transferler':'transfers','/arac':'fleet','/ayarlar':'settings','/is-takibi':'projects','/operasyon-asistani':'assistant','/geri-bildirim':'feedback','/grup-excel':'groups',
-  '/grup-program-excel':'monthly','/bolge-excel':'regions','/eksikler':'home','/rehber':'guide','/telefon-kurulum':'settings','/hesabim':'account',
+  '/grup-program-excel':'monthly','/bolge-excel':'regions','/eksikler':'home','/harita':'map','/raporlar':'reports','/musteri-sayfasi':'groups','/rehber':'guide','/telefon-kurulum':'settings','/hesabim':'account',
 };
 // Annotate static, allowlisted UI labels only. No record text, scripts, or option values.
 // The same built-in page gives the same result, so a running copy of the program does this work once per page.
@@ -46,7 +46,7 @@ function rotaUnifiedView(html,url,identity){
   const base=rotaPageTabs[path]||(path.startsWith('/gruplar')
     ? url.searchParams.get('view')==='monthly'?'monthly':'groups':'home');
   const nav=identity.role==='guide'
-    ?[{key:'guide',label:'Rehber Cep',url:'/rehber'}]
+    ?[{key:'guide',label:'Bugün',url:'/rehber'}]
     :rotaNav.filter(item=>!item.owner||identity.role==='owner');
   const brand=identity.role==='guide'?'/rehber':'/';
   const makeLink=(item,tool=false)=>'<a data-rota-tab="'+item.key+'" href="'+item.url.replaceAll('&','&amp;')+'" class="'+

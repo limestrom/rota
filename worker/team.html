@@ -14,9 +14,6 @@
 <section class="card"><h2>Rehber cep dosyası</h2><p>Metin, yalnız seçilen rehber ve grup için görünür. Yolcu listesi veya kimlik bilgisi ekleme.</p>
 <form id="paper"><div class="split"><label>Rehber<select name="email" required></select></label><label>Atanmış grup<select name="group" required></select></label></div><label>Cep dosyası metni<textarea name="text" maxlength="3600" placeholder="Örn. buluşma, program ve operasyon notları"></textarea></label><label class="check"><input type="checkbox" name="program">Grubun programını da ekle (uçuş, otel, günlük plan, transfer). Fiyat ve iç notlar görünmez.</label><label class="check"><input type="checkbox" name="released">Seçilen rehbere göster</label><button type="submit" class="primary">Cep dosyasını kaydet</button></form></section>
 </template>
-<template id="guideTpl"><section class="card"><h2>Atanan gruplar</h2><div id="pocket"></div></section><section class="card"><h2>Sahadan bildir</h2>
-<form id="report"><div class="split"><label>Grup<select name="group" required></select></label><label>Durum<select name="kind"><option value="onroute">Turda</option><option value="done">Hizmet tamamlandı</option><option value="delay">Gecikme</option><option value="issue">Sorun</option><option value="request">Açık talep</option></select></label></div><label>Açıklama<textarea name="message" maxlength="700" required></textarea></label><button type="submit" class="primary">Operasyona bildir</button></form>
-<h3 style="margin-top:1.5rem">Son bildirimlerin</h3><ul id="guideHistory" class="list"></ul></section></template>
 <template id="inboxTpl"><section class="card"><div class="top"><h2>Saha bildirimleri ve açık talepler</h2><button type="button" id="inboxRefresh">Yenile</button></div><label>Durum<select id="inboxFilter"><option value="open">Açık</option><option value="closed">Kapatılan</option><option value="all">Tümü</option></select></label><ul id="inbox" class="list"></ul></section></template>
 </main><script>
 'use strict';
@@ -101,44 +98,6 @@ function initTeam(){
   $('paper').onsubmit=e=>{e.preventDefault();act(e.submitter,async()=>{await call('/api/team','PUT',{action:'paper',revision:data.revision,email:p.email.value,groupId:Number(p.group.value),text:p.text.value,released:p.released.checked,program:p.program.checked});await loadTeam();},'Cep dosyası kaydedildi.');};
   return loadTeam();
 }
-function programDays(rows){
-  const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'}),box=elem('div'),old=elem('details'),days=new Map();
-  old.append(elem('summary','Geçen günler'));
-  for(const r of rows){if(!days.has(r.date))days.set(r.date,[]);days.get(r.date).push(r);}
-  for(const [day,list] of days){
-    const part=elem('section',null,'day'),ul=elem('ul',null,'list');
-    part.append(elem('h4',(day===today?'Bugün · ':'')+date(day)),ul);
-    ul.append(...list.map(r=>{const li=elem('li');li.append(elem('strong',[r.time,r.title].filter(Boolean).join(' · ')));if(r.detail)li.append(elem('p',r.detail,'meta'));return li;}));
-    (day&&day<today?old:box).append(part);
-  }
-  if(old.children.length>1)box.prepend(old);
-  if(!rows.length)box.append(elem('p','Programa henüz kayıt girilmedi.','meta'));
-  return box;
-}
-async function loadGuide(){
-  data=await call('/api/guide');
-  const f=fields($('report')),selected=f.group.value;
-  optionList(f.group,data.groups.map(g=>[g.id,g.name]),'Grup seç');
-  if(selected&&data.groups.some(g=>String(g.id)===selected))f.group.value=selected;
-  $('report').querySelector('button').disabled=!data.groups.length;
-  $('pocket').replaceChildren(...data.groups.map(g=>{
-    const card=elem('article',null,'card');card.append(elem('h3',g.name),elem('p',date(g.arrival)+' / '+date(g.departure),'meta'));
-    if(g.paper?.text)card.append(elem('div',g.paper.text,'pre'),elem('p','Son güncelleme: '+stamp(g.paper.updatedAt),'meta'));
-    if(g.program)card.append(programDays(g.program));
-    if(!g.paper)card.append(elem('p','Bu grup için henüz cep dosyası açılmadı.','meta'));
-    return card;
-  }));
-  if(!data.groups.length)$('pocket').append(elem('p','Sana atanmış aktif grup yok.','meta'));
-  $('guideHistory').replaceChildren(...data.reports.map(r=>{
-    const li=elem('li');li.append(elem('strong',r.groupName+' · '+fieldStates[r.kind]),elem('p',r.message,'pre'),elem('span',stamp(r.at)+' · '+(r.closed?'Kapandı':'Açık'),'meta'));return li;
-  }));
-  if(!data.reports.length)$('guideHistory').append(elem('li','Henüz bildirim yok.','meta'));
-}
-function initGuide(){
-  render('guide','Rehber cep dosyası','Yalnız sana atanmış gruplar ve senin için açılan bilgiler görünür.');
-  $('report').onsubmit=e=>{e.preventDefault();const f=fields(e.target);act(e.submitter,async()=>{await call('/api/guide','POST',{groupId:Number(f.group.value),kind:f.kind.value,message:f.message.value});f.message.value='';await loadGuide();},'Bildirim operasyon paneline düştü.');};
-  return loadGuide();
-}
 function inboxRows(){
   const filter=$('inboxFilter').value,rows=data.reports.filter(x=>filter==='all'||x.closed===(filter==='closed'));
   $('inbox').replaceChildren(...rows.map(r=>{
@@ -155,8 +114,8 @@ function initInbox(){
   return loadInbox();
 }
 (async()=>{try{
-  account=await call('/api/account');const guide=account.role==='guide';
-  $('navHome').hidden=guide;$('navTeam').hidden=account.role!=='owner';$('navInbox').hidden=guide;
-  if(guide)await initGuide();else if(location.pathname==='/ekip')await initTeam();else await initInbox();
+  account=await call('/api/account');
+  $('navHome').hidden=$('navInbox').hidden=false;$('navTeam').hidden=account.role!=='owner';
+  if(location.pathname==='/ekip')await initTeam();else await initInbox();
 }catch(e){error.textContent=e.message||'Rota ekranı yüklenemedi.';}})();
 </script></body></html>

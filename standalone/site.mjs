@@ -5,6 +5,7 @@ import {limiter} from './auth.mjs';
 import {cleanEmail} from './access.mjs';
 import {describe,auditStatement,auditReader} from './audit.mjs';
 import * as accounts from './accounts.mjs';
+import {shareLinks,readShare} from './paylasim.mjs';
 import {signInPage,invitePage,closedPage} from './giris.mjs';
 const publicFiles=new Set(['/assets/tokens.css','/assets/figtree-latin.woff2','/assets/figtree-latin-ext.woff2','/assets/kapadokya.webp']);
 // same-origin, because no-referrer would blank the Origin of the sign-out form.
@@ -34,10 +35,28 @@ async function input(request){
   if(text===null)return null;
   try{const value=JSON.parse(text);return value&&typeof value==='object'&&!Array.isArray(value)?value:null;}catch{return null;}
 }
-function open(db,user,request){
+function open(db,user,request,links=null){
   const {agency}=user;
   const store=agencyBucket(db,{agency:agency.id,prefix:accounts.agencyPrefix(agency.id),actor:user},describe,auditStatement);
-  return run(request,store,user,agency.owner,agency.demo?undefined:'1',{ROTA_ACCOUNTS:'1',ROTA_AGENCY_NAME:agency.name,ROTA_AUDIT:auditReader(db,agency.id)});
+  return run(request,store,user,agency.owner,agency.demo?undefined:'1',{ROTA_ACCOUNTS:'1',ROTA_AGENCY_NAME:agency.name,ROTA_AUDIT:auditReader(db,agency.id),...(links?{ROTA_SHARE:links}:{})});
+}
+// Opened with the key of a customer link, without signing in. Every refusal looks the same.
+async function programRequest(db,request,url,address){
+  const refuse=()=>problem('Bu bağlantı kapalı veya süresi dolmuş.',404);
+  if(request.method!=='POST')return problem('İşlem desteklenmiyor.',405);
+  if(request.headers.get('Origin')!==url.origin)return problem('İstek doğrulanamadı.',403);
+  // Only wrong keys are counted: a whole group may open the page from one hotel network.
+  const limit=await limiter(db,'program:'+address,Date.now(),30);
+  if(limit.blocked)return problem('Çok fazla deneme. Birkaç dakika sonra tekrar dene.',429,{'Retry-After':String(limit.retryAfter)});
+  let token;try{token=JSON.parse(await shortBody(request,200)||'null')?.token;}catch{token='';}
+  const share=await readShare(db,token);
+  if(!share){await limit.fail();return refuse();}
+  // The page reads the agency's store as its owner, but only the allowed part of the answer leaves here.
+  const answer=await open(db,{email:share.agency.owner,name:share.agency.name,agency:share.agency},new Request(new URL('/api/share?grup='+share.group,url)));
+  if(answer.status===404)return refuse();
+  if(answer.status!==200)return problem('Program şu anda açılamıyor. Biraz sonra tekrar dene.',503);
+  const {program}=await answer.json();
+  return program?json({program},200,{'X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'no-referrer'}):refuse();
 }
 async function accountRequest(db,request,url,user,address){
   const path=url.pathname;
@@ -102,10 +121,13 @@ async function accountRequest(db,request,url,user,address){
   }
   return problem('Adres bulunamadı.',404);
 }
-export async function site(request,db,{address='yerel'}={}){
+// share:false closes the customer links; the public demo uses it.
+export async function site(request,db,{address='yerel',share=true}={}){
   try{
     const url=new URL(request.url),path=url.pathname;
     if(request.method==='GET'&&publicFiles.has(path))return run(request,{get:async()=>null,put:async()=>null});
+    if(share&&path==='/program'&&request.method==='GET')return run(request,{get:async()=>null,put:async()=>null});
+    if(share&&path==='/program/oku')return await programRequest(db,request,url,address);
     const user=await accounts.readSession(db,readCookie(request,url));
     if(path.startsWith('/hesap/'))return await accountRequest(db,request,url,user,address);
     if(path==='/davet'&&request.method==='GET')return html(invitePage);
@@ -114,7 +136,7 @@ export async function site(request,db,{address='yerel'}={}){
       if(path.startsWith('/api/'))return problem('Oturumun kapandı. Yeniden giriş yap.',401);
       return go('/giris'+(path==='/'||request.method!=='GET'?'':'?devam='+encodeURIComponent(path+url.search)));
     }
-    const response=await open(db,user,request);
+    const response=await open(db,user,request,share&&path==='/api/share'?shareLinks(db,user,url.origin):null);
     if(response.status===403&&request.method==='GET'&&!path.startsWith('/api/')&&(await open(db,user,new Request(new URL('/api/account',url)))).status===403)return html(closedPage,403);
     return response;
   }catch(error){console.error('Rota site unavailable',error?.name||'Error');return html('<!doctype html><html lang="tr"><meta charset="utf-8"><title>Rota</title><p>Rota şu anda açılamıyor. Birkaç dakika sonra tekrar dene.</p></html>',503);}

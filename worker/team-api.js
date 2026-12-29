@@ -43,11 +43,12 @@ function teamProgram(group,transfers){
 }
 async function teamPocket(env,state,identity,groups,shared){
   const assigned=new Set(identity.member.groups),mine=state.papers.filter(p=>p.email===identity.email&&p.released);
+  const {marks}=(await todayRead(env)).state,doneAt=new Map(marks.map(m=>[m.id,m.at]));
   const transfers=mine.some(p=>p.program&&assigned.has(p.groupId))?transferVisibleItems(shared,(await readTransferBook(env)).book):[];
   return groups.filter(g=>assigned.has(g.id)).map(g=>{
-    const paper=mine.find(p=>p.groupId===g.id);
-    return {...g,paper:paper?{text:paper.text,updatedAt:paper.updatedAt}:null,
-      program:paper?.program?teamProgram(shared.groups.find(x=>x.id===g.id),transfers.filter(t=>Number(t.groupId)===g.id)):null};
+    const paper=mine.find(p=>p.groupId===g.id),full=shared.groups.find(x=>x.id===g.id);
+    return {...g,displayName:String(full.displayName||'').slice(0,180),pax:groupInteger(full.pax,1,9999),paper:paper?{text:paper.text,updatedAt:paper.updatedAt}:null,
+      program:paper?.program?todayTasks(g.id,teamProgram(full,transfers.filter(t=>Number(t.groupId)===g.id))).map(t=>({...t,doneAt:doneAt.get(t.id)||''})):null};
   });
 }
 async function writeTeam(env,state,revision){
@@ -67,7 +68,7 @@ async function handleTeam(request,env,url,user,identity){
   const admin=identity.role==='owner',ops=admin||identity.role==='operator',guide=identity.role==='guide';
   const which=url.pathname;
   if(which==='/api/team'&&!admin||which==='/api/team-inbox'&&!ops||which==='/api/guide'&&!guide)return teamReply({error:teamNoAccess},403);
-  if(!['GET','POST','PUT'].includes(request.method)||request.method==='POST'&&which!=='/api/guide'||request.method==='PUT'&&which==='/api/guide')return teamReply({error:'İşlem desteklenmiyor.'},405);
+  if(!['GET','POST','PUT'].includes(request.method)||request.method==='POST'&&which!=='/api/guide')return teamReply({error:'İşlem desteklenmiyor.'},405);
   if(request.method!=='GET'&&request.headers.get('Origin')!==url.origin)return teamReply({error:'İstek doğrulanamadı.'},403);
   try{
     const {state,revision}=identity.state?{state:identity.state,revision:identity.revision}:await readTeam(env);
@@ -86,12 +87,16 @@ async function handleTeam(request,env,url,user,identity){
     if(which==='/api/guide'){
       const group=groups.find(g=>g.id===data.groupId&&identity.member.groups.includes(g.id));
       if(!group)return teamReply({error:'Bu grup atanmadı veya artık erişilebilir değil.'},404);
+      const pocket=request.method==='PUT'||data.taskId!==undefined?await teamPocket(env,state,identity,groups,shared):null;
+      if(request.method==='PUT')return todayMark(env,identity,pocket,data);
+      const task=pocket?.find(g=>g.id===group.id)?.program?.find(t=>t.id===data.taskId);
+      if(pocket&&!task)return teamReply({error:'Bu iş programda yok. Sayfayı yenile.'},404);
       const message=teamText(data.message,700),kind=data.kind;
       if(!message||!Object.hasOwn(teamStateLabels,kind))return teamReply({error:'Durumu ve açıklamayı gir.'},400);
       if(state.reports.length>=3000)return teamReply({error:'Saha kayıt sınırına ulaşıldı.'},413);
       const recent=state.reports.findLast(r=>r.email===identity.email);
       if(recent&&Date.now()-Date.parse(recent.at)<4000)return teamReply({error:'Yeni bildirimden önce birkaç saniye bekle.'},429);
-      const report={id:crypto.randomUUID(),groupId:group.id,groupName:group.name,kind,message,email:identity.email,actor:teamText(user.displayName,150)||identity.email,at:now,closed:false};
+      const report={id:crypto.randomUUID(),groupId:group.id,groupName:group.name,kind,message,...(task?{taskId:task.id}:{}),email:identity.email,actor:teamText(user.displayName,150)||identity.email,at:now,closed:false};
       const saved=await writeTeam(env,{...state,reports:[...state.reports,report]},revision);
       return saved?teamReply({report},201):teamReply({error:'Liste değişti. Kaydı yeniden gönderebilirsin.'},409);
     }
