@@ -80,7 +80,7 @@ rotaTurkishValidation(document);
  root.classList.add('rota-unified');
  const scheme=matchMedia('(prefers-color-scheme: dark)');
  const get=()=>{const pref=globalThis.rotaPrefs?.get('theme');return pref==='system'?(scheme.matches?'dark':'light'):pref||'dark';};
- const applyTheme=theme=>{root.dataset.theme=theme;const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=theme==='dark'?'#0b0c0f':'#f2f2ef';};
+ const applyTheme=theme=>{root.dataset.theme=theme;const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=theme==='dark'?'#181317':'#fbf4ef';};
  applyTheme(get());
  function refreshAppearance(){
    applyTheme(get());

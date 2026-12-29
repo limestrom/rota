@@ -46,13 +46,31 @@ html.rota-unified:not(#_#_) {
 
   /* ---- Cards ---- */
   & :is(.card,.panel,.section-card,.editor-card,.entry-card,.list-card,.kpi-card,.ct-kpi,.ct-card,.rs-panel,.rs-intro,.rs-rail,.rd-panel,.rd-kpi,.gw-list,.gw-summary,body > main > section:not([id=formPage]):not([id=listPage]):not([id=work]):not([id=ct-panel])) {
-    border:1px solid var(--border);border-radius:var(--r-lg);background:var(--bg-card);box-shadow:var(--shadow-card);
+    border:1px solid var(--card-line,var(--border));border-radius:var(--r-lg);background:var(--card-fill,var(--bg-card));box-shadow:var(--shadow-card);
   }
   & body > main .card.card { margin-block:0 var(--sp-4); }
   & body > main > :is(section,.panel):not([id=formPage]) { margin-block:var(--sp-4) 0; }
   & .ge-summary-card .editor-details:not(#_) { box-shadow:none;border-width:1px 0 0;border-radius:0;margin:0; }
   & .ops-panel.card { border:0;box-shadow:none;background:none; }
   & :is(.kpi-card,.ct-kpi) { padding:var(--sp-3) var(--sp-4); }
+  /* Number cards stand side by side in different colours; the card says which one through --tone. */
+  & :is(.rd-kpi,.rr-kpi,.ct-kpi,.kpi-card) {
+    --card-line:color-mix(in srgb,var(--tone) 35%,transparent);
+    --card-fill:linear-gradient(135deg,color-mix(in srgb,var(--tone) var(--tint),var(--bg-card)),color-mix(in srgb,var(--tone) var(--tint-soft),var(--bg-card)));
+    border-color:var(--card-line);background:var(--card-fill);
+    &:nth-child(5n+1) { --tone:var(--hue-1);--tone-text:var(--hue-1-text); }
+    &:nth-child(5n+2) { --tone:var(--hue-2);--tone-text:var(--hue-2-text); }
+    &:nth-child(5n+3) { --tone:var(--hue-3);--tone-text:var(--hue-3-text); }
+    &:nth-child(5n+4) { --tone:var(--hue-4);--tone-text:var(--hue-4-text); }
+    &:nth-child(5n) { --tone:var(--hue-5);--tone-text:var(--hue-5-text); }
+    &.active { border-color:var(--tone-text);box-shadow:0 0 0 1px var(--tone-text); }
+  }
+  & :is(.rr-kpi b,.ct-kpi b,.kpi-card .kpi-val) { color:var(--tone-text); }
+  & .gw-summary > div {
+    &:nth-child(1) strong { color:var(--hue-1-text); }
+    &:nth-child(2) strong { color:var(--hue-2-text); }
+    &:nth-child(3) strong { color:var(--hue-3-text); }
+  }
 
   /* ---- Buttons: one primary, one secondary, one danger ---- */
   & :is(.btn,.btn-mini,.ct-button,.primary-button,.secondary-button,.date-button,summary.btn,.attention-action,.text-button,body > main button:is(:not([class]),.primary,.secondary),dialog button:is(:not([class]),.primary,.secondary)):not(.chips *,.rd-segment *,.gw-quick *,.cal-grid *):not([role=tab]):not(.ops-tab):not([data-view]):not(.cal-day) {
@@ -170,7 +188,7 @@ html.rota-unified:not(#_#_) {
   &:has([data-rota-active=home]) {
     & body::before {
       content:"";position:absolute;z-index:0;top:0;left:0;right:0;height:clamp(320px,29vw,440px);pointer-events:none;
-      background:url("/assets/kapadokya.webp") center 38%/cover no-repeat;
+      background:var(--manzara) center 38%/cover no-repeat;
       -webkit-mask-image:linear-gradient(to bottom,var(--paint-000) 45%,transparent 97%);mask-image:linear-gradient(to bottom,var(--paint-000) 45%,transparent 97%);
     }
     & .rota-shell-header { background:none; }
@@ -198,8 +216,23 @@ html.rota-unified:not(#_#_) {
   & #rdMonthText { min-width:5.6em; }
   & .rd-kpi { min-height:100px;padding:var(--sp-4);background:var(--bg-card);
     & > div > span { font-size:var(--fs-sm);font-weight:600; }
-    & strong { letter-spacing:-.01em;font-weight:700; }
+    & strong { letter-spacing:-.01em;font-weight:700;color:var(--tone-text); }
+    --accent:var(--tone);--rd-accent:var(--tone);
   }
+  & .rd-event { background:color-mix(in srgb,var(--tone,var(--border)) var(--tint-soft),var(--bg-card));
+    &:has(> .rd-green) { --tone:var(--event-in); }
+    &:has(> .rd-orange) { --tone:var(--event-out); }
+    &:has(> .rd-blue) { --tone:var(--event-hotel); }
+  }
+  & :is(.rd-region-row,.rd-tour) {
+    &:nth-child(5n+1) { --rd-accent:var(--hue-4);--accent:var(--hue-5); }
+    &:nth-child(5n+2) { --rd-accent:var(--hue-3);--accent:var(--hue-2); }
+    &:nth-child(5n+3) { --rd-accent:var(--hue-1);--accent:var(--hue-3); }
+    &:nth-child(5n+4) { --rd-accent:var(--hue-2);--accent:var(--hue-4); }
+    &:nth-child(5n) { --rd-accent:var(--hue-5);--accent:var(--hue-1); }
+  }
+  & .rd-tour { background:color-mix(in srgb,var(--accent) var(--tint-soft),var(--bg-card)); }
+  & .rd-bar-track { height:7px; }
   & .rd-board { gap:14px;--rd-panel-height:auto;
     & > .rd-panel { padding:var(--sp-4);min-height:392px; }
     & h2 { font-size:var(--fs-base);font-weight:650;letter-spacing:-.005em;line-height:1.3; }
@@ -377,7 +410,7 @@ html.rota-unified:not(#_#_) {
   &:has([data-rota-active=home]) body > .rota-shell-header[data-stuck] { background:var(--bg-page); }
   & .rota-shell-header .tool-icon-btn { font-size:var(--fs-xl);line-height:1; }
   /* The strip behind the phone's clock takes the page colour, so the picture starts from it instead of a hard edge. */
-  &[data-theme=dark]:has([data-rota-active=home]) body::before { background:linear-gradient(to bottom,var(--bg-page),transparent 150px),url("/assets/kapadokya.webp") center 38%/cover no-repeat; }
+  &[data-theme=dark]:has([data-rota-active=home]) body::before { background:linear-gradient(to bottom,var(--bg-page),transparent 150px),var(--manzara) center 38%/cover no-repeat; }
   & .rota-shell-header .floating-header { row-gap:8px;grid-template-rows:44px auto; }
   & .rota-shell-header :is(.brand-island,.tools-island) { box-sizing:border-box;height:44px;padding-block:0;align-self:center; }
   & .rota-shell-header .tools-island { align-items:center;box-shadow:none; }

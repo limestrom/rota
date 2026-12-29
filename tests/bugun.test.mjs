@@ -42,5 +42,5 @@ test('rehber: sorun bildirimi işe bağlanır, eski işaretler temizlenir',async
   await mark(kale.id);const old=new Date(Date.now()-61*864e5).toISOString();
   s.sqlite.prepare("UPDATE rota_objects SET value=json_set(value,'$.marks[0].at',?) WHERE k LIKE '%rota-today-v1.json'").run(old);
   await mark(muze.id);const {marks}=JSON.parse(s.sqlite.prepare("SELECT value FROM rota_objects WHERE k LIKE '%rota-today-v1.json'").get().value);assert.deepEqual(marks.map(m=>m.id),[muze.id]);
-  assert.equal((await s.call('guide','/assets/kapadokya.webp')).status,200);assert.match(await (await s.call('guide','/rehber')).text(),/id="flow"/);assert.ok(origin);
+  for(const n of ['manzara','manzara-aksam'])assert.equal((await s.call('guide','/assets/'+n+'.webp')).status,200);assert.match(await (await s.call('guide','/rehber')).text(),/id="flow"/);assert.ok(origin);
 });

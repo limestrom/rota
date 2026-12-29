@@ -36,7 +36,8 @@ function mount(root,{compact=false}={}){
   const map=el('div',null,'tm-map'),area=canvas(),names=el('div'),marks=el('div'),say=el('p',null,'tm-say');
   say.setAttribute('role','status');area.append(names,marks);map.append(area);
   const legend=el('div',null,'tm-legend');
-  for(const [label,cls] of [['Hazır',''],['Eksiği var','missing']]){const s=el('span',null,cls);s.append(el('i'),label);legend.append(s);}
+  {const s=el('span',null,'missing');s.append(el('i','!'),'Eksiği var');legend.append(s);}
+  legend.append(el('span','Renk: grup'));
   legend.append(el('span','Büyüklük ve sayı: yolcu'));
   const box=el('div',null,compact?'tm-home':'tm-box'),days=el('div',null,'tm-days'),play=el('button','▶','tm-play'),strip=el('div',null,'tm-strip');
   const side=el('div',null,'tm-box tm-side'),head=el('h2'),list=el('ul',null,'tm-list'),lost=el('div',null,'tm-lost'),detail=el('div',null,'tm-detail');
@@ -52,12 +53,14 @@ function mount(root,{compact=false}={}){
     words.append(el('h1','Tur haritası'),el('p','Gruplar o gün hangi şehirdeyse orada durur. Bir gruba veya güne bas.'));
     top.append(words,sum);grid.append(box,side);root.replaceChildren(top,say,grid);
   }
+  // A group keeps one colour on the map and in the list, whichever day is open.
+  const hue=id=>'var(--hue-'+(Math.abs(Number(id)||0)%5+1)+'-solid)';
   const here=(g,n=day)=>g.where[n],stop=(g,n=day)=>{const at=here(g,n);return at&&at.stop>=0?g.stops[at.stop]:null;};
   const choose=id=>{pick=id;draw();};
   function mark(key,cls){
     let m=marks.querySelector('[data-key="'+key+'"]');
     if(!m){m=el('button',null,'tm-mark');m.type='button';m.dataset.key=key;m.append(el('span',null,'tm-dot'));marks.append(m);}
-    m.classList.toggle('missing',cls==='missing');m.classList.toggle('more',cls==='more');return m;
+    m.style.setProperty('--tm-hue',hue(key.slice(1)));m.classList.toggle('missing',cls==='missing');m.classList.toggle('more',cls==='more');return m;
   }
   function drawMarks(on){
     const cities=new Map(),used=new Set();
@@ -104,7 +107,7 @@ function mount(root,{compact=false}={}){
     const focused=list.contains(document.activeElement)?document.activeElement.dataset.id:null;
     list.replaceChildren(...(placed.length?placed.map(x=>{
       const li=el('li'),b=el('button',null,'tm-row'+(x.missing.length?' missing':''));b.type='button';b.dataset.id=x.id;b.setAttribute('aria-pressed',String(x.id===pick));
-      b.append(el('i'),el('b',title(x)),el('span',stop(x).city+' · '+paxText(x)));if(x.missing.length)b.append(el('em',x.missing.length+' eksik'));b.onclick=()=>choose(x.id);li.append(b);return li;
+      b.style.setProperty('--tm-hue',hue(x.id));b.append(el('i'),el('b',title(x)),el('span',stop(x).city+' · '+paxText(x)));if(x.missing.length)b.append(el('em',x.missing.length+' eksik'));b.onclick=()=>choose(x.id);li.append(b);return li;
     }):[el('li',on.length?'Bu günün grupları haritada gösterilemiyor.':'Bu gün turda grup yok.','tm-say')]));
     if(focused)list.querySelector('[data-id="'+focused+'"]')?.focus();
     lost.hidden=!away.length;

@@ -92,7 +92,7 @@ const program=[
   ...Object.entries(pages).map(([name,html])=>constant(name,page(html))),
   constant('INSTALL_ICONS',Object.fromEntries([180,192,512].map(n=>['/rota-icon-'+n+'.png',base64('install-icons/'+n+'.png')]))),
   constant('TOKEN_CSS',read('tokens.css')),constant('UNIFIED_CSS',styles),constant('UNIFIED_JS',client),
-  constant('ROTA_LANDSCAPE',base64('images/kapadokya.webp')),
+  constant('ROTA_LANDSCAPES',Object.fromEntries(['manzara','manzara-aksam'].map(n=>['/assets/'+n+'.webp',base64('images/'+n+'.webp')]))),
   constant('ROTA_FONTS',Object.fromEntries(['figtree-latin','figtree-latin-ext'].map(n=>[n,base64('fonts/'+n+'.woff2')]))),
   messages,navigation,join('unified-ui.js','server-tail.js','linked-flight-review.js')
 ].join('\n');

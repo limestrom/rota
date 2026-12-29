@@ -17,10 +17,6 @@ Every record in this repository and in the pictures is invented.
 
 ## What it does
 
-| Every group on one map | Clash checks for transfers | The day on the guide's phone |
-| --- | --- | --- |
-| ![](docs/gorsel-harita.jpg) | ![](docs/gorsel-transfer.jpg) | ![](docs/gorsel-telefon.jpg) |
-
 - **Groups:** hotels, flights, daily programme, optional sales, Excel import and export, deleted groups can be restored for 30 days
 - **Missing items:** lists upcoming groups that still lack a guide, vehicle, hotel, transfer or confirmation
 - **Transfers and vehicles:** clash checks, night transfers, shift handover
@@ -110,4 +106,4 @@ The source is in `worker/` and `standalone/`. The build writes `dist/`; do not e
 
 © 2026 limestrom. All rights reserved.
 
-The Cappadocia drawing on the home screen and the illustrations on this page were made with Google Gemini. The Figtree font is distributed under the SIL Open Font License 1.1: [licence text](worker/fonts/LICENSE-Figtree.txt).
+The Bodrum drawing on the home screen and the Istanbul drawing at the top of this page were made with Google Gemini. The Figtree font is distributed under the SIL Open Font License 1.1: [licence text](worker/fonts/LICENSE-Figtree.txt).

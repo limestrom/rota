@@ -17,10 +17,6 @@ Bu sayfadaki görüntüler ve depodaki bütün kayıtlar kurgusaldır.
 
 ## Neler var
 
-| Bütün gruplar tek haritada | Transferde çakışma denetimi | Günün işi rehberin telefonunda |
-| --- | --- | --- |
-| ![](docs/gorsel-harita.jpg) | ![](docs/gorsel-transfer.jpg) | ![](docs/gorsel-telefon.jpg) |
-
 - **Gruplar:** otel, uçuş, günlük program, opsiyonel satış, Excel ile alma ve verme, silineni 30 gün içinde geri alma
 - **Eksikler:** yaklaşan gruplarda rehber, araç, otel, transfer veya teyit eksiklerini tek listede gösterir
 - **Transferler ve araçlar:** çakışma denetimi, gece transferleri, vardiya devri
@@ -116,4 +112,4 @@ npm test
 
 © 2026 limestrom. Tüm hakları saklıdır.
 
-Ana ekrandaki Kapadokya çizimi ve bu sayfadaki illüstrasyonlar Google Gemini ile üretildi. Figtree yazı tipi SIL Open Font License 1.1 ile dağıtılır: [lisans metni](worker/fonts/LICENSE-Figtree.txt).
+Ana ekrandaki Bodrum çizimi ve bu sayfanın başındaki İstanbul çizimi Google Gemini ile üretildi. Figtree yazı tipi SIL Open Font License 1.1 ile dağıtılır: [lisans metni](worker/fonts/LICENSE-Figtree.txt).
