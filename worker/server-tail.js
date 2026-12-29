@@ -310,6 +310,7 @@ async function rotaFetch(request,env){
   if(identity.role==='guide'){
     if(url.pathname==='/rehber'&&request.method==='GET')return rotaUnifiedView(TODAY_HTML,url,identity);
     if(url.pathname==='/'&&request.method==='GET')return Response.redirect(new URL('/rehber',url),302);
+    if(Object.hasOwn(INSTALL_ICONS,url.pathname))return rotaInstallRequest(request,url);
     return teamReply({error:teamNoAccess},403);
   }
   if(url.pathname==='/ekip'&&identity.role==='owner'||url.pathname==='/saha-gelen')return rotaUnifiedView(TEAM_HTML,url,identity);
