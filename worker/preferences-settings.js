@@ -1,6 +1,6 @@
 // Preview SVG text is illustrative only; the accessible settings labels are outside the SVGs.
     function rsArtTheme(mode) {
-      const [bg,card,line,ink,mark]=mode==='dark'?['#181317','#231c21','#3a3037','#a3959d','#eab6d3']:['#fbf4ef','#ffffff','#eadfd9','#97888f','#7d3a63'];
+      const [bg,card,line,ink,mark]=mode==='dark'?['#0f1012','#18191c','#303237','#8f939a','#ecca82']:['#fbf4ef','#ffffff','#eadfd9','#97888f','#7d3a63'];
       const box=(x,y,w,h,fill,r=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`;
       return `<svg viewBox="0 0 220 96" fill="none" aria-hidden="true">${box(0,0,220,96,bg,0)}${box(12,10,28,6,mark)}${box(62,8,96,10,card,5)}${box(66,10.5,24,5,mark)}${[12,80,148].map(x=>box(x,28,60,24,card,4)+box(x+7,34,24,4,ink,2)+box(x+7,42,34,5,mark,2)).join('')}${box(12,60,196,28,card,4)}${box(20,67,60,4,ink,2)}${box(20,77,150,3,line,1.5)}</svg>`;
     }
