@@ -102,7 +102,7 @@ function rdRender(){
   const stops=[mix[0],mix[0]+mix[1],mix[0]+mix[1]+mix[2]].map(n=>Math.min(100,Math.round(n)));
   const motionRing='<i class="rd-ring rd-multi-ring" aria-hidden="true" style="--a:'+stops[0]+'%;--b:'+stops[1]+'%;--c:'+stops[2]+'%"></i>';
   $('rdDayTitle').textContent=longDate(date)+' · İstanbul saati';
-  $('rdMonth').value=month;$('rdMonthText').textContent=monthLabel;$('rdCalTitle').textContent=monthLabel;$('rdRegionMonth').textContent=monthLabel;
+  $('rdMonthText').textContent=monthLabel;$('rdCalTitle').textContent=monthLabel;$('rdRegionMonth').textContent=monthLabel;
   $('rdKpis').innerHTML=[
     ['Aktif Turda',groupsReady?rdCount(active.length)+' / '+rdCount(list.length):'—','Grup','<i class="rd-ring" style="--value:'+ratio+'%" aria-hidden="true"></i>','/gruplar?filtre=aktif&ay='+month+'&gun='+date,''],
     ['Turdaki Yolcu',groupsReady?rdCount(pax)+' PAX':'—','Aktif gruplardaki toplam',rdPaxCurve(all,date),'/gruplar?filtre=aktif&ay='+month+'&gun='+date,''],
@@ -131,11 +131,39 @@ function rdLoad(){
       .then(result=>{if(seq===rdRequestSequence){rdSources[key]=result;rdRender()}},()=>{if(seq===rdRequestSequence){rdSources[key]=null;rdRender()}});
   }
 }
+// Its own panel: the browser's month window is missing in some browsers.
+function rdMonthPicker(){
+  const button=$('rdMonth'),panel=$('rdMonthPanel'),name=new Intl.DateTimeFormat('tr-TR',{month:'short'});
+  let year=0;
+  const draw=()=>{
+    const open=selectedDate().slice(0,7),now=rdCurrent().slice(0,7);
+    $('rdYear').textContent=year;$('rdYearBack').disabled=year<=2000;$('rdYearNext').disabled=year>=2099;
+    $('rdMonths').replaceChildren(...Array.from({length:12},(_,i)=>{
+      const value=year+'-'+String(i+1).padStart(2,'0'),b=document.createElement('button');
+      b.type='button';b.dataset.month=value;b.textContent=name.format(new Date(year,i,1));b.setAttribute('aria-label',rdMonthFmt.format(new Date(year,i,1)));
+      b.setAttribute('aria-pressed',String(value===open));if(value===now)b.setAttribute('aria-current','date');return b;
+    }));
+  };
+  const show=on=>{panel.hidden=!on;button.setAttribute('aria-expanded',String(on));};
+  const close=()=>{show(false);button.focus({preventScroll:true});};
+  button.addEventListener('click',()=>{
+    if(!panel.hidden)return show(false);
+    year=Number(selectedDate().slice(0,4));draw();show(true);panel.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+  });
+  $('rdYearBack').addEventListener('click',()=>{year--;draw();});
+  $('rdYearNext').addEventListener('click',()=>{year++;draw();});
+  $('rdMonths').addEventListener('click',e=>{const b=e.target.closest('[data-month]');if(b){pickMonth(b.dataset.month);close();}});
+  panel.addEventListener('keydown',e=>{
+    if(e.key==='Escape')return close();
+    const all=[...$('rdMonths').children],at=all.indexOf(document.activeElement),step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-3,ArrowDown:3}[e.key];
+    if(at<0||!step)return;e.preventDefault();all[at+step]?.focus();
+  });
+  document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!e.target.closest('.rd-date-tools'))show(false);});
+}
 function rdSetup(){
   if(rdInitialized)return;rdInitialized=true;
   rotaMap($('rdMap'),{compact:true});
-  $('rdMonth').addEventListener('click',e=>{try{e.target.showPicker();}catch{}});
-  $('rdMonth').addEventListener('change',e=>pickMonth(e.target.value));
+  rdMonthPicker();
   $('rdToday').addEventListener('click',()=>rdOpenDate(rdCurrent()));
   $('rdCalendarMode').addEventListener('click',()=>{rdMode='calendar';rdRender()});
   $('rdGanttMode').addEventListener('click',()=>{rdMode='gantt';rdRender()});

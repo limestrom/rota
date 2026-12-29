@@ -115,19 +115,19 @@ html.rota-unified:not(#_#_) {
   & :is(.ge-tab-count,.ct-tab span,.ops-tab span) { background:var(--bg-hover);color:inherit;border-radius:var(--r-pill);padding:1px 7px;font-size:var(--fs-xs);font-weight:600; }
 
   /* ---- Fields ---- */
-  & :is(input:not([type=checkbox],[type=radio],[type=range],[type=hidden],[type=color],.date-input,#rdMonth,.palette-input),select,textarea) {
+  & :is(input:not([type=checkbox],[type=radio],[type=range],[type=hidden],[type=color],.date-input,.palette-input),select,textarea) {
     box-sizing:border-box;min-height:var(--control);padding:0 var(--sp-3);border:1px solid var(--border-strong);border-radius:var(--r-md);
     background-color:var(--bg-card);color:var(--text-1);box-shadow:none;font-size:var(--fs-sm);line-height:1.35;font-weight:500;
     &:hover:not(:disabled) { border-color:color-mix(in srgb,var(--text-1) 32%,transparent); }
     &:disabled { opacity:.6; }
     &::placeholder { color:var(--text-3);font-weight:400;opacity:1; }
   }
-  & :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden],[type=color],.date-input,#rdMonth),select) { height:var(--control); }
+  & :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden],[type=color],.date-input),select) { height:var(--control); }
   & textarea:not(#_#_) { padding-block:9px;height:auto; }
   & input[type=file]:not(#_#_) { padding:5px 6px;height:auto; }
   & input[type=file]::file-selector-button { font:600 var(--fs-xs)/1.2 var(--font);min-height:28px;margin-inline-end:10px;padding:0 var(--sp-3);border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--bg-card-soft);color:var(--text-1);cursor:pointer; }
   & :is(input[type=checkbox],input[type=radio]) { accent-color:var(--accent-solid);width:16px;height:16px;min-height:0;flex:none; }
-  & :is(body > main,#rotaRoute,dialog) :is(label,.field):not(.rp-field,.setting-row,.rd-month):has(> :is(input:not([type=checkbox],[type=radio]),select,textarea)), & dialog label:not(:has(input)) { font-size:var(--fs-xs);font-weight:600;color:var(--text-2); }
+  & :is(body > main,#rotaRoute,dialog) :is(label,.field):not(.rp-field,.setting-row):has(> :is(input:not([type=checkbox],[type=radio]),select,textarea)), & dialog label:not(:has(input)) { font-size:var(--fs-xs);font-weight:600;color:var(--text-2); }
 
   /* Tick lists (several choices at once) look like the other drop-downs. */
   & .multi summary { box-sizing:border-box;display:flex;align-items:center;min-height:var(--control);height:var(--control);padding:0 34px 0 var(--sp-3);border:1px solid var(--border-strong);border-radius:var(--r-md);background:var(--bg-card) var(--select-arrow) right 12px center/12px 12px no-repeat;color:var(--text-1);font-size:var(--fs-sm);font-weight:500;
@@ -178,6 +178,9 @@ html.rota-unified:not(#_#_) {
   & p.tag:not(#_) { white-space:normal;border-radius:var(--r-md); }
 
   /* ---- Menu bar ---- */
+  /* The same bar on every page: the logo and the menu must not move while going from page to page. */
+  & { scrollbar-gutter:stable; }
+  & .rota-shell-header .brand-island { box-sizing:border-box;height:46px;padding:0 16px 0 6px;border:1px solid var(--rota-edge);border-radius:var(--r-pill);background:var(--rota-glass);color:var(--rota-nav-ink);backdrop-filter:blur(18px) saturate(125%); }
   & .rota-shell-header .brand-title { font-size:var(--fs-xl);font-weight:800;letter-spacing:-.02em; }
   & .rota-shell-header .brand-sub { margin-top:3px;font-size:var(--fs-xs);font-weight:500;white-space:nowrap; }
   & .rota-shell-header .nav-pill { font-size:var(--fs-sm);font-weight:600;letter-spacing:0;white-space:nowrap; }
@@ -192,7 +195,6 @@ html.rota-unified:not(#_#_) {
       -webkit-mask-image:linear-gradient(to bottom,var(--paint-000) 45%,transparent 97%);mask-image:linear-gradient(to bottom,var(--paint-000) 45%,transparent 97%);
     }
     & .rota-shell-header { background:none; }
-    & .rota-shell-header .brand-island { padding:4px 16px 4px 5px;background:var(--rota-glass);border:1px solid var(--rota-edge);color:var(--rota-nav-ink);backdrop-filter:blur(18px) saturate(125%); }
     & #rotaRoute > main { position:relative;z-index:1; }
   }
   & .rd-hero { display:none; }
@@ -203,12 +205,21 @@ html.rota-unified:not(#_#_) {
   & .rd-heading :is(h1,p) { color:var(--rota-nav-ink); }
   & .rd-heading p { margin-top:2px; }
   & .rd-date-tools { align-items:center;gap:4px;padding:5px;border-radius:var(--r-lg); }
-  & .rd-month { position:relative;display:flex;align-items:center;min-height:34px;padding:0 30px 0 12px;border-radius:var(--r-md);background:var(--select-arrow) right 10px center no-repeat;font-size:var(--fs-sm);font-weight:600;white-space:nowrap;
-    &:hover { background-color:var(--paint-b3afb52b); }
-    &:focus-within { outline:2px solid var(--accent); }
+  & .rd-date-tools > button { min-height:34px;padding:0 var(--sp-3);border-radius:var(--r-md);background:var(--accent-soft);color:var(--rota-nav-active);font-size:var(--fs-sm);font-weight:600; }
+  & .rd-date-tools > .rd-month { padding:0 30px 0 12px;background:var(--select-arrow) right 10px center no-repeat;color:inherit;white-space:nowrap;
+    &:is(:hover,[aria-expanded=true]) { background-color:var(--paint-b3afb52b); }
   }
-  & #rdMonth { position:absolute;inset:0;width:100%;max-width:none;height:100%;padding:0;opacity:0;cursor:pointer; }
-  & .rd-date-tools button { min-height:34px;padding:0 var(--sp-3);border-radius:var(--r-md);background:var(--accent-soft);color:var(--rota-nav-active);font-size:var(--fs-sm);font-weight:600; }
+  & .rd-heading { position:relative;z-index:3; }
+  & .rd-date-tools { position:relative; }
+  & .rd-month-panel:not([hidden]) { position:absolute;top:calc(100% + 6px);right:0;width:264px;display:grid;gap:var(--sp-2);padding:var(--sp-3);border:1px solid var(--border-strong);border-radius:var(--r-lg);background:var(--bg-card);color:var(--text-1);box-shadow:var(--shadow-card-hover); }
+  & .rd-year { display:flex;align-items:center;justify-content:space-between;font-size:var(--fs-base); }
+  & .rd-months { display:grid;grid-template-columns:repeat(3,1fr);gap:4px; }
+  & .rd-month-panel button { min-height:40px;min-width:40px;border:1px solid transparent;border-radius:var(--r-md);background:none;color:inherit;font-size:var(--fs-sm);font-weight:600;cursor:pointer;
+    &:hover { background:var(--bg-hover); }
+    &[aria-current] { border-color:var(--border-strong); }
+    &[aria-pressed=true] { background:var(--accent-soft);border-color:var(--accent);color:var(--accent); }
+    &:disabled { opacity:.4;cursor:default; }
+  }
   /* Room is kept before the records arrive, so nothing jumps while the page opens. */
   & .rd-kpis { min-height:100px; }
   & #rdDayTitle { min-height:1.5em; }
@@ -317,6 +328,9 @@ html.rota-unified:not(#_#_) {
   /* ---- Settings: plain list of sections, one calm sheet ---- */
   & #backupSection { gap:0;--rs-surface:var(--accent-soft);--rs-fg:var(--accent);--rs-bd:color-mix(in srgb,var(--accent) 45%,transparent);--imp-bg:var(--accent-soft);--imp-fg:var(--accent);--imp-bd:var(--rs-bd);
     & h1 { font-size:var(--fs-3xl);font-weight:700;letter-spacing:-.015em;line-height:1.2; }
+    & .rs-language { display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--sp-2);
+      & button { min-height:48px;font-size:var(--fs-base);font-weight:600; }
+    }
     & :is(.rs-turkuaz,.rs-mor,.rs-turuncu,.rs-pembe) { --rs-surface:var(--accent-soft);--rs-fg:var(--accent);--rs-bd:color-mix(in srgb,var(--accent) 45%,transparent); }
     & .rs-heading { max-width:1120px; }
     & .rs-layout { grid-template-columns:220px minmax(0,860px);gap:var(--sp-10); }
@@ -425,6 +439,7 @@ html.rota-unified:not(#_#_) {
   & .rd-inner { padding-top:96px; }
   & .rd-heading { flex-wrap:wrap; }
   & .rd-date-tools { flex-direction:row;padding:4px; }
+  & .rd-month-panel:not([hidden]) { left:0;right:auto; }
   & .rd-kpis { min-height:184px; }
   & .rd-kpi { padding:var(--sp-3);min-height:88px; }
   & .rd-kpi strong { font-size:var(--fs-xl); }

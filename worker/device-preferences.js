@@ -2,8 +2,10 @@
 (()=>{
  const options=(...values)=>values,own=list=>rotaChoices(rotaCatalog(),list);
  const groups=[
-  {id:'appearance',title:'Görünüm ve Erişilebilirlik',fields:[
+  {id:'language',title:'Dil · Language',fields:[
    ['interfaceLanguage','Site dili','Ana menü ve temel ekran öğeleri.','tr',options(['tr','Türkçe'],['en','English'],['es','Español'],['pt','Português'],['ja','日本語'],['zh-Hans','简体中文'],['fr','Français'],['de','Deutsch'])],
+  ]},
+  {id:'appearance',title:'Görünüm ve Erişilebilirlik',fields:[
    ['theme','Tema','Açık, koyu veya cihazın görünümü.','dark',options(['dark','Koyu'],['light','Açık'],['system','Cihazı izle'])],
    ['density','Ekran yoğunluğu','Kart ve kayıt satırlarının boşluğu.','normal',options(['normal','Standart'],['compact','Kompakt'],['roomy','Geniş'])],
    ['scale','Metin boyutu','Okuma boyutunu değiştirir.','100',options(['100','Standart'],['112','Biraz büyük'],['125','Büyük'])],

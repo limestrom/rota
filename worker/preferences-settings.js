@@ -68,7 +68,8 @@ if(rsPrefs){
   const fold=s=>String(s).toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i');
   const say=text=>{summary.textContent=text};
   const front={
-    appearance:['interfaceLanguage','theme','density','motion'],
+    language:['interfaceLanguage'],
+    appearance:['theme','density','motion'],
     groups:['requireAgency','requireGuide'],
     operations:['arrivalWait','departureLead','transferDuration','fleetView'],
     contracts:['expiryDays','contractCurrency'],
@@ -144,6 +145,12 @@ if(rsPrefs){
       if(drawFirst&&['theme','docType'].includes(key)){
         controls.set(key,{control:drawFirst,write:()=>{},label,detail,group:group.id});continue;
       }
+      if(key==='interfaceLanguage'){
+        const pill=radioPills(choices,rsPrefs.get(key),value=>writePreference(key,value,label),label);pill.classList.add('rs-language');
+        for(const b of pill.children)b.lang=b.dataset.rsChoice;
+        grid.append(pill);controls.set(key,{control:pill.firstChild,write:()=>markPills(pill,rsPrefs.get(key)),label,detail,group:group.id});
+        continue;
+      }
       if(key==='density'){
         const row=document.createElement('div');row.className='rp-field';
         const text=document.createElement('span'),strong=document.createElement('strong'),small=document.createElement('small');
@@ -165,7 +172,6 @@ if(rsPrefs){
         control.append(...choices.map(([id,name])=>new Option(name,id)));
       }
       control.id='rota-pref-'+key;
-      if(key==='interfaceLanguage')lead.dataset.rotaCopy='Site dili';
       if(number){const unit=document.createElement('small');unit.className='rp-limit';unit.textContent=choices.join('–');text.append(unit)}
       const write=()=>{const v=rsPrefs.get(key);if(control.type==='checkbox')control.checked=v;else control.value=String(v)};
       write();
@@ -189,14 +195,14 @@ if(rsPrefs){
         say(group.title+' varsayılan değerlerine döndü.');
       }catch{say('Tarayıcı tercihi kaydedemedi.')}
     };
-    foot.append(reset);area.append(grid);if(advancedGrid.childElementCount)area.append(advanced);area.append(foot);
+    foot.append(reset);foot.hidden=group.id==='language';area.append(grid);if(advancedGrid.childElementCount)area.append(advanced);area.append(foot);
   }
   window.addEventListener('rota:preferences',()=>{for(const {write} of controls.values())write()});
   search.oninput=()=>{
     const query=fold(search.value.trim()),terms=query.split(/\s+/);
     results.replaceChildren();results.hidden=!query;
     if(!query)return;
-    const places={account:'hesap şifre parola oturum çıkış ad soyad',data:'excel csv içe dışa aktar yedek kayıt',lists:'acente adı bölge tur liste şehir',team:'ekip rol yetki rehber'};
+    const places={language:'dil language idioma sprache langue türkçe english español português français deutsch 日本語 中文',account:'hesap şifre parola oturum çıkış ad soyad',data:'excel csv içe dışa aktar yedek kayıt',lists:'acente adı bölge tur liste şehir',team:'ekip rol yetki rehber'};
     for(const [view,words] of Object.entries(places)){
       const target=nav.querySelector('[data-rs-view="'+view+'"]');
       if(!target||target.hidden||!terms.every(t=>fold(words+' '+target.textContent).includes(t)))continue;
@@ -224,7 +230,7 @@ if(rsPrefs){
 }
 // The address keeps the open section: /ayarlar?bolum=hesap
 {
-  const names={account:'hesap',appearance:'gorunum',notifications:'bildirimler',lists:'liste-ayarlari',team:'ekip',groups:'gruplar',calendar:'bolgeler',operations:'transferler',contracts:'kontratlar',docs:'belgeler',data:'veri'};
+  const names={account:'hesap',language:'dil',appearance:'gorunum',notifications:'bildirimler',lists:'liste-ayarlari',team:'ekip',groups:'gruplar',calendar:'bolgeler',operations:'transferler',contracts:'kontratlar',docs:'belgeler',data:'veri'};
   const tabs=[...rsRoot.querySelectorAll('.rs-rail [data-rs-view]:not([hidden])')],here=()=>new URL(location.href);
   const onSettings=()=>activeSection==='settings'&&here().pathname.replace(/\/$/,'')==='/ayarlar';
   let applied='';

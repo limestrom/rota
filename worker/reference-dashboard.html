@@ -2,7 +2,7 @@
   <div class="rd-hero" aria-hidden="true"></div>
   <div class="rd-inner">
     <div class="rd-heading"><div><span class="rd-eyebrow">OPERASYON KOKPİTİ</span><h1>Operasyon özeti</h1><p id="rdDayTitle" aria-live="polite"></p></div>
-      <div class="rd-date-tools"><label class="rd-month"><span id="rdMonthText" aria-hidden="true"></span><input type="month" id="rdMonth" aria-label="Anasayfa operasyon ayı"></label><button type="button" id="rdToday">Bugün</button></div>
+      <div class="rd-date-tools"><button type="button" class="rd-month" id="rdMonth" aria-expanded="false" aria-controls="rdMonthPanel"><span class="sr-only">Ay seç: </span><span id="rdMonthText"></span></button><div class="rd-month-panel" id="rdMonthPanel" role="group" aria-label="Ay seç" hidden><div class="rd-year"><button type="button" id="rdYearBack" aria-label="Önceki yıl">‹</button><strong id="rdYear" aria-live="polite"></strong><button type="button" id="rdYearNext" aria-label="Sonraki yıl">›</button></div><div class="rd-months" id="rdMonths"></div></div><button type="button" id="rdToday">Bugün</button></div>
     </div>
     <section class="rd-kpis" id="rdKpis" aria-label="Operasyon göstergeleri"></section>
     <div class="rd-board">
