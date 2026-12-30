@@ -17,6 +17,7 @@
 <section class="card"><h2>Grup özeti</h2><div id="summary"></div></section>
 <section class="card" id="costCard" hidden><h2>Operasyonun girdiği maliyetler</h2><p class="muted">Grup sayfasındaki Maliyetler sekmesinden gelir. Finans kayıtlarına eklenmez.</p><div id="costs"></div><p><a id="costLink" href="/gruplar">Maliyetleri aç</a></p></section>
 <section class="card" id="saleCard" hidden><h2>Rehber ve satışlar</h2><p class="muted">Grup sayfasındaki Rehber ve satışlar sekmesinden gelir. Finans kayıtlarına eklenmez.</p><div id="saleSum"></div><p><a id="saleLink" href="/gruplar">Rehber ve satışları aç</a></p></section>
+<section class="card" id="profitCard" hidden><h2>Kâr ve zarar</h2><p class="muted">Grup sayfasındaki Kâr ve zarar sekmesinden gelir. Finans kayıtlarına eklenmez.</p><div id="profitSum"></div><p><a id="profitLink" href="/gruplar">Kâr ve zararı aç</a></p></section>
 <section class="card"><h2>Finans kalemi ekle</h2>
 <form id="entry"><div class="grid">
 <label>Tür<select name="kind"></select></label><label>Kalem<select name="category"></select></label><label>Aşama<select name="stage"></select></label>
@@ -157,6 +158,16 @@ async function sales(id,req){
     $('saleSum').replaceChildren(...(s.totals.length?s.totals.map(t=>{const show=v=>cash({currency:t.currency,digits:2},v);return metrics([...names.filter(([,key])=>t[key]).map(([label,key])=>[label,show(t[key])]),...(t.fees||t.expenses||t.advances||t.held?[[t.balance<0?'Rehberden alınacak':'Rehbere ödenecek',show(Math.abs(t.balance))]]:[])])}):[node('p','Henüz satış, ücret veya avans yok.','muted')]));
   }catch{}
 }
+async function profit(id,req){
+  $('profitCard').hidden=true;
+  try{
+    const {result:v}=await api('/api/group-profit?group='+encodeURIComponent(id));if(req!==token||!v.actual.income&&!v.actual.expense)return;
+    $('profitCard').hidden=false;$('profitLink').href='/gruplar/'+id+'?plan=profit';
+    const show=n=>cash({currency:v.currency,digits:2},n);
+    $('profitSum').replaceChildren(metrics([['Gelir',show(v.actual.income)],['Gider',show(v.actual.expense)],[v.actual.profit<0?'Zarar':'Kâr',show(Math.abs(v.actual.profit))],...(v.plan?[['Planlanan kâr',show(v.plan.profit)]]:[])]));
+    if(v.missing||v.unrated.length||v.open)$('profitSum').append(node('p','Sonuç henüz kesin değil','muted'));
+  }catch{}
+}
 async function waiting(){
   const {waiting:rows}=await api('/api/group-sales');$('saleWait').hidden=!rows.length;
   $('saleWaitList').replaceChildren(...rows.slice(0,30).map(x=>{const li=node('li'),a=node('a',x.groupName+' · '+x.name);a.href='/gruplar/'+x.groupId+'?plan=sales';li.append(a,node('span',' · '+cash({currency:x.currency,digits:2},x.amount)+' · '+x.by,'muted'));return li;}));
@@ -177,7 +188,7 @@ async function openGroup(id){
   msg();msg('',true);
   if(!id)return;
   try{
-    const d=await api(endpoint(id));if(req!==token)return;data=d;render();costs(id,req);sales(id,req);
+    const d=await api(endpoint(id));if(req!==token)return;data=d;render();costs(id,req);sales(id,req);profit(id,req);
     $('entry').reset();$('docs').href='/belgeler?grup='+id;$('excel').href='/grup-excel?grup='+id;
     if(new URL(location.href).searchParams.get('grup')!==id)history.replaceState(null,'','?grup='+encodeURIComponent(id));
   }catch(e){if(req===token)msg(e.message,true);}

@@ -44,7 +44,7 @@ test('ofis kaydeder, eski ekran üstüne yazamaz, işlem geçmişinde grup adıy
   assert.equal((await s.call('bir',path,'PUT',{revision:'',lines:[]})).status,409);assert.equal((await s.call('bir',path,'PUT',{revision:saved.revision,lines:[{...meal,price:-1}]})).status,400);
   assert.equal((await s.call('bir',path,'PUT',{revision:saved.revision,lines:[]},{Origin:'https://baska.test'})).status,403);
   await s.json('bir',path,'PUT',{revision:saved.revision,lines:[{...hotel,penalty:40},meal]});assert.equal((await s.json('bir',path)).lines.length,2);
-  const log=JSON.stringify(await s.json('bir','/api/edit-history'));assert.match(log,/Maliyetler/);assert.match(log,/Örnek Otel · G1/);assert.match(log,/Ceza/);
+  const log=JSON.stringify(await s.json('bir','/api/edit-history'));assert.match(log,/Maliyetler/);assert.match(log,/"G1 · Örnek Otel"/);assert.match(log,/Ceza/);
   assert.equal((await s.call('bir','/api/group-costs?group=999')).status,404);
 });
 test('rehber ve müşteri fiyatları hiçbir yerden göremez',async()=>{

@@ -2,7 +2,7 @@
 const areas=[
   ['operations-v1.json','Gruplar'],['rota-transfers-v1.json','Transferler'],['rota-fleet-v1.json','Araç'],['rota-contracts-v1.json','Kontratlar'],
   ['rota-confirmations-v1.json','Teyitler'],['rota-field-v1.json','Program ve saha'],['rota-handover-v1.json','Vardiya ve devir'],['rota-team-v1.json','Ekip'],['rota-today-v1.json','Rehberin günü'],['rota-share-v1.json','Müşteri sayfası'],['rota-trash-v1.json','Gruplar'],
-  ['rota-catalog-v1.json','Listeler ve ayarlar'],['rota-documents-v1/','Belgeler'],['rota-group-import-v1/','Excel aktarımı'],['rota-finance','Finans'],['rota-costs','Maliyetler'],['rota-sales','Rehber ve satışlar'],['rota-group-finance','Finans'],
+  ['rota-catalog-v1.json','Listeler ve ayarlar'],['rota-documents-v1/','Belgeler'],['rota-group-import-v1/','Excel aktarımı'],['rota-finance','Finans'],['rota-costs','Maliyetler'],['rota-sales','Rehber ve satışlar'],['rota-profit','Kâr ve zarar'],['rota-group-finance','Finans'],
   ['rota-feedback','Geri bildirim'],['rota-group-feedback','Geri bildirim'],['rota-notices','Duyurular'],['projects','İş takibi'],['rota-projects','İş takibi']
 ];
 export const auditArea=key=>areas.find(([start])=>key.startsWith(start))?.[1]||'Diğer';
@@ -14,7 +14,7 @@ const labels={
   status:'Durum',responsible:'Sorumlu',owner:'Sorumlu',notes:'Not',note:'Not',checks:'Hazırlık',archived:'Arşiv',hotels:'Oteller',flights:'Uçuşlar',days:'Günlük program',optionalTours:'Opsiyonel satışlar',operationalPlan:'Plan',
   hotel:'Otel',city:'Şehir',checkIn:'Giriş',checkOut:'Çıkış',date:'Tarih',time:'Saat',flight:'Uçuş no',from:'Nereden',to:'Nereye',greeter:'Karşılayan',title:'Başlık',type:'Tür',meal:'Öğün',location:'Konum',price:'Fiyat',currency:'Para birimi',
   purchasers:'Katılımcılar',restaurant:'Restoran',restaurants:'Restoranlar',region:'Bölge',role:'Rol',email:'E-posta',groups:'Gruplar',text:'Metin',released:'Rehbere açık',program:'Program görünür',closed:'Kapandı',kind:'Tür',amount:'Tutar',item:'Açıklama',
-  person:'Rehber',language:'Dil',rate:'Günlük ücret / komisyon %',people:'Kişi sayısı',buyers:'Misafirler',cost:'Maliyet / kişi',fixedCost:'Sabit maliyet',cut:'Banka kesintisi %',commission:'Komisyon',held:'Parayı rehber aldı',checked:'Kontrol edildi',by:'Giren',at:'Zaman',rates:'Alış fiyatları',saleRates:'Satış fiyatları',sale:'Satış fiyatı',penalty:'Ceza',count:'Kişi sayısı',times:'Gece / gün',free:'Ücretsiz',freeRoom:'Ücretsiz oda tipi',basis:'Hesaplama',payment:'Ödeme şekli',guidePays:'Rehber öder',ref:'Plan kaydı',contractId:'Kontrat',single:'Single',twin:'Twin',double:'Double',triple:'Triple',quadruple:'Quadruple',rooms:'Odalar',actualPax:'Gerçek PAX',pnr:'PNR',otherTime:'Diğer uçuş saati',menu:'Menü',paxBreakdown:'PAX dağılımı',groupType:'Grup tipi',operationType:'Operasyon tipi',roomCategory:'Oda kategorisi',quoteRef:'Referans',itinerary:'Program metni',parentId:'Ana grup',isMain:'Ana grup mu',groupName:'Grup',
+  person:'Rehber',language:'Dil',rate:'Günlük ücret / komisyon %',people:'Kişi sayısı',buyers:'Misafirler',cost:'Maliyet / kişi',fixedCost:'Sabit maliyet',cut:'Banka kesintisi %',commission:'Komisyon',projectId:'Kotasyon işi',costs:'Planlanan gider',shop:'Mağaza komisyonu',optional:'Opsiyonel tur kârı',singles:'Tek kişilik oda sayısı',held:'Parayı rehber aldı',checked:'Kontrol edildi',by:'Giren',at:'Zaman',rates:'Alış fiyatları',saleRates:'Satış fiyatları',sale:'Satış fiyatı',penalty:'Ceza',count:'Kişi sayısı',times:'Gece / gün',free:'Ücretsiz',freeRoom:'Ücretsiz oda tipi',basis:'Hesaplama',payment:'Ödeme şekli',guidePays:'Rehber öder',ref:'Plan kaydı',contractId:'Kontrat',single:'Single',twin:'Twin',double:'Double',triple:'Triple',quadruple:'Quadruple',rooms:'Odalar',actualPax:'Gerçek PAX',pnr:'PNR',otherTime:'Diğer uçuş saati',menu:'Menü',paxBreakdown:'PAX dağılımı',groupType:'Grup tipi',operationType:'Operasyon tipi',roomCategory:'Oda kategorisi',quoteRef:'Referans',itinerary:'Program metni',parentId:'Ana grup',isMain:'Ana grup mu',groupName:'Grup',
   start:'Başlangıç',end:'Bitiş',due:'Son tarih',next:'Sonraki adım',menuName:'Menü',validFrom:'Geçerlilik başı',validTo:'Geçerlilik sonu',label:'Etiket',welcome:'Karşılama yazısı',map:'Harita',off:'Kapalı',agencyName:'Acente adı',steps:'Adımlar',done:'Tamamlandı',form:'Belge',voided:'Geri alındı',message:'Açıklama',service:'Hizmet',code:'Kod',source:'Kaynak'
 };
 const listNames={regions:'Bölgeler',tours:'Opsiyonel turlar',dayTypes:'Program etkinlikleri',groupTypes:'Grup tipleri',groupChecks:'Hazırlık kontrolleri',confirmationServices:'Teyit alınan hizmetler',deliveryChecks:'Dosya teslim kontrolleri',fleetKinds:'Araç iş türleri',fieldTypes:'Program ve saha kayıt türleri',handoverTypes:'Vardiya kayıt türleri',airports:'Havalimanları',financeCategories:'Finans kalemleri',currencies:'Para birimleri',operationTypes:'Operasyon tipleri',roomCategories:'Oda kategorileri',agencies:'Acenteler ve müşteriler',guides:'Rehberler',branches:'Şubeler',markets:'Pazarlar'};
@@ -103,11 +103,12 @@ export function describe(key,oldText,newText){
     }
     return rows;
   }
-  // Prices of one group; the group's name is kept with them.
-  if(key.startsWith('rota-costs')){compare(area,before?.lines,after.lines);for(const row of rows)row.target=(row.target+' · '+(after.groupName||'')).slice(0,160);return rows;}
+  // Records of one group; storage.mjs puts the group's name in front.
+  if(key.startsWith('rota-costs')){compare(area,before?.lines,after.lines);return rows;}
+  if(key.startsWith('rota-profit')){const changes=[];fields(before?.quote??undefined,after.quote,[],changes);return changes.length?[{area,target:'Kotasyon',action:before?.quote?'Değiştirildi':'Eklendi',changes}]:[];}
   // The list of groups with unread sales is bookkeeping.
   if(key.startsWith('rota-sales-open'))return [];
-  if(key.startsWith('rota-sales')){for(const list of ['sales','fees','advances'])compare({sales:'Satışlar',fees:'Rehber ücretleri',advances:'Rehber avansları'}[list],before?.[list],after[list]);for(const row of rows)row.target=(row.target+' · '+(after.groupName||'')).slice(0,160);return rows;}
+  if(key.startsWith('rota-sales')){for(const list of ['sales','fees','advances'])compare({sales:'Satışlar',fees:'Rehber ücretleri',advances:'Rehber avansları'}[list],before?.[list],after[list]);return rows;}
   if(plain(after)&&(before===null||plain(before))){
     for(const part of new Set([...Object.keys(before||{}),...Object.keys(after)])){
       if(skip.has(part))continue;

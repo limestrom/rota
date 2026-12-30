@@ -345,6 +345,7 @@ async function rotaFetch(request,env){
   if(url.pathname==='/grup-finans'&&request.method==='GET')return rotaUnifiedView(FINANCE_HTML,url,identity);
   if(url.pathname==='/api/group-finance')return financeRequest(request,env,url,user,identity);
   if(url.pathname==='/api/group-sales')return salesRequest(request,env,url,user,identity);
+  if(url.pathname==='/api/group-profit')return profitRequest(request,env,url,user,identity);
   if(url.pathname==='/api/group-costs')return costsRequest(request,env,url,user,identity);
   if(url.pathname==='/grup-excel'&&request.method==='GET')return rotaUnifiedView(GROUP_IMPORT_HTML,url,identity);
   if(url.pathname==='/grup-program-excel'&&request.method==='GET')return rotaUnifiedView(GROUP_EXCEL_HTML,url,identity);

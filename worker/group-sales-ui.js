@@ -11,7 +11,7 @@ async function saleLoad(){
   if(saleFor!==id){saleFor=id;saleSaved=null;saleWork={sales:[],fees:[],advances:[]};saleOpen.clear();saleMark(false)}
   if(!id)return;
   if(!saleSaved)$('saleList').innerHTML='<div class="ops-empty">Satışlar yükleniyor…</div>';
-  try{const data=await api('/api/group-sales?group='+id);if(saleFor!==id||salesDirty)return;saleSaved=saleCopy(data);saleWork=saleCopy(data);saleMark(false);renderSales()}
+  try{const data=await api('/api/group-sales?group='+id);if(saleFor!==id||salesDirty)return;saleSaved=saleCopy(data);saleWork=saleCopy(data);saleMark(false);renderSales();renderProfit()}
   catch(error){if(saleFor===id&&!salesDirty){$('saleMessage').className='message error';$('saleMessage').textContent=error.message;if(!saleSaved)$('saleList').innerHTML='<div class="ops-empty">Satışlar açılamadı. Sayfayı yenileyip tekrar dene.</div>'}}
 }
 const saleGroup=()=>({...editing,operationalPlan:costPlan()});

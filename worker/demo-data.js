@@ -89,6 +89,14 @@ function demoSales(group){
   return {sales:sales.map(row=>saleClean('sales',row)).filter(Boolean).map(mark),
     fees:[mark({id:'demo-fee-1',person,service:'Tour guiding',language:'English',rate:110,currency:'EUR'},4)],advances:[mark({id:'demo-advance-1',person,date:day,amount:1500,currency:'EUR',payment:'cash'},5)]};
 }
+// The offer behind the longer example tours: planned costs close to today's, and the price.
+function demoQuote(group){
+  const lines=demoCosts(group),book=demoSales(group);if(!lines.length||!group.pax)return null;
+  const base={currency:'EUR',pax:group.pax,free:1,rates:{USD:.92}},costs=profitFreeze({group,lines,book,quote:base});if(!costs)return null;
+  const planned=Object.fromEntries(Object.entries(costs).map(([key,value],i)=>[key,Math.round(value*[.96,1.03,.98,1][i%4]/10)*10]));
+  // The same price per night as in the example finance records.
+  return profitQuote({...base,ref:'Q-'+group.name.slice(5),date:checkAdd(group.arrival,-60),price:costNights(group.arrival,group.departure)*118,optional:400,shop:900,costs:planned});
+}
 // Invented records of the other screens. Used only until the agency saves its first own record there.
 const demoOnly=(env,make,empty)=>env.ROTA_REQUIRE_DATA==='1'?empty:make();
 const demoStart=(env,make)=>env.ROTA_REQUIRE_DATA==='1'?undefined:JSON.stringify(make());

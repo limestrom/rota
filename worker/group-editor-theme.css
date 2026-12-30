@@ -248,3 +248,29 @@
 .rota-unified #formPage .ge-sale-accounts dd {margin:0;white-space:nowrap}
 .rota-unified #formPage .ge-sale-accounts .sum {margin-top:3px;border-top:1px solid var(--ge-border);font-weight:700}
 .rota-unified #formPage .ge-sale-accounts .sum dt {color:var(--ge-text)}
+
+/* Profit and loss tab */
+.rota-unified #formPage #profitMessage:empty {display:none}
+.rota-unified #formPage #profitMessage {margin:0;font-size:var(--fs-xs)}
+.rota-unified #formPage #profitBody {display:grid;gap:var(--sp-5);min-width:0}
+.rota-unified #formPage #profitWarn:empty {display:none}
+.rota-unified #formPage #profitRates {display:contents}
+.rota-unified #formPage #profitBody [data-state=good] {color:var(--green)}
+.rota-unified #formPage #profitBody [data-state=bad] {color:var(--red)}
+.rota-unified #formPage .ge-profit-warn {display:flex;flex-wrap:wrap;gap:var(--sp-1) var(--sp-4);padding:var(--sp-3);border-radius:var(--r-md);background:var(--biz-amber-bg);color:var(--biz-amber-fg);font-size:var(--fs-sm)}
+.rota-unified #formPage .ge-profit-wrap {overflow-x:auto;border:1px solid var(--ge-border);border-radius:var(--r-md)}
+.rota-unified #formPage .ge-profit {width:100%;min-width:0;border-collapse:collapse;font-size:var(--fs-sm);font-variant-numeric:tabular-nums}
+.rota-unified #formPage .ge-profit :is(th,td) {padding:var(--sp-1) var(--sp-3);border-top:1px solid var(--ge-border);text-align:end;white-space:nowrap}
+.rota-unified #formPage .ge-profit thead th {border-top:0;color:var(--ge-muted);font-size:var(--fs-xs);font-weight:600}
+.rota-unified #formPage .ge-profit th:first-child {width:40%;text-align:start;font-weight:500;white-space:normal}
+.rota-unified #formPage .ge-profit tbody th {background:none;color:var(--ge-text);font-size:var(--fs-sm);letter-spacing:normal;text-transform:none}
+.rota-unified #formPage .ge-profit th small {display:block;color:var(--ge-muted);font-size:var(--fs-xs)}
+.rota-unified #formPage .ge-profit td {height:44px}
+.rota-unified #formPage .ge-profit input {width:120px;text-align:end}
+.rota-unified #formPage .ge-profit tbody .sum :is(th,td) {background:var(--ge-control);font-weight:700}
+@media (max-width:480px) {
+  .rota-unified #formPage .ge-profit :is(th,td) {padding-inline:5px}
+  .rota-unified #formPage .ge-profit td {font-size:var(--fs-xs)}
+  .rota-unified #formPage .ge-profit th:first-child {width:auto}
+  .rota-unified #formPage .ge-profit input {width:76px;padding-inline:6px}
+}

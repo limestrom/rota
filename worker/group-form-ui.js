@@ -100,5 +100,5 @@
     $('sheetConflictNote').textContent=differences.length?'Elle girilen değerler korundu. Sheets’teki değerler: '+differences.join(' · '):'';
     $('sheetConflictNote').hidden=!differences.length;
     geSourceWarnings(editing);
-    dirty=false;planDirty=false;operationPlan=editing?.operationalPlan?JSON.parse(JSON.stringify(editing.operationalPlan)):{hotels:[],flights:[],days:[],optionalTours:[]};$('operationsArea').hidden=!editing;renderOperationalPlan();switchPlanTab(['days','flights','restaurants','costs','sales'].includes(gwParams.get('plan'))?gwParams.get('plan'):'hotels',false);updateCountries();refreshEditor();costLoad();saleLoad();
+    dirty=false;planDirty=false;operationPlan=editing?.operationalPlan?JSON.parse(JSON.stringify(editing.operationalPlan)):{hotels:[],flights:[],days:[],optionalTours:[]};$('operationsArea').hidden=!editing;renderOperationalPlan();switchPlanTab(['days','flights','restaurants','costs','sales','profit'].includes(gwParams.get('plan'))?gwParams.get('plan'):'hotels',false);updateCountries();refreshEditor();costLoad();saleLoad();profitLoad();
   }

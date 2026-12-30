@@ -103,7 +103,7 @@ function renderOperationalPlan(){
   document.querySelectorAll('[data-ops-tab]').forEach(button=>{
     let badge=button.querySelector('.ge-tab-count');
     if(!badge){badge=document.createElement('span');badge.className='ge-tab-count';button.append(badge)}
-    const tab=button.dataset.opsTab;if(tab==='costs'||tab==='sales')return;const meals=plan.days.filter(row=>row.type==='Restoran').length;
+    const tab=button.dataset.opsTab;if(tab==='costs'||tab==='sales'||tab==='profit')return;const meals=plan.days.filter(row=>row.type==='Restoran').length;
     badge.textContent=tab==='restaurants'?meals:plan[tab].length-(tab==='days'?meals:0);
   });
 }
@@ -118,9 +118,9 @@ function initGroupCopy(){
   $('formDuplicate').onclick=()=>{menu.open=false;const form=$('duplicateForm');form.reset();form.elements.arrival.value=editing.arrival||'';$('duplicateError').textContent='';duplicate.showModal();form.elements.name.focus()};
   $('duplicateForm').onsubmit=async event=>{
     event.preventDefault();const form=event.target,button=form.querySelector('[type=submit]'),e=form.elements;
-    if((dirty||planDirty||costDirty||salesDirty)&&!await askConfirm('Kaydedilmemiş değişiklikler','Yeni grup son kaydedilen bilgilerden oluşur ve bu ekrandaki kaydedilmemiş değişiklikler bırakılır.','Devam et'))return;
+    if((dirty||planDirty||costDirty||salesDirty||profitDirty)&&!await askConfirm('Kaydedilmemiş değişiklikler','Yeni grup son kaydedilen bilgilerden oluşur ve bu ekrandaki kaydedilmemiş değişiklikler bırakılır.','Devam et'))return;
     button.disabled=true;$('duplicateError').textContent='';
-    try{const result=await api('/api/groups',{method:'POST',body:JSON.stringify({revision:state.revision,copyFrom:editing.id,copyPlan:e.plan.checked,group:{name:e.name.value.trim(),arrival:e.arrival.value}})});dirty=planDirty=costDirty=salesDirty=false;location.href='/gruplar/'+result.group.id}
+    try{const result=await api('/api/groups',{method:'POST',body:JSON.stringify({revision:state.revision,copyFrom:editing.id,copyPlan:e.plan.checked,group:{name:e.name.value.trim(),arrival:e.arrival.value}})});dirty=planDirty=costDirty=salesDirty=profitDirty=false;location.href='/gruplar/'+result.group.id}
     catch(error){$('duplicateError').textContent=error.message}finally{button.disabled=false}
   };
   $('formCopyFrom').onclick=()=>{menu.open=false;const sources=state.groups.filter(g=>g.id!==editing.id&&g.arrival&&Object.values(g.operationalPlan||{}).some(rows=>rows?.length)).sort((a,b)=>b.arrival.localeCompare(a.arrival));
@@ -213,6 +213,7 @@ function switchPlanTab(name,collect=true){
   document.querySelectorAll('[data-ops-panel]').forEach(panel=>panel.hidden=panel.dataset.opsPanel!==name);
   if(name==='costs')renderCosts();
   if(name==='sales'){renderSales();saleLoad()}
+  if(name==='profit'){renderProfit();profitLoad()}
 }
 async function saveOperationalPlan(){
   if(!editing||!planDirty||geSaving)return;
@@ -231,7 +232,7 @@ function initOperationalPlan(){
   $('operationsArea').addEventListener('click',event=>{const button=event.target.closest('[data-day-add]');if(!button)return;operationPlan=collectOperationalPlan();const restaurant=button.dataset.dayAdd==='restaurant',type=restaurant?'Restoran':button.dataset.type,linkId=type==='Opsiyonel tur'?newPlanLink():'';operationPlan.days.push({linkId,date:button.dataset.date,time:'',type,meal:button.dataset.meal||'Kahvaltı',title:'',location:'',note:''});if(linkId)planEditedLinks[linkId]='days';renderOperationalPlan();geMarkPlan()});
   $('operationsArea').addEventListener('change',event=>{if(!event.target.matches('[data-plan-row="flights"] [data-field="kind"]'))return;const kind=event.target.value,times=event.target.closest('[data-plan-row]').querySelectorAll('[data-field="time"],[data-field="otherTime"]');times[0].dataset.field=flightTimeKey(kind,'takeoff');times[1].dataset.field=flightTimeKey(kind,'landing')});
   initGroupCopy();
-  const markPlanEdit=event=>{if(event.target.closest('[data-ops-panel="costs"],[data-ops-panel="sales"]'))return;const row=event.target.closest('[data-plan-row]');if(row){const linkId=row.querySelector('[data-field="linkId"]')?.value;if(linkId)planEditedLinks[linkId]=row.dataset.planRow}geMarkPlan();if(row?.matches('.ge-booking'))geUpdateBookingSummary(row);if(row&&['hotels','optionalTours'].includes(row.dataset.planRow))refreshPlanSummary()};
+  const markPlanEdit=event=>{if(event.target.closest('[data-ops-panel="costs"],[data-ops-panel="sales"],[data-ops-panel="profit"]'))return;const row=event.target.closest('[data-plan-row]');if(row){const linkId=row.querySelector('[data-field="linkId"]')?.value;if(linkId)planEditedLinks[linkId]=row.dataset.planRow}geMarkPlan();if(row?.matches('.ge-booking'))geUpdateBookingSummary(row);if(row&&['hotels','optionalTours'].includes(row.dataset.planRow))refreshPlanSummary()};
   $('operationsArea').addEventListener('toggle',event=>{const card=event.target;if(!card.matches('.ge-booking')||!card.isConnected)return;const set=geBookingOpen[card.dataset.planRow],index=Number(card.dataset.bookingIndex);if(card.open)set.add(index);else set.delete(index)},true);
   $('operationsArea').addEventListener('input',markPlanEdit);$('operationsArea').addEventListener('change',markPlanEdit);$('savePlan').onclick=saveOperationalPlan;$('printProgram').onclick=printTourProgram
 }
