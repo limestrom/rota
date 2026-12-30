@@ -17,7 +17,7 @@ Every record in this repository and in the pictures is invented.
 
 ## What it does
 
-- **Groups:** hotels, flights, daily programme, optional sales, Excel import and export, deleted groups can be restored for 30 days
+- **Groups:** hotels with rooms, restaurants, flights, daily programme, optional sales, duplicating a group or copying parts of another, Excel import and export, deleted groups can be restored for 30 days
 - **Missing items:** lists upcoming groups that still lack a guide, vehicle, hotel, transfer or confirmation
 - **Transfers and vehicles:** clash checks, night transfers, shift handover
 - **Guide screen:** guides see only their own groups on their phone, tick off the day's tasks and report back from the field

@@ -16,16 +16,17 @@ const demoTours=[
 const demoTourSeed=()=>demoTours.map(([displayName,pax,start,cities,days,missing],i)=>demoTour({id:7+i,displayName,pax,start,cities,days,
   agency:'Sample Travel '+(i%2+1),guide:missing==='guide'?'':'Sample Guide '+(4+i),vehicle:missing==='vehicle'?'':'Sample Coach '+(4+i),driver:'Sample Driver '+(4+i)}));
 function demoTour({id,displayName,pax,start,cities,days,agency,guide,vehicle,driver,lunch}){
+  const rooms={single:pax%2,twin:3,double:Math.floor(pax/2)-3,triple:0,quadruple:0};
   const arrival=demoDay(start),hotels=[],at=n=>hotels.findLast(h=>h.checkIn<=demoDay(start+n));
   let night=start;
-  for(let n=0;n<cities.length;n+=2){hotels.push({city:cities[n],hotel:cities[n]+' Sample Hotel',checkIn:demoDay(night),checkOut:demoDay(night+cities[n+1]),status:'Onaylı'});night+=cities[n+1];}
+  for(let n=0;n<cities.length;n+=2){hotels.push({city:cities[n],hotel:cities[n]+' Sample Hotel',checkIn:demoDay(night),checkOut:demoDay(night+cities[n+1]),pax,rooms,status:'Onaylı'});night+=cities[n+1];}
   const departure=demoDay(night),flights=[
-    {id:'1',kind:'Geliş',date:arrival,time:'09:10',flight:'DM'+(99+id),from:'IST Airport',to:cities[0],greeter:guide},
-    {id:'2',kind:'Dönüş',date:departure,time:'18:40',flight:'DM'+(199+id),from:cities.at(-2),to:'IST Airport',greeter:guide}
+    {id:'1',kind:'Geliş',date:arrival,time:'09:10',otherTime:'06:05',pnr:'DMA'+(700+id),flight:'DM'+(99+id),from:'IST Airport',to:cities[0],greeter:guide},
+    {id:'2',kind:'Dönüş',date:departure,time:'18:40',otherTime:'20:15',pnr:'DMD'+(700+id),flight:'DM'+(199+id),from:cities.at(-2),to:'IST Airport',greeter:guide}
   ];
   // Generated tours eat lunch at the region's restaurant; the detailed ones list their dinners.
-  const meal=n=>lunch?{time:'13:00',meal:'Öğle yemeği',title:at(n).city+' Sample Restaurant',location:at(n).city}:{time:'19:30',meal:'Akşam yemeği',title:'Akşam yemeği',location:at(n).hotel};
-  return {id,name:'DEMO-'+(100+id),displayName,agency,branch:'Rota Demo',market:'Demo',country:'TR',arrival,departure,pax,guide,vehicle,manual:true,groupType:'Series Group',status:'In Progress',
+  const meal=n=>lunch?{time:'13:00',meal:'Öğle yemeği',title:at(n).city+' Sample Restaurant',location:at(n).city,menu:'Local menu',pax}:{time:'19:30',meal:'Akşam yemeği',title:at(n).city+' Sample Restaurant',location:at(n).city,menu:'Local menu',pax};
+  return {id,name:'DEMO-'+(100+id),displayName,agency,branch:'Rota Demo',market:'Demo',country:'TR',arrival,departure,pax,rooms,...(start<0?{actualPax:pax-1}:{}),guide,vehicle,manual:true,groupType:'Series Group',status:'In Progress',
     checks:[true,true,true,true,true,true],itinerary:displayName+' invented tour programme',notes:'This record is for the demo only.',
     ...(vehicle?{flightTransferRemaps:Object.fromEntries(flights.map(f=>[f.id,{offset:f.kind==='Geliş'?45:180,duration:60,status:'confirmed',vehicle,driver,contact:guide}]))}:{}),
     operationalPlan:{flights,hotels,days:days.flatMap((title,n)=>[{linkId:'demo-'+id+'-'+n+'a',date:demoDay(start+n),time:n||lunch?'09:30':'12:30',type:'Tur',title,location:at(n).city},

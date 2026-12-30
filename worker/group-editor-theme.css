@@ -1,6 +1,6 @@
 /* Use exactly the shell theme across the new/edit group and its plan, in both modes. */
 .rota-unified #formPage,
-.rota-unified #groupConfirmDialog {
+.rota-unified :is(#groupConfirmDialog,#groupDuplicateDialog,#groupCopyDialog) {
   --ge-panel:var(--bg-card);
   --ge-control:var(--bg-card-soft);
   --ge-focus:var(--accent);
@@ -11,7 +11,7 @@
   color-scheme:inherit;
 }
 .rota-unified #formPage :is(.card,.ops-nav,.day-card,.day-auto-item,.day-activity,.meal-row,.ops-item,.ops-savebar),
-.rota-unified #groupConfirmDialog {
+.rota-unified :is(#groupConfirmDialog,#groupDuplicateDialog,#groupCopyDialog) {
   background:var(--ge-panel);
   border-color:var(--ge-border);
   color:var(--ge-text);
@@ -35,16 +35,16 @@
   border-color:var(--ge-focus);
 }
 .rota-unified #formPage :focus-visible,
-.rota-unified #groupConfirmDialog :focus-visible { outline:2px solid var(--ge-focus); outline-offset:2px; }
+.rota-unified :is(#groupConfirmDialog,#groupDuplicateDialog,#groupCopyDialog) :focus-visible { outline:2px solid var(--ge-focus); outline-offset:2px; }
 .rota-unified #formPage select option { background:var(--ge-panel); color:var(--ge-text); }
 .rota-unified #formPage .group-editor .field select {
   background-image:linear-gradient(45deg,transparent 50%,var(--ge-muted) 50%),linear-gradient(135deg,var(--ge-muted) 50%,transparent 50%);
 }
 .rota-unified #formPage input[type=checkbox] {accent-color:var(--ge-focus); color-scheme:inherit;}
 .rota-unified #formPage .btn,
-.rota-unified #groupConfirmDialog .btn { background:var(--ge-panel); border-color:var(--ge-border); color:var(--ge-text); }
+.rota-unified :is(#groupConfirmDialog,#groupDuplicateDialog,#groupCopyDialog) .btn { background:var(--ge-panel); border-color:var(--ge-border); color:var(--ge-text); }
 .rota-unified #formPage :is(.btn:not(.primary):hover,.editor-details summary:hover),
-.rota-unified #groupConfirmDialog .btn:hover { background:var(--bg-hover); }
+.rota-unified :is(#groupConfirmDialog,#groupDuplicateDialog,#groupCopyDialog) .btn:hover { background:var(--bg-hover); }
 .rota-unified #formPage :is(.btn.primary,.ops-tab.active) {
   background:var(--pill-active-bg);
   border-color:var(--pill-active-bg);
@@ -52,7 +52,7 @@
 }
 .rota-unified #formPage .btn.primary:hover { filter:brightness(.9); }
 .rota-unified #formPage .btn.danger,
-.rota-unified #groupConfirmDialog .btn.danger {color:var(--red);border-color:color-mix(in srgb,var(--red) 37%,var(--ge-border));}
+.rota-unified :is(#groupConfirmDialog,#groupDuplicateDialog,#groupCopyDialog) .btn.danger {color:var(--red);border-color:color-mix(in srgb,var(--red) 37%,var(--ge-border));}
 .rota-unified #formPage .section-icon {background:var(--accent-soft);color:var(--ge-focus);}
 .rota-unified #formPage :is(.required,.form-breadcrumb a) {color:var(--ge-focus);}
 .rota-unified #formPage .day-number {color:var(--blue);}
@@ -184,3 +184,15 @@
 .ge-review-row .btn{justify-self:start;min-height:44px;max-width:100%;white-space:normal}
 #sourceConflictNote details{min-width:0;color:var(--text-1);padding:var(--sp-2);border-radius:var(--r-md);background:var(--bg-card)}
 #sourceConflictNote summary{cursor:pointer;font-weight:650;color:var(--text-1)}
+
+@media screen {
+  .rota-unified #formPage .ge-rooms {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sp-2);margin:0;padding:0;border:0;min-width:0}
+  .rota-unified #formPage .ge-rooms legend {padding:0 0 var(--sp-1);color:var(--ge-muted);font-size:var(--fs-xs);font-weight:650}
+  .rota-unified #formPage .ge-rooms input {width:100%;min-width:0}
+  .rota-unified .ge-copy-fields {display:grid;gap:var(--sp-3);margin-top:var(--sp-4)}
+  .rota-unified .ge-copy-fields .field {display:grid;gap:var(--sp-1);font-size:var(--fs-xs);font-weight:650}
+  .rota-unified .ge-copy-fields .field :is(input,select) {width:100%;min-width:0;min-height:44px;padding:var(--sp-2) var(--sp-3);border:1px solid var(--line);border-radius:var(--r-md);background:var(--bg-card);color:var(--ink);font:inherit;font-size:var(--fs-sm)}
+  .rota-unified .ge-check {display:flex;align-items:center;gap:var(--sp-2);min-height:32px;font-size:var(--fs-sm)}
+  .rota-unified .ge-check input {width:18px;height:18px;margin:0;accent-color:var(--accent-solid)}
+  @media (max-width:480px) {.rota-unified #formPage .ge-rooms {grid-template-columns:repeat(3,minmax(0,1fr))}}
+}

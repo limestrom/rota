@@ -121,6 +121,8 @@ function groupShape(raw,{existing=null,actor='',now=new Date().toISOString(),cat
   const canonicalChanged=raw.guides!=null&&raw.guides!==beforeGuide;
   if(raw.guide!=null&&(typeof raw.guide!=='string'||raw.guide.length>500)||raw.guides!=null&&(typeof raw.guides!=='string'||raw.guides.length>500))return null;
   if(legacyChanged&&canonicalChanged&&raw.guide!==raw.guides)return null;
+  const actualPax=raw.actualPax===undefined?existing?.actualPax??null:raw.actualPax===null||raw.actualPax===''?null:groupInteger(raw.actualPax,0,9999)??undefined;
+  if(actualPax===undefined)return null;
   const guides=canonicalChanged?text.guides:legacyChanged?groupText(raw.guide,500):beforeGuide;
   const groupType=rotaFindItem(catalog,'groupTypes',text.groupType)?.id||'Other';
   return {
@@ -128,7 +130,7 @@ function groupShape(raw,{existing=null,actor='',now=new Date().toISOString(),cat
     name:text.name,displayName:text.displayName,agency:text.agency,branch:text.branch||'Rota',market:text.market,
     country:text.country,groupType,responsible:text.responsible,guides,
     guide:guides,status,quoteRef:text.quoteRef,notes:text.notes,operationType:text.operationType||'Turkey',roomCategory:text.roomCategory||'Standard Room',paxBreakdown,
-    arrival,departure,pax,parentId,isMain:parentId?false:raw.isMain===true||raw.isMain==='true',rooms,
+    arrival,departure,pax,actualPax,parentId,isMain:parentId?false:raw.isMain===true||raw.isMain==='true',rooms,
     archived:raw.archived===true||raw.archived==='true',hotelImportsMigrated:existing?.hotelImportsMigrated??!existing,manual:existing?.manual??true,
     checks:Array.isArray(existing?.checks)?existing.checks:[false,false,false,false],route:Array.isArray(existing?.route)?existing.route:[],
     itinerary:String(existing?.itinerary||''),operationalPlan:existing?.operationalPlan&&typeof existing.operationalPlan==='object'?existing.operationalPlan:{hotels:[],flights:[],days:[],optionalTours:[]},createdAt:existing?.createdAt||now,createdBy:existing?.createdBy||actor,

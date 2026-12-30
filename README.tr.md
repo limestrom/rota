@@ -17,7 +17,7 @@ Görüntüler İngilizce arayüzdendir. Buradaki ve depodaki bütün kayıtlar k
 
 ## Neler var
 
-- **Gruplar:** otel, uçuş, günlük program, opsiyonel satış, Excel ile alma ve verme, silineni 30 gün içinde geri alma
+- **Gruplar:** otel ve odalar, restoran, uçuş, günlük program, opsiyonel satış, grubu çoğaltma, başka gruptan kopyalama, Excel ile alma ve verme, silineni 30 gün içinde geri alma
 - **Eksikler:** yaklaşan gruplarda rehber, araç, otel, transfer veya teyit eksiklerini tek listede gösterir
 - **Transferler ve araçlar:** çakışma denetimi, gece transferleri, vardiya devri
 - **Rehber ekranı:** rehber telefonunda yalnız kendi gruplarını görür, günün işlerini işaretler ve sahadan bildirim gönderir

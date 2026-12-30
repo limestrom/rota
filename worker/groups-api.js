@@ -105,9 +105,9 @@ function groupPlanText(value,max){return typeof value==='string'&&value.trim().l
 function groupPlanDate(value,optional=false){if(optional&&!value)return '';return groupDate(value)}
 function groupNormalizePlan(raw,catalog=null){
   if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
-  const specs={hotels:{limit:80,fields:{hotel:180,city:100,supplier:180,board:40,confirmation:100,status:30,note:500},dates:['checkIn','checkOut'],numbers:['pax']},
-    flights:{limit:160,fields:{kind:20,flight:30,time:5,from:180,to:180,greeter:500,note:300},dates:['date'],numbers:['pax']},
-    days:{limit:500,fields:{linkId:80,time:5,type:30,meal:30,title:180,location:180,note:500},dates:['date']},
+  const specs={hotels:{limit:80,fields:{hotel:180,city:100,supplier:180,board:40,confirmation:100,status:30,note:500},dates:['checkIn','checkOut'],numbers:['pax'],rooms:true},
+    flights:{limit:160,fields:{kind:20,flight:30,time:5,from:180,to:180,greeter:500,note:300},optional:{pnr:20,otherTime:5},dates:['date'],numbers:['pax']},
+    days:{limit:500,fields:{linkId:80,time:5,type:30,meal:30,title:180,location:180,note:500},optional:{menu:180},counts:['pax'],dates:['date']},
     optionalTours:{limit:160,fields:{linkId:80,name:180,time:5,location:180,currency:8,note:300},dates:['date'],numbers:['price'],arrays:{purchasers:300}}};
   const out={};
   for(const [collection,spec] of Object.entries(specs)){
@@ -124,6 +124,11 @@ function groupNormalizePlan(raw,catalog=null){
         flightIds.add(id);next.id=id;
       }
       for(const [key,max] of Object.entries(spec.fields||{})){const value=groupPlanText(row[key]??'',max);if(value===null)return null;next[key]=value;}
+      // Later fields are written only when filled, so that older records stay byte for byte the same.
+      for(const [key,max] of Object.entries(spec.optional||{})){const value=groupPlanText(row[key]??'',max);if(value===null)return null;if(value)next[key]=value;}
+      for(const key of spec.counts||[]){const value=groupInteger(row[key]||0,0,9999);if(value===null)return null;if(value)next[key]=value;}
+      if(spec.rooms&&row.rooms!=null){const rooms=groupRooms(row.rooms);if(!rooms)return null;if(Object.values(rooms).some(Boolean))next.rooms=rooms;}
+      if(next.otherTime&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(next.otherTime))return null;
       for(const key of spec.dates||[]){const value=groupPlanDate(row[key],true);if(value===null)return null;next[key]=value;}
       for(const key of spec.numbers||[]){const value=row[key]===''||row[key]==null?0:Number(row[key]);if(!Number.isFinite(value)||value<0||value>9999)return null;next[key]=value;}
       if(collection==='hotels'&&next.checkIn&&next.checkOut&&next.checkOut<next.checkIn)return null;
@@ -143,7 +148,7 @@ function groupNormalizePlan(raw,catalog=null){
   }
   return out;
 }
-const groupEditorFields=['name','displayName','agency','branch','quoteRef','market','country','groupType','status','arrival','departure','responsible','guides','parentId','isMain','notes','operationType','roomCategory','pax','paxBreakdown','rooms','archived'];
+const groupEditorFields=['name','displayName','agency','branch','quoteRef','market','country','groupType','status','arrival','departure','responsible','guides','parentId','isMain','notes','operationType','roomCategory','pax','actualPax','paxBreakdown','rooms','archived'];
 const groupPlanSections=['hotels','flights','days','optionalTours'];
 async function groupEditorWrite(env,id,input,isPlan,actor,now){
   const keys=isPlan?groupPlanSections:groupEditorFields,base=input.base;
@@ -189,6 +194,17 @@ async function groupEditorWrite(env,id,input,isPlan,actor,now){
     if(!hasBase)break;
   }
   return groupReply({error:'Kayıt sırasında arka arkaya güncelleme oldu. Taslağın duruyor; tekrar kaydetmeyi dene.',conflict:true},409);
+}
+// A new group from an existing one: same customer, passengers and rooms, other code and dates. Guide, vehicle, notes and bookings start empty.
+function groupCopyOf(groups,input,catalog){
+  const source=groups.find(item=>Number(item.id)===Number(input.copyFrom)),arrival=groupDate(input.group?.arrival);
+  if(!source)return {error:'Kopyalanacak grup bulunamadı.',status:404};
+  if(!arrival||!groupDate(source.arrival)||!groupDate(source.departure))return {error:'Yeni geliş tarihini kontrol et.',status:400};
+  const days=groupCopyGap(source.arrival,arrival),parts=input.copyPlan===false?[]:['hotels','flights','restaurants','days','optionalTours'];
+  const plan=groupNormalizePlan(groupCopyPlan(source.operationalPlan,days,parts),catalog);
+  if(!plan)return {error:'Bu grubun planında geçersiz bir alan var. Planı kopyalamadan çoğaltabilirsin.',status:422};
+  const keep=Object.fromEntries(['displayName','agency','branch','market','country','groupType','responsible','operationType','roomCategory','pax','paxBreakdown','rooms'].map(key=>[key,source[key]]));
+  return {plan,group:{...keep,name:input.group.name,arrival,departure:groupCopyDay(source.departure,days),status:'Waiting',archived:false}};
 }
 const regionImportFields=['restaurant','pax','total','status'];
 function regionImportAliases(name){
@@ -409,11 +425,14 @@ async function groupsRequest(request,env,url,user,identity){
       return groupReply({ok:true,group:groupDerived(record,state.groups),revision:saved});
     }
     if(request.method==='POST'&&path==='/api/groups'){
-      const record=groupShape(input.group,{actor,now,catalog:env.catalog});
+      const copied=input.copyFrom==null?null:groupCopyOf(state.groups,input,env.catalog);
+      if(copied?.error)return groupReply({error:copied.error},copied.status);
+      const record=groupShape(copied?.group??input.group,{actor,now,catalog:env.catalog});
       if(!record)return groupReply({error:'Zorunlu alanları, tarihleri, PAX ve oda sayılarını kontrol et.'},400);
       if(groupCodeClash(record,state.groups))return groupReply({error:'Bu grup kodu aynı tarihlerde zaten kayıtlı.'},409);
       const relationError=groupValidateRelations(record,state.groups);
       if(relationError)return groupReply({error:relationError},400);
+      if(copied)record.operationalPlan=copied.plan;
       record.id=groupNextId(state);state.groups.push(record);
       if(record.isMain)record.isMain=true;
       const savedRevision=await groupWriteObject(env,object,state);

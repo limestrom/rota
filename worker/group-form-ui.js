@@ -18,7 +18,7 @@
   function counts(e,keys){return Object.fromEntries(keys.map(key=>[key,Number(e[key].value||0)]))}
   function totalOf(values){return Object.values(values).reduce((sum,value)=>sum+value,0)}
   let geSaving=false,geGroupBase=null,gePlanBase=null;
-  const geGroupLabels={name:'Grup kodu',displayName:'Grup adı',agency:'Acente',branch:'Şube',quoteRef:'Referans',market:'Pazar',country:'Ülke',groupType:'Grup tipi',status:'Durum',arrival:'Geliş tarihi',departure:'Ayrılış tarihi',responsible:'Sorumlu',guides:'Rehberler',parentId:'Bağlı ana grup',isMain:'Ana grup',notes:'Notlar',operationType:'Operasyon tipi',roomCategory:'Oda kategorisi',pax:'Genel toplam',paxBreakdown:'Yolcu ve ekip',rooms:'Oda dağılımı',archived:'Arşiv durumu'};
+  const geGroupLabels={name:'Grup kodu',displayName:'Grup adı',agency:'Acente',branch:'Şube',quoteRef:'Referans',market:'Pazar',country:'Ülke',groupType:'Grup tipi',status:'Durum',arrival:'Geliş tarihi',departure:'Ayrılış tarihi',responsible:'Sorumlu',guides:'Rehberler',parentId:'Bağlı ana grup',isMain:'Ana grup',notes:'Notlar',operationType:'Operasyon tipi',roomCategory:'Oda kategorisi',pax:'Genel toplam',actualPax:'Gerçek PAX',paxBreakdown:'Yolcu ve ekip',rooms:'Oda dağılımı',archived:'Arşiv durumu'};
   const gePlanLabels={hotels:'Oteller',flights:'Uçuşlar',days:'Günlük program',optionalTours:'Opsiyonel satışlar'};
   function geGroupSnapshot(group){return Object.fromEntries(Object.keys(geGroupLabels).map(key=>[key,group[key]??null]))}
   function gePlanSnapshot(plan){return structuredClone(Object.fromEntries(Object.keys(gePlanLabels).map(key=>[key,plan?.[key]??[]])))}
@@ -61,6 +61,7 @@
     const pax=totalOf(counts(e,paxKeys)),rooms=totalOf(counts(e,roomKeys));
     $('paxTotal').textContent=pax;$('roomTotal').textContent=rooms;$('notesState').textContent=e.notes.value.trim().replace(/\s+/g,' ')||'Not ekle';
     const crew=Number(e.guideCount.value||0)+Number(e.tourLeaders.value||0)+Number(e.captains.value||0);
+    $('geActual').hidden=e.actualPax.value==='';$('geActualPax').textContent=e.actualPax.value;
     $('geCrewTotal').textContent=crew;$('geGuestTotal').textContent=pax-crew;
     const trip=datesValid&&e.arrival.value&&e.departure.value?hotelNights(e.arrival.value,e.departure.value):null;
     $('geTripSummary').textContent=trip===null?'':trip+' gece · '+(trip+1)+' gün';
@@ -88,6 +89,7 @@
     for(const key of ['name','displayName','agency','branch','quoteRef','market','country','groupType','status','arrival','departure','responsible','guides','parentId','notes','operationType','roomCategory'])e[key].value=value[key]??(key==='operationType'?'Turkey':key==='roomCategory'?'Standard Room':'');
     for(const key of roomKeys)e[key].value=value.rooms?.[key]??0;
     for(const key of paxKeys)e[key].value=value.paxBreakdown?.[key]??(key==='adults'?value.pax:0);
+    e.actualPax.value=value.actualPax??'';
     e.isMain.checked=value.isMain===true;e.market.required=e.country.required=!editing;
     e.agency.required=!editing&&globalThis.rotaPrefs?.get('requireAgency')===true;e.guides.required=!editing&&globalThis.rotaPrefs?.get('requireGuide')===true;
     $('formTitle').textContent=editing?'Grubu düzenle':'Yeni grup';$('formTrail').textContent=editing?editing.name:'Yeni grup';$('formLead').textContent=editing?.displayName||'';$('formLead').hidden=!editing?.displayName;
@@ -98,5 +100,5 @@
     $('sheetConflictNote').textContent=differences.length?'Elle girilen değerler korundu. Sheets’teki değerler: '+differences.join(' · '):'';
     $('sheetConflictNote').hidden=!differences.length;
     geSourceWarnings(editing);
-    dirty=false;planDirty=false;operationPlan=editing?.operationalPlan?JSON.parse(JSON.stringify(editing.operationalPlan)):{hotels:[],flights:[],days:[],optionalTours:[]};$('operationsArea').hidden=!editing;renderOperationalPlan();switchPlanTab(['days','flights'].includes(gwParams.get('plan'))?gwParams.get('plan'):'hotels',false);updateCountries();refreshEditor();
+    dirty=false;planDirty=false;operationPlan=editing?.operationalPlan?JSON.parse(JSON.stringify(editing.operationalPlan)):{hotels:[],flights:[],days:[],optionalTours:[]};$('operationsArea').hidden=!editing;renderOperationalPlan();switchPlanTab(['days','flights','restaurants'].includes(gwParams.get('plan'))?gwParams.get('plan'):'hotels',false);updateCountries();refreshEditor();
   }
