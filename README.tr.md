@@ -17,6 +17,7 @@ Görüntüler İngilizce arayüzdendir. Buradaki ve depodaki bütün kayıtlar k
 
 ## Neler var
 
+- **Rehberler:** telefon, kokart no ve dilleriyle rehber listesi; grubun rehberi buradan seçilir, grubun dilini konuşanlar üstte çıkar
 - **Maliyetler:** otel, restoran, bilet ve diğer giderler; plandaki kişi, oda ve geceyle kendiliğinden çarpılır, fiyat kontrattan gelir; rehber ve müşteri görmez
 - **Rehber ve satışlar:** rehber opsiyonel tur ve mağaza satışını telefonundan yazar; ofis hemen görür, kârı, komisyonu, rehber ücretini, avansı ve kalan hesabı izler
 - **Kâr ve zarar:** kotasyondaki plan ile grubun gerçek geliri ve gideri yan yana; kurları sen girersin, sonuç tek para biriminde çıkar ve Excel olarak iner

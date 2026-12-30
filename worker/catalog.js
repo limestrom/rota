@@ -17,6 +17,7 @@ const rotaCatalogBase={
     handoverTypes:[['task','Açık iş'],['shift','Vardiya'],['leave','İzin']],
     airports:[['IST','İstanbul Havalimanı',['İstanbul Airport']],['SAW','Sabiha Gökçen'],['ADB','Adnan Menderes'],['NAV','Nevşehir Kapadokya',['Nevşehir Havalimanı']],['ASR','Erkilet',['Kayseri Airport','Kayseri Havalimanı']],['AYT','Antalya Havalimanı',['Antalya Airport']],['DLM','Dalaman'],['BJV','Milas Bodrum',['Milas-Bodrum']],['DNZ','Çardak'],['ESB','Esenboğa'],['ISL','Atatürk Havalimanı',['Atatürk Airport']]],
     financeCategories:[['general','Genel'],['citytax','City tax'],['tips','Tips'],['balloon','Balon']],
+    languages:['Türkçe','İngilizce','İspanyolca','Portekizce','Fransızca','İtalyanca','Almanca','Rusça','Arapça','Japonca','Çince','Korece'],
     currencies:['EUR','USD','TRY','GBP'],
     operationTypes:['Turkey','Incoming','Outgoing','Domestic','MICE'],
     roomCategories:['Standard Room','Superior Room','Deluxe Room','Suite'],
@@ -35,11 +36,12 @@ const rotaListInfo={
   handoverTypes:{title:'Vardiya kayıt türleri',help:'Transferler → Vardiya ve devir sekmesindeki türler.',area:'Operasyon',locked:['task']},
   airports:{title:'Havalimanları',help:'Transferlerde filtre olarak çıkar. Kodu veya adı uçuş kaydında geçince tanınır.',area:'Operasyon',code:3},
   financeCategories:{title:'Finans kalemleri',help:'Grup finansındaki gelir ve gider kalemleri.',area:'Genel',locked:['general']},
+  languages:{title:'Diller',help:'Rehberlerin konuştuğu diller ve grubun dili.',area:'Genel',max:40},
   currencies:{title:'Para birimleri',help:'Kontrat ve satışlarda seçilen birimler.',area:'Genel',code:3,plain:true},
   operationTypes:{title:'Operasyon tipleri',help:'Grup formundaki öneriler.',area:'Öneriler',free:true},
   roomCategories:{title:'Oda kategorileri',help:'Grup formundaki öneriler.',area:'Öneriler',free:true},
   agencies:{title:'Acenteler ve müşteriler',help:'Grup formunda çıkan öneriler.',area:'Öneriler',free:true},
-  guides:{title:'Rehberler',help:'Grup formunda çıkan öneriler.',area:'Öneriler',free:true},
+  guides:{title:'Rehberler',help:'Grup formundaki rehber seçimine eklenen isimler. Telefon, kokart ve diller için Kontratlar → Rehberler.',area:'Öneriler',free:true},
   branches:{title:'Şubeler',help:'Grup formunda çıkan öneriler.',area:'Öneriler',free:true},
   markets:{title:'Pazarlar',help:'Grup formunda çıkan öneriler.',area:'Öneriler',free:true}
 };

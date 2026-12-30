@@ -60,11 +60,8 @@ test('2a Gerçek modda ekranlarda demo yazısı yok, demo modunda etiket duruyor
   assert.match(b.text,/rota-demo-badge/,path);assert.doesNotMatch(b.text,/window\.rotaRealData=true/,path);
  }
 });
-test('2b Yazdırma başlığı ve yeni grup varsayılanı moda göre',()=>{
- const source=read('worker/groups-operations.js'),fragment=source.slice(source.indexOf('const printType='),source.indexOf('const geMoney='));
- const print=real=>{const out={innerHTML:''};runInNewContext(fragment+'\nprintTourProgram()',{rotaRealData:real,editing:{name:'T',arrival:'2027-01-01',departure:'2027-01-02'},$:id=>id==='groupForm'?{elements:{}}:out,collectOperationalPlan:()=>({hotels:[],flights:[],days:[]}),syncOptionalSections:()=>{},totalOf:()=>2,counts:()=>({}),paxKeys:[],dateText:x=>x||'—',esc:x=>String(x??''),hotelNights:()=>1,window:{print(){}}});return out.innerHTML;};
- assert.doesNotMatch(print(true),/demo/i);assert.match(print(true),/<strong>ROTA<\/strong>.*Tour program/);
- assert.match(print(undefined),/ROTA DEMO/);assert.match(print(undefined),/Rota Demo/);
+test('2b Belge metinleri ve yeni grup varsayılanı moda göre',()=>{
+ assert.doesNotMatch(read('worker/docs-files.js'),/demo/i);
  assert.match(read('worker/group-form-ui.js'),/branch:globalThis\.rotaRealData\?'':'Rota Demo'/);
 });
 test('3 Tarihler GG.AA.YYYY',()=>{

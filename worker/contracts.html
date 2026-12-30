@@ -51,15 +51,17 @@
 #rotaContracts textarea{min-height:76px;resize:vertical}
 #rotaContracts .ct-wide{grid-column:1/-1}
 #rotaContracts .ct-end{justify-content:flex-end}
+#rotaContracts .ct-person{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2);margin:10px 0}#rotaContracts .ct-person dt{color:var(--text-2);font-size:var(--fs-xs)}#rotaContracts .ct-person dd{margin:0;font-variant-numeric:tabular-nums}#rotaContracts .ct-person a{color:inherit}
+#rotaContracts .ct-langs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:2px 10px;margin-top:6px}#rotaContracts .ct-langs label{display:flex;align-items:center;gap:var(--sp-2);min-height:34px}#rotaContracts .ct-langs input{width:16px;min-height:0;flex:none}
 #rotaContracts [hidden]{display:none}
 @media(max-width:768px){#rotaContracts{padding:var(--sp-3) var(--sp-3) 42px}#rotaContracts #ct-list{grid-template-columns:1fr}#rotaContracts .ct-fields{grid-template-columns:repeat(2,minmax(0,1fr))}#rotaContracts .ct-toolbar input{min-width:100%}#rotaContracts :is(input,select,textarea,.ct-button,.ct-tab){min-height:44px}}
 @media(max-width:480px){#rotaContracts .ct-fields{grid-template-columns:1fr}#rotaContracts .ct-kpi{padding:7px}}
 </style></head><body>
 <main id="rotaContracts">
- <div class="ct-head"><div><h1>Kontratlar</h1><p class="ct-sub">Menü ve oda fiyatlarını işletmeye göre takip et.</p></div><button class="ct-button ct-primary" type="button" id="ct-add" disabled>+ Restoran kontratı</button></div>
- <div class="ct-tabs" role="tablist" aria-label="Kontrat türleri"><button class="ct-tab" id="ct-restaurant" data-kind="restaurant" type="button" role="tab" aria-selected="true" aria-controls="ct-panel">Restoranlar <span></span></button><button class="ct-tab" id="ct-hotel" data-kind="hotel" type="button" role="tab" aria-selected="false" aria-controls="ct-panel" tabindex="-1">Oteller <span></span></button></div>
+ <div class="ct-head"><div><h1>Kontratlar</h1><p class="ct-sub">Menü ve oda fiyatlarını işletmeye göre takip et; rehber listesini burada tut.</p></div><button class="ct-button ct-primary" type="button" id="ct-add" disabled>+ Restoran kontratı</button></div>
+ <div class="ct-tabs" role="tablist" aria-label="Kontrat türleri"><button class="ct-tab" id="ct-restaurant" data-kind="restaurant" type="button" role="tab" aria-selected="true" aria-controls="ct-panel">Restoranlar <span></span></button><button class="ct-tab" id="ct-hotel" data-kind="hotel" type="button" role="tab" aria-selected="false" aria-controls="ct-panel" tabindex="-1">Oteller <span></span></button><button class="ct-tab" id="ct-guide" data-kind="guide" type="button" role="tab" aria-selected="false" aria-controls="ct-panel" tabindex="-1">Rehberler <span></span></button></div>
  <section id="ct-panel" role="tabpanel" aria-labelledby="ct-restaurant">
- <div class="ct-stats"><div class="ct-kpi"><small>İşletme</small><b id="ct-venues">—</b></div><div class="ct-kpi"><small>Geçerli kontrat</small><b id="ct-active">—</b></div><div class="ct-kpi"><small id="ct-soonLabel">30 günde bitecek</small><b id="ct-soon">—</b></div></div>
+ <div class="ct-stats"><div class="ct-kpi"><small id="ct-venuesLabel">İşletme</small><b id="ct-venues">—</b></div><div class="ct-kpi"><small id="ct-activeLabel">Geçerli kontrat</small><b id="ct-active">—</b></div><div class="ct-kpi"><small id="ct-soonLabel">30 günde bitecek</small><b id="ct-soon">—</b></div></div>
  <div class="ct-toolbar"><input id="ct-search" type="search" aria-label="Kontrat ara"><select id="ct-city" aria-label="Şehir"><option value="">Tüm şehirler</option></select><select id="ct-status" aria-label="Geçerlilik"><option value="all">Arşiv dışı tümü</option><option value="active">Geçerli</option><option value="soon">30 günde bitecek</option><option value="future">Başlamamış</option><option value="expired">Süresi dolmuş</option><option value="passive">Pasif</option><option value="archived">Arşiv</option></select></div>
  <div id="ct-list" aria-busy="true"><p class="ct-empty">Kontratlar yükleniyor…</p></div>
  <p id="ct-message" role="status" class="ct-sub"></p>
@@ -67,7 +69,12 @@
  <dialog id="ct-dialog" aria-labelledby="ct-title">
   <header class="ct-row"><h2 id="ct-title"></h2><button type="button" class="ct-button" id="ct-close" aria-label="Kapat">×</button></header>
   <form id="ct-form">
-   <fieldset><legend>İşletme ve dönem</legend><div class="ct-fields">
+   <fieldset id="ct-person" hidden disabled><legend>Rehber bilgileri</legend><div class="ct-fields">
+    <label class="ct-wide">Ad soyad<input name="name" maxlength="120" required autocomplete="off"></label><label>Telefon<input name="phone" type="tel" maxlength="60"></label><label>Kokart no<input name="licence" maxlength="40" autocomplete="off"></label>
+    <label>Durum<select name="status"><option>Aktif</option><option>Pasif</option></select></label>
+    <div class="ct-wide"><span class="ct-sub" id="ct-langLabel">Rehberlik yaptığı diller</span><div class="ct-langs" id="ct-langs" role="group" aria-labelledby="ct-langLabel"></div></div>
+   </div></fieldset>
+   <fieldset id="ct-venue"><legend>İşletme ve dönem</legend><div class="ct-fields">
     <label><span id="ct-name-label">İşletme adı</span><input name="name" maxlength="180" required></label><label>Şehir<input name="city" maxlength="100" required></label>
     <label>Para birimi<select name="currency"></select></label>
     <label>Geçerlilik başlangıcı<input name="validFrom" type="date"></label><label>Geçerlilik bitişi<input name="validTo" type="date"></label>
@@ -82,14 +89,14 @@
     <div aria-hidden="true"></div><label>Tek kişilik oda<input name="singleRate" type="number" min="0" max="99999999" step="0.01"></label><label>Çift kişilik oda<input name="doubleRate" type="number" min="0" max="99999999" step="0.01"></label><label>Üç kişilik oda<input name="tripleRate" type="number" min="0" max="99999999" step="0.01"></label>
     <label class="ct-wide">Fiyat ve iptal koşulları<textarea name="rateTerms" maxlength="1800"></textarea></label>
    </div></fieldset>
-   <fieldset><legend>İletişim (isteğe bağlı)</legend><div class="ct-fields"><label>İlgili kişi / departman<input name="contact" maxlength="180"></label><label>Telefon veya e-posta<input name="contactInfo" maxlength="240"></label></div></fieldset>
+   <fieldset id="ct-reach"><legend>İletişim (isteğe bağlı)</legend><div class="ct-fields"><label>İlgili kişi / departman<input name="contact" maxlength="180"></label><label>Telefon veya e-posta<input name="contactInfo" maxlength="240"></label></div></fieldset>
    <p id="ct-formError" role="alert"></p><div class="ct-end"><button type="button" class="ct-button" id="ct-cancel">Vazgeç</button><button type="submit" class="ct-button ct-primary" id="ct-save">Kaydet</button></div>
   </form>
  </dialog>
 </main>
 <script>
-const ct=id=>document.getElementById('ct-'+id),form=ct('form'),dialog=ct('dialog'),tabs=[ct('restaurant'),ct('hotel')];
-const choices={restaurant:{singular:'Restoran',plural:'Restoranlar',query:'İşletme, şehir, menü veya öğün ara…'},hotel:{singular:'Otel',plural:'Oteller',query:'Otel, şehir, oda tipi veya pansiyon ara…'}};
+const ct=id=>document.getElementById('ct-'+id),form=ct('form'),dialog=ct('dialog'),tabs=[ct('restaurant'),ct('hotel'),ct('guide')];
+const choices={restaurant:{singular:'Restoran',plural:'Restoranlar',query:'İşletme, şehir, menü veya öğün ara…'},hotel:{singular:'Otel',plural:'Oteller',query:'Otel, şehir, oda tipi veya pansiyon ara…'},guide:{singular:'Rehber',plural:'Rehberler',query:'Rehber, telefon, kokart no veya dil ara…'}};
 let records=[],revision='',kind='restaurant',formKind='restaurant',editId='',dirty=false,busy=false,focusBefore=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=v=>String(v??'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').trim();
@@ -103,33 +110,43 @@ async function request(method='GET',body){
  const res=await fetch('/api/contracts',{method,cache:'no-store',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify({...body,revision}):undefined}),out=await res.json();
  if(!res.ok)throw Error(out.error||'Kontrat kaydı açılamadı.');records=out.items;revision=out.revision;
 }
-function kindFromUrl(url){const kind=url.searchParams.get('tur');return kind==='otel'?'hotel':kind==='restoran'?'restaurant':globalThis.rotaPrefs?.get('contractsTab')||'restaurant';}
+function kindFromUrl(url){const kind=url.searchParams.get('tur');return kind==='otel'?'hotel':kind==='restoran'?'restaurant':kind==='rehber'?'guide':globalThis.rotaPrefs?.get('contractsTab')||'restaurant';}
 function changeKind(next,update=true){
  if(!choices[next])return;
  if(kind!==next){ct('city').value='';ct('search').value='';ct('status').value='all';}
  kind=next;
- if(update){const u=new URL(window.location.href);if(kind==='hotel')u.searchParams.set('tur','otel');else if(globalThis.rotaPrefs?.get('contractsTab')==='hotel')u.searchParams.set('tur','restoran');else u.searchParams.delete('tur');history.replaceState(null,'',u);}
+ if(update){const u=new URL(window.location.href);if(kind!=='restaurant')u.searchParams.set('tur',kind==='hotel'?'otel':'rehber');else if((globalThis.rotaPrefs?.get('contractsTab')||'restaurant')!=='restaurant')u.searchParams.set('tur','restoran');else u.searchParams.delete('tur');history.replaceState(null,'',u);}
  draw();
 }
 function draw(){
  const days=globalThis.rotaPrefs?.get('expiryDays')??30,today=getToday(),limit=new Date(Date.parse(today+'T00:00:00Z')+days*86400000).toISOString().slice(0,10);
- const expiryText=days+' gün içinde bitecek';ct('soonLabel').textContent=expiryText;ct('soon').closest('.ct-kpi').hidden=globalThis.rotaPrefs?.get('warnExpiry')===false;ct('status').querySelector('option[value=soon]').textContent=expiryText;
+ const expiryText=days+' gün içinde bitecek';ct('soonLabel').textContent=expiryText;ct('soon').closest('.ct-kpi').hidden=kind==='guide'||globalThis.rotaPrefs?.get('warnExpiry')===false;ct('status').querySelector('option[value=soon]').textContent=expiryText;
+ const guides=kind==='guide',places=x=>guides?x.languages||[]:[x.city].filter(Boolean);
+ for(const value of ['soon','future','expired'])ct('status').querySelector('option[value='+value+']').hidden=guides;
+ ct('venuesLabel').textContent=guides?'Toplam rehber':'İşletme';ct('activeLabel').textContent=guides?'Çalışan rehber':'Geçerli kontrat';ct('city').setAttribute('aria-label',guides?'Dil':'Şehir');
  const own=records.filter(x=>x.kind===kind),notArchived=own.filter(x=>!x.archived);
  const soon=x=>status(x,today)==='active'&&!!x.validTo&&x.validTo<=limit;
  for(const tab of tabs){const active=tab.dataset.kind===kind;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;tab.querySelector('span').textContent=revision?records.filter(x=>x.kind===tab.dataset.kind&&!x.archived).length:'';}
  ct('panel').setAttribute('aria-labelledby','ct-'+kind);
- ct('add').textContent='+ '+choices[kind].singular+' kontratı';ct('add').disabled=!revision||busy;
+ ct('add').textContent='+ '+choices[kind].singular+(guides?'':' kontratı');ct('add').disabled=!revision||busy;
  ct('search').placeholder=choices[kind].query;
  if(!revision)return;
  ct('venues').textContent=new Set(notArchived.map(venueKey)).size;ct('active').textContent=own.filter(x=>status(x,today)==='active').length;ct('soon').textContent=own.filter(soon).length;
- const city=ct('city'),prior=city.value,cities=[...new Set(own.map(x=>x.city).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));
- city.replaceChildren(new Option('Tüm şehirler',''),...cities.map(x=>new Option(x,x)));if(cities.includes(prior))city.value=prior;
+ const city=ct('city'),prior=city.value,cities=[...new Set(own.flatMap(places))].sort((a,b)=>a.localeCompare(b,'tr'));
+ city.replaceChildren(new Option(guides?'Tüm diller':'Tüm şehirler',''),...cities.map(x=>new Option(x,x)));if(cities.includes(prior))city.value=prior;
  const state=ct('status').value,q=norm(ct('search').value);
- const entries=own.filter(x=>(!city.value||x.city===city.value)&&norm([x.name,x.city,x.menuName,x.meal,x.roomType,x.board].join(' ')).includes(q)
+ const entries=own.filter(x=>(!city.value||places(x).includes(city.value))&&norm([x.name,x.phone,x.licence,...x.languages||[],x.city,x.menuName,x.meal,x.roomType,x.board].join(' ')).includes(q)
   &&(state==='all'?!x.archived:state==='soon'?soon(x):status(x,today)===state));
- const grouped=new Map();entries.sort((a,b)=>a.name.localeCompare(b.name,'tr')||a.city.localeCompare(b.city,'tr')||(b.validFrom||'').localeCompare(a.validFrom||''));
+ const grouped=new Map();entries.sort((a,b)=>a.name.localeCompare(b.name,'tr',{numeric:true})||(a.city||'').localeCompare(b.city||'','tr')||(b.validFrom||'').localeCompare(a.validFrom||''));
  for(const x of entries){const k=venueKey(x);if(!grouped.has(k))grouped.set(k,[]);grouped.get(k).push(x);}
- ct('list').removeAttribute('aria-busy');ct('list').innerHTML=[...grouped.values()].map(rows=>`<article class="ct-card"><div class="ct-row ct-venue"><div><h3>${esc(rows[0].name)}</h3><small>${esc(rows[0].city)}</small></div><small>${rows.length} kontrat</small></div>${rows.map(x=>entry(x,today)).join('')}</article>`).join('')||`<p class="ct-empty">${notArchived.length||state==='archived'?'Bu filtrelerde kontrat bulunamadı.':choices[kind].plural+' için henüz kontrat eklenmedi.'}</p>`;
+ ct('list').removeAttribute('aria-busy');ct('list').innerHTML=(guides?entries.map(x=>person(x,today)):[...grouped.values()].map(rows=>`<article class="ct-card"><div class="ct-row ct-venue"><div><h3>${esc(rows[0].name)}</h3><small>${esc(rows[0].city)}</small></div><small>${rows.length} kontrat</small></div>${rows.map(x=>entry(x,today)).join('')}</article>`)).join('')||`<p class="ct-empty">${notArchived.length||state==='archived'?guides?'Bu filtrelerde rehber bulunamadı.':'Bu filtrelerde kontrat bulunamadı.':guides?'Henüz rehber eklenmedi.':choices[kind].plural+' için henüz kontrat eklenmedi.'}</p>`;
+}
+const ends=x=>`<div class="ct-end"><button class="ct-button" type="button" data-act="edit" data-id="${esc(x.id)}">Düzenle</button><button class="ct-button" type="button" data-act="${x.archived?'restore':'archive'}" data-id="${esc(x.id)}">${x.archived?'Arşivden çıkar':'Arşivle'}</button></div>`;
+function person(x,today){
+ const s=status(x,today),dial=String(x.phone||'').replace(/[^+\d]/g,'');
+ return `<article class="ct-card"><div class="ct-row"><h3>${esc(x.name)}</h3><span class="ct-state" data-state="${s}">${s==='active'?'Aktif':label[s]}</span></div>
+ <dl class="ct-person"><div><dt>Telefon</dt><dd>${x.phone?dial.length>4?`<a href="tel:${esc(dial)}">${esc(x.phone)}</a>`:esc(x.phone):'—'}</dd></div><div><dt>Kokart no</dt><dd>${esc(x.licence||'—')}</dd></div></dl>
+ <div class="ct-rates">${(x.languages||[]).map(l=>`<span class="ct-rate">${esc(l)}</span>`).join('')||'<small>Dil girilmedi</small>'}</div>${ends(x)}</article>`;
 }
 function entry(x,today){
  const isMenu=x.kind==='restaurant',s=status(x,today),rates=isMenu?[['Kişi başı',x.price]]:[['Tek',x.singleRate],['Çift',x.doubleRate],['Üç',x.tripleRate]];
@@ -139,19 +156,21 @@ function entry(x,today){
  return `<div class="ct-entry"><div class="ct-row"><strong>${esc(isMenu?x.menuName:x.roomType)}</strong><span class="ct-state" data-state="${s}">${label[s]}</span></div>
  <small>${sub?esc(sub)+' · ':''}${esc(when)}</small><div class="ct-rates">${rates.map(([l,v])=>`<span class="ct-rate"><small>${l}</small>${esc(money(v,x.currency))}</span>`).join('')}</div>
  ${contact||note?`<details><summary>${isMenu?'Menü ve iletişim':'Koşullar ve iletişim'}</summary>${note?`<div class="ct-notes">${esc(note)}</div>`:''}${contact?`<div class="ct-notes">${esc(contact)}</div>`:''}</details>`:''}
- <div class="ct-end"><button class="ct-button" type="button" data-act="edit" data-id="${esc(x.id)}">Düzenle</button><button class="ct-button" type="button" data-act="${x.archived?'restore':'archive'}" data-id="${esc(x.id)}">${x.archived?'Arşivden çıkar':'Arşivle'}</button></div></div>`;
+ ${ends(x)}</div>`;
 }
 async function load(){try{await request();draw();ct('message').textContent='';}catch(e){ct('list').removeAttribute('aria-busy');ct('list').innerHTML='<div class="ct-empty"><p>Kontratlar yüklenemedi.</p><button class="ct-button" type="button" data-act="retry">Tekrar dene</button></div>';ct('message').textContent=e.message;}}
 function openForm(x){
  if(busy)return;
  focusBefore=document.activeElement;editId=x?.id||'';formKind=x?.kind||kind;dirty=false;form.reset();
- const rest=formKind==='restaurant';ct('menu').hidden=ct('menu').disabled=!rest;ct('room').hidden=ct('room').disabled=rest;
- form.elements.menuName.required=form.elements.price.required=rest;form.elements.roomType.required=!rest;
+ const rest=formKind==='restaurant',guide=formKind==='guide',show=(id,on)=>{ct(id).hidden=ct(id).disabled=!on;};
+ show('menu',rest);show('room',formKind==='hotel');show('person',guide);show('venue',!guide);show('reach',!guide);
+ const spoken=x?.languages||[];if(guide)ct('langs').innerHTML=[...new Set([...rotaChoices(rotaCatalog(),'languages').map(([id])=>id),...spoken])].map(id=>`<label><input type="checkbox" name="languages" value="${esc(id)}"${spoken.includes(id)?' checked':''}>${esc(rotaName(rotaCatalog(),'languages',id))}</label>`).join('');
+ form.elements.menuName.required=form.elements.price.required=rest;form.elements.roomType.required=formKind==='hotel';
  const currencies=form.elements.currency;rotaFillSelect(currencies,'currencies');for(const extra of currencies.querySelectorAll('[data-extra]'))extra.remove();
  if(x?.currency&&![...currencies.options].some(o=>o.value===x.currency)){const extra=new Option(x.currency,x.currency);extra.dataset.extra='1';currencies.add(extra);}
  if(!x)currencies.value=globalThis.rotaPrefs?.get('contractCurrency')||'EUR';
- if(x)for(const [key,value] of Object.entries(x)){const el=form.elements.namedItem(key);if(el)el.value=value??'';}
- ct('title').textContent=choices[formKind].singular+' kontratı '+(x?'düzenle':'ekle');ct('name-label').textContent=choices[formKind].singular+' adı';ct('formError').textContent='';dialog.showModal();
+ if(x)for(const [key,value] of Object.entries(x)){if(key==='languages')continue;for(const el of form.querySelectorAll('[name="'+key+'"]'))if(!el.matches(':disabled'))el.value=value??'';}
+ ct('title').textContent=guide?(x?'Rehberi düzenle':'Rehber ekle'):choices[formKind].singular+' kontratı '+(x?'düzenle':'ekle');ct('name-label').textContent=choices[formKind].singular+' adı';ct('formError').textContent='';dialog.showModal();
 }
 function leaveAllowed(){return !busy&&(!dialog.open||!dirty||window.confirm('Kaydedilmemiş değişiklikler bırakılacak. Devam edilsin mi?'));}
 function close(){if(leaveAllowed())dialog.close();}
@@ -159,10 +178,10 @@ dialog.addEventListener('cancel',e=>{e.preventDefault();close();});dialog.addEve
 form.oninput=()=>{dirty=true;};ct('add').onclick=()=>openForm();ct('close').onclick=ct('cancel').onclick=close;
 form.onsubmit=async e=>{
  e.preventDefault();if(busy)return;
- const item={...Object.fromEntries(new FormData(form)),kind:formKind};
+ const data=new FormData(form),item={...Object.fromEntries(data),kind:formKind,...(formKind==='guide'?{languages:data.getAll('languages')}:{})};
  if(item.validFrom&&item.validTo&&item.validFrom>item.validTo){ct('formError').textContent='Bitiş tarihi başlangıçtan önce olamaz.';return;}
  busy=true;ct('save').disabled=true;ct('formError').textContent='';
- try{await request(editId?'PUT':'POST',{id:editId,item});dirty=false;dialog.close();ct('message').textContent='Kontrat kaydedildi.';}
+ try{await request(editId?'PUT':'POST',{id:editId,item});dirty=false;dialog.close();ct('message').textContent=formKind==='guide'?'Rehber kaydedildi.':'Kontrat kaydedildi.';}
  catch(e){ct('formError').textContent=e.message;}
  finally{busy=false;ct('save').disabled=false;draw();}
 };
@@ -172,14 +191,14 @@ ct('list').onclick=async e=>{
  const row=records.find(x=>x.id===btn.dataset.id);if(!row)return;
  if(btn.dataset.act==='edit'){openForm(row);return;}
  const archive=btn.dataset.act==='archive';
- if(archive&&!window.confirm('Bu kontrat arşive alınsın mı?'))return;
+ if(archive&&!window.confirm(row.kind==='guide'?'Bu rehber arşive alınsın mı? Gruplarda yazılı adı kalır.':'Bu kontrat arşive alınsın mı?'))return;
  busy=true;btn.disabled=true;
- try{await request(archive?'DELETE':'PUT',{id:row.id,...(archive?{}:{restore:true,item:row})});ct('message').textContent=archive?'Kontrat arşive alındı.':'Kontrat arşivden çıkarıldı.';}
+ try{await request(archive?'DELETE':'PUT',{id:row.id,...(archive?{}:{restore:true,item:row})});ct('message').textContent=row.kind==='guide'?(archive?'Rehber arşive alındı.':'Rehber arşivden çıkarıldı.'):archive?'Kontrat arşive alındı.':'Kontrat arşivden çıkarıldı.';}
  catch(e){ct('message').textContent=e.message;}
  finally{busy=false;draw();}
 };
 ct('search').oninput=ct('city').onchange=ct('status').onchange=draw;
-for(const tab of tabs){tab.onclick=()=>changeKind(tab.dataset.kind);tab.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const t=e.key==='Home'?tabs[0]:e.key==='End'?tabs[1]:tabs.find(x=>x!==tab);changeKind(t.dataset.kind);t.focus();};}
+for(const tab of tabs){tab.onclick=()=>changeKind(tab.dataset.kind);tab.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const t=e.key==='Home'?tabs[0]:e.key==='End'?tabs.at(-1):tabs[(tabs.indexOf(tab)+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];changeKind(t.dataset.kind);t.focus();};}
 if(typeof routeScope!=='undefined'){routeScope.guard=leaveAllowed;routeScope.route=u=>{if(dialog.open)dialog.close();changeKind(kindFromUrl(u),false);};}
 const currentContractUrl=new URL(window.location.href);
 changeKind(kindFromUrl(currentContractUrl),false);

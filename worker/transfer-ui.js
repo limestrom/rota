@@ -65,7 +65,7 @@ function tdCard(row,group,flight){
 function tdQueueCard({item,group}){
  const valid=tdIsTime(item.flightTime), qgroup=Number(item.groupId);
  return '<article class="entry-card"><div class="time-box tabular">'+esc(item.flightTime||'—')+'<div class="td-subtle">Uçuş</div></div><div><div class="entity-name">'+esc(item.groupName)+'</div><div class="meta-row">'+tdTag(tdAirportFor(item))+esc(tdLabel(item)+' · '+item.flight+' · '+tdDisplayPax(item,group))+'</div><div class="meta-row">'+esc([item.from,item.to].filter(Boolean).join(' → '))+'</div></div><div class="meta-row">'+esc(tdGroupDetails(group))+'</div><div>'+
- (valid?'<button type="button" class="btn-mini accent" data-td-draft="'+esc(item.id)+'">Transfer aç</button>':'<a class="btn-mini" href="/gruplar/'+qgroup+'">Uçuş saatini tamamla</a>')+'</div></article>';
+ (valid?'<button type="button" class="btn-mini accent" data-td-draft="'+esc(item.id)+'">Transfer aç</button>':'<a class="btn-mini" href="/gruplar/'+qgroup+'?plan=flights&duzenle=1">Uçuş saatini tamamla</a>')+'</div></article>';
 }
 function tdSection(title,rows,render,empty,extra=''){
  return '<section class="day-group '+extra+'"><h2 class="day-heading tabular"><span>'+title+'</span><span class="td-subtle">'+rows.length+' kayıt</span></h2><div class="day-cards">'+(rows.length?rows.map(render).join(''):'<p class="empty-row">'+empty+'</p>')+'</div></section>';
@@ -262,7 +262,7 @@ $('deskList').addEventListener('click',event=>{
   if(handover){const item=transferItems.find(t=>t.id===handover.dataset.deskHandover);if(item)openHandover(null,item);}
   if(handoverEdit){const item=handoverData.records.find(r=>r.id===handoverEdit.dataset.handoverEdit);if(item)openHandover(item);}
   if(edit){const item=transferItems.find(t=>t.id===edit.dataset.deskEdit);if(item)showTransferForm(item);}
-  if(group){location.assign('/gruplar?grup='+Number(group.dataset.deskGroup));}
+  if(group){location.assign('/gruplar/'+Number(group.dataset.deskGroup));}
 });
 $('transferForm').addEventListener('input',drawTransferDraft);
 $('transferForm').elements.reason.addEventListener('invalid',()=>{$('transferError').textContent='Mevcut transferi değiştirmek için gerekçe yaz.';});

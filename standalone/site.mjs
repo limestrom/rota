@@ -38,7 +38,7 @@ async function input(request){
 function open(db,user,request,links=null){
   const {agency}=user;
   const store=agencyBucket(db,{agency:agency.id,prefix:accounts.agencyPrefix(agency.id),actor:user},describe,auditStatement);
-  return run(request,store,user,agency.owner,agency.demo?undefined:'1',{ROTA_ACCOUNTS:'1',ROTA_AGENCY_NAME:agency.name,ROTA_AUDIT:auditReader(db,agency.id),...(links?{ROTA_SHARE:links}:{})});
+  return run(request,store,user,agency.owner,agency.demo?undefined:'1',{ROTA_ACCOUNTS:'1',ROTA_AGENCY_NAME:agency.name,ROTA_AUDIT:auditReader(db,agency.id),ROTA_PEOPLE:()=>accounts.officeNames(db,agency.id),...(links?{ROTA_SHARE:links}:{})});
 }
 // Opened with the key of a customer link, without signing in. Every refusal looks the same.
 async function programRequest(db,request,url,address){

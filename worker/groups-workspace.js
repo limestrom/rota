@@ -1,7 +1,7 @@
 const gwParams=new URLSearchParams(location.search);
 const gwPrefQuick=globalThis.rotaPrefs?.get('groupQuick');
 let gwQuick=gwParams.has('filtre')?(({aktif:'active',bekleyen:'missing'})[gwParams.get('filtre')]||''):(gwPrefQuick==='all'?'':gwPrefQuick||'');
-let gwSnapshot=null,gwProgramState='loading',gwData=[],gwUncertain=0,gwCurrentGroup=null,gwLaunch=null,gwPlanDirty=false,gwSaving=false;
+let gwSnapshot=null,gwProgramState='loading',gwData=[],gwUncertain=0,gwCurrentGroup=null,gwLaunch=null,gwPlanDirty=false;
 const gwNumber=new Intl.NumberFormat('tr-TR');
 const gwMonthLabel=new Intl.DateTimeFormat('tr-TR',{month:'long',year:'numeric',timeZone:'UTC'});
 const gwToday=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -55,7 +55,7 @@ function matching(){
 }
 function multiOptions(key){
  if(key==='relation')return Object.entries(gwRelationLabels);
- if(key==='groupBy')return ['country','agency','responsible','market','groupType','branch','status','createdBy','createdYear','createdMonth','createdDay'].map(v=>[v,labelMap[v]]);
+ if(key==='groupBy')return ['country','agency','responsible','market','groupType','branch','language','status','createdBy','createdYear','createdMonth','createdDay'].map(v=>[v,labelMap[v]]);
  return [...new Set(gwData.flatMap(g=>gwFilterValues(g,key)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr')).map(v=>[v,labelMap[v]||v]);
 }
 function gwNextStop(g,today){
@@ -66,10 +66,10 @@ function gwNextStop(g,today){
 function gwTag(text,tone=''){return '<span class="gw-tag '+tone+'">'+esc(text)+'</span>';}
 function gwRow(g,today,duplicate){
  const phase=gwPhase(g,today),ready=gwReadiness(g),pax=gwPax(g.pax);
- const meta=[g.agency,g.parentName?'Alt grup · '+g.parentName:g.isMain?'Ana grup':'',g.programBundle||g.operation?.number?'Birlikte operasyon':''].filter(Boolean).join(' · ');
+ const meta=[g.agency,g.language,g.parentName?'Alt grup · '+g.parentName:g.isMain?'Ana grup':'',g.programBundle||g.operation?.number?'Birlikte operasyon':''].filter(Boolean).join(' · ');
  const next=[gwNextStop(g,today),g.vehicle].filter(Boolean).join(' · ');
  const mark=g.programOnly?gwTag('Aylık kaynak'):g.sheetInactive?gwTag('Kaynak dışında'):g.archived?gwTag('Arşiv'):'';
- const open='<button class="gw-open" type="button" data-gw-open="'+esc(g.id)+'" aria-label="'+esc(g.name)+' grup dosyası">'+esc(g.name)+'</button>';
+ const open=g.programOnly?'<button class="gw-open" type="button" data-gw-open="'+esc(g.id)+'" aria-label="'+esc(g.name)+' grup dosyası">'+esc(g.name)+'</button>':'<a class="gw-open" href="/gruplar/'+Number(g.id)+'" data-gw-open="'+esc(g.id)+'" aria-label="'+esc(g.name)+' grup dosyası">'+esc(g.name)+'</a>';
  return '<article class="gw-row gw-grid'+(selected.has(g.id)?' is-selected':'')+'" data-gw-row="'+esc(g.id)+'"><div class="gw-check">'+(g.programOnly?'':'<input class="row-check" type="checkbox" data-gw-id="'+g.id+'" aria-label="'+esc(g.name)+' seç"'+(selected.has(g.id)?' checked':'')+'>')+
  '</div><div class="gw-identity"><div class="gw-main">'+open+(duplicate?gwTag('Aynı kod · ayrı kayıt','tone-amber'):'')+mark+(g.reviewGroups?.length||g.sheetDateReview||g.flightIdentityReview||g.guideConflict||g.hotelConflict||(!g.programOnly&&g.hotelImportsMigrated!==true)||g.hotelImportReview||g.hotelImportConflicts?.length?gwTag('Kontrol gerekli','tone-amber'):'')+'</div><div class="gw-sub">'+esc([g.displayName,meta].filter(Boolean).join(' · ')||'Acente belirtilmedi')+'</div></div>'+
  '<div class="gw-dates"><div class="gw-main">'+esc(dateText(g.arrival))+' – '+esc(dateText(g.departure))+'</div><div class="gw-sub">'+esc(next||'Durak veya araç belirtilmedi')+'</div></div>'+
@@ -129,17 +129,16 @@ function gwRecords(items,heading,body){
  return Array.isArray(items)&&items.length?items.map(x=>'<article class="gw-detail-record"><strong>'+esc(heading(x))+'</strong>'+body(x)+'</article>').join(''):'<p class="gw-muted">Kayıt bulunmuyor.</p>';
 }
 function gwRenderDrawer(g){
- const pax=gwPax(g.pax),ops=g.operationalPlan||{},plan=g.programRow||{},id=Number(g.id),ready=gwReadiness(g);
+ const pax=gwPax(g.pax),ops=g.operationalPlan||{},plan=g.programRow||{},ready=gwReadiness(g);
  const sortDate=(list,key='date')=>[...list||[]].filter(row=>row&&typeof row==='object').sort((a,b)=>String(a[key]||'9999').localeCompare(String(b[key]||'9999'))||String(a.time||'').localeCompare(String(b.time||'')));
  const publicPax=g.paxBreakdown||{},rooms=g.rooms||{};
- const action=g.programOnly?(g.reviewGroups||[]).map(row=>'<a class="btn" href="/gruplar/'+Number(row.id)+'">Kontrol gerekli: '+esc(row.name)+' · '+esc(row.arrival)+' – '+esc(row.departure)+'</a>').join(''):'<a class="btn primary" href="/gruplar/'+id+'">Düzenle</a>';
+ const action=(g.reviewGroups||[]).map(row=>'<a class="btn" href="/gruplar/'+Number(row.id)+'">Kontrol gerekli: '+esc(row.name)+' · '+esc(row.arrival)+' – '+esc(row.departure)+'</a>').join('');
  const route=Array.isArray(ops.hotels)?'':gwRecords(sortDate(g.route,'from'),x=>x.city||x.hotel||'Durak',x=>gwDef([['Otel',x.hotel],['Giriş',dateText(x.from)],['Çıkış',dateText(x.to)],['Restoran',x.restaurant]]));
  const stays=gwRecords(sortDate(ops.hotels,'checkIn'),x=>x.hotel||x.city||'Otel',x=>gwDef([['Şehir',x.city],['Giriş',dateText(x.checkIn)],['Çıkış',dateText(x.checkOut)],['Gece',x.checkIn&&x.checkOut?Math.round((Date.parse(x.checkOut)-Date.parse(x.checkIn))/864e5):null],['Pansiyon',x.board],['PAX',gwPax(x.pax)],['Oda sayısı',Object.values(x.rooms||{}).reduce((sum,n)=>sum+n,0)||null],['Teyit',x.status||x.confirmation],['Not',x.note]]));
  const flights=gwRecords(sortDate(ops.flights),x=>[x.kind,x.flight].filter(Boolean).join(' · ')||'Uçuş',x=>gwDef([['Tarih',dateText(x.date)],['Kalkış',[x.from,x.kind==='Geliş'?x.otherTime:x.time].filter(Boolean).join(' · ')],['Varış',[x.to,x.kind==='Geliş'?x.time:x.otherTime].filter(Boolean).join(' · ')],['PNR',x.pnr],['Karşılayan',x.greeter],['PAX',gwPax(x.pax)]]));
  const days=gwRecords(sortDate(ops.days),x=>[dateText(x.date),x.time,x.title||x.type].filter(Boolean).join(' · '),x=>gwDef([['Tür',x.type],['Öğün',x.type==='Restoran'?x.meal:''],['Menü',x.menu],['Kişi sayısı',x.pax],['Konum',x.location],['Not',x.note]]));
  const tours=gwRecords(sortDate(ops.optionalTours),x=>x.name||'Opsiyonel tur',x=>gwDef([['Tarih',dateText(x.date)],['Saat',x.time],['Tutar',x.price==null?'':gwNumber.format(x.price)+' '+(x.currency||'')],['Katılımcı',x.purchasers?.length],['Not',x.note]]));
- const readiness=!g.programOnly?
-  '<form id="gwPrep"><div class="gw-prep-checks">'+rotaChoices(rotaCatalog(),'groupChecks').map(([i,label])=>'<label><input type="checkbox" name="check'+i+'"'+(g.checks?.[i]?' checked':'')+'>'+esc(label)+'</label>').join('')+'</div><label class="field">Araç / plaka<input name="vehicle" maxlength="80" value="'+esc(g.vehicle||'')+'"></label><div class="gw-prep-footer"><span id="gwPrepStatus" role="status"></span><button class="btn" type="submit">Hazırlığı kaydet</button></div></form>':
+ const readiness=
   '<p class="gw-muted">Aylık kaynak satırı; düzenlenebilir grup kaydıyla eşleşmiyor.</p>';
  const diffs=Object.entries(g.sheetConflicts||{});
  $('gwDossierContent').innerHTML='<header class="gw-dossier-head"><div><p class="gw-kicker">GRUP DOSYASI</p><h2 id="gwDossierTitle">'+esc(g.name)+'</h2><p>'+esc(g.displayName||g.agency||'')+'</p><div class="gw-main">'+gwTag(gwPhase(g,gwToday()),'tone-blue')+gwTag(ready,ready==='Hazır'?'tone-green':'tone-amber')+(g.programOnly?gwTag('Aylık kaynak · salt okunur'):'')+'</div></div><div>'+action+' <button class="btn" type="button" data-gw-close autofocus aria-label="Grup dosyasını kapat">Kapat</button></div></header>'+
@@ -147,17 +146,15 @@ function gwRenderDrawer(g){
  gwDetails('Grup özeti',gwDef([['Geliş',dateText(g.arrival)],['Dönüş',dateText(g.departure)],['PAX',pax],['Gerçek PAX',g.actualPax],['Acente',g.agency],['Referans / PNR',g.quoteRef],['Sorumlu',g.responsible],['Rehber',g.guides||g.guide],['Araç',g.vehicle],['Şube',g.branch],['Pazar',g.market],['Ülke',g.country],['Tip',g.groupType],['Operasyon tipi',g.operationType],['Ana grup',g.parentName],['İlişki',gwRelations(g).map(k=>gwRelationLabels[k]).join(' · ')],['Sonraki durak',gwNextStop(g,gwToday())],['Notlar',g.notes],['Program notu',g.sheetNotes||plan.notes],['Programdaki rehber',plan.guide],['Programdaki araç',plan.vehicle],['Programdaki PAX',gwPax(plan.pax)]]),true)+
  gwDetails('Yolcu ve oda',gwDef(Object.entries({Yetişkin:publicPax.adults,Çocuk:publicPax.children,Rehber:publicPax.guideCount,'Tur lideri':publicPax.tourLeaders,Kaptan:publicPax.captains,Single:rooms.single,Twin:rooms.twin,Double:rooms.double,Triple:rooms.triple,Quadruple:rooms.quadruple,'Oda kategorisi':g.roomCategory})))+
  gwDetails('Rota ve konaklama',route+stays)+gwDetails('Uçuşlar ve transfer',flights+'<p><a class="btn" href="/transferler?gun='+esc(gwDate(g.arrival))+'">Transferleri aç</a></p>')+
- gwDetails('Gün gün program ve opsiyonel turlar',days+tours+(g.itinerary?'<p class="gw-text">'+esc(g.itinerary)+'</p>':'')+(!g.programOnly?'<p><a class="btn" href="/gruplar/'+id+'?plan=days">Programı aç / Yazdır</a></p>':''))+
- gwDetails('Hazırlık, teyitler ve belgeler',readiness+(!g.programOnly?'<div class="gw-dossier-actions"><a class="btn" href="/transferler?sekme=saha&teyit='+id+'">Hizmet teyitleri ve teslim</a><a class="btn" href="/belgeler?grup='+id+'">Grup belgeleri</a><a class="btn" href="/musteri-sayfasi?grup='+id+'">Müşteri sayfası</a><a class="btn" href="/grup-finans?grup='+id+'">Grup finansı</a></div>':''),false)+
+ gwDetails('Gün gün program ve opsiyonel turlar',days+tours+(g.itinerary?'<p class="gw-text">'+esc(g.itinerary)+'</p>':''))+
+ gwDetails('Hazırlık, teyitler ve belgeler',readiness,false)+
  '</div>';
 }
-function gwOpenDrawer(id,source){const g=gwData.find(row=>String(row.id)===String(id));if(!g)return;gwCurrentGroup=g;gwLaunch=source;gwPlanDirty=false;gwRenderDrawer(g);$('gwDossier').showModal();}
-async function gwCloseDrawer(){
- if(gwSaving)return;
- if(gwPlanDirty&&!await askConfirm('Kaydedilmemiş değişiklikler','Bu grup dosyasındaki hazırlık değişiklikleri kaybolacak.','Kapat'))return;
- gwPlanDirty=false;$('gwDossier').close();gwCurrentGroup=null;gwLaunch?.focus({preventScroll:true});
+function gwOpenDrawer(id,source){const g=gwData.find(row=>String(row.id)===String(id));if(!g)return;gwCurrentGroup=g;gwLaunch=source;gwRenderDrawer(g);$('gwDossier').showModal();}
+function gwCloseDrawer(){
+ $('gwDossier').close();gwCurrentGroup=null;gwLaunch?.focus({preventScroll:true});
 }
 function gwRenderLoadError(error){
  $('gwSummary').replaceChildren();$('rows').innerHTML='<div class="gw-state"><strong>Grup kayıtları okunamadı</strong><p>'+esc(error.message)+'</p><button class="btn" type="button" data-gw-retry>Tekrar dene</button></div>';$('count').textContent='Yüklenemedi';
 }
-const gwDefaultFilters=()=>({branch:[],market:[],country:[],groupType:[],responsible:[],agency:[],guides:[],regions:[],readiness:[],status:[],relation:[],groupBy:[]});
+const gwDefaultFilters=()=>({branch:[],market:[],country:[],groupType:[],responsible:[],agency:[],guides:[],language:[],regions:[],readiness:[],status:[],relation:[],groupBy:[]});

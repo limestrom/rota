@@ -58,10 +58,6 @@
 .rota-unified #formPage .day-number {color:var(--blue);}
 .rota-unified #formPage :is(.message.error,.error) {color:var(--red);}
 .rota-unified #formPage :is(.success,.message.success) {color:var(--emerald);}
-@media print{
-  .rota-unified #printProgramDoc{background:var(--bg-card) !important;color:var(--text-1) !important;color-scheme:light;}
-  .rota-unified #printProgramDoc .print-table th{background:var(--bg-card-soft) !important;color:var(--text-1) !important;}
-}
 
 /* Compact editor; uses the shared shell and tokens. */
 @media screen {
@@ -150,6 +146,9 @@
   }
 }
 @media screen and (min-width:480px) {
+  .rota-unified #formPage .ge-main-fields .col-5 {grid-column:span 6}
+}
+@media screen and (min-width:1024px) {
   .rota-unified #formPage .ge-main-fields .col-5 {grid-column:span 5}
   .rota-unified #formPage .ge-main-fields .col-7 {grid-column:span 7}
 }
@@ -274,3 +273,7 @@
   .rota-unified #formPage .ge-profit th:first-child {width:auto}
   .rota-unified #formPage .ge-profit input {width:76px;padding-inline:6px}
 }
+
+/* A saved group opens for reading; Edit unlocks the fields. */
+.rota-unified #formPage .ge-lock {border:0;margin:0;padding:0;min-width:0}
+.rota-unified #formPage #gwPrep .field {max-width:420px}

@@ -70,14 +70,12 @@ test('3 Uçuş PAX önceliği, grup toplamı yalnız görünümde',async()=>{
  assert.equal(s.stored('rota-transfers-v1.json').items.find(x=>x.id===a.id).pax,null);assert.equal((await s.get('/api/groups')).groups[0].operationalPlan.flights[0].pax,0);
  assert.match(read('worker/transfer-ui.js'),/grup toplamı/);
 });
-test('4 İngilizce çıktı, kullanıcı metni değişmeden, group total',()=>{
- const source=read('worker/groups-operations.js'),fragment=source.slice(source.indexOf('const printType='),source.indexOf('const geMoney='));
- const out={innerHTML:''},plan={hotels:[{hotel:'Türkçe Otel Adı',checkIn:'2027-01-01',checkOut:'2027-01-02'}],flights:[{kind:'Geliş',date:'2027-01-01',flight:'DM1',from:'IST',to:'Türkçe Otel Adı',pax:0},{kind:'İç hat',date:'2027-01-02',flight:'DM2',pax:3}],days:[{type:'Müze',date:'2027-01-01',title:'Özel metin'}],optionalTours:[]};
- runInNewContext(fragment+'\nprintTourProgram()',{
-  editing:{name:'TEST',arrival:'2027-01-01',departure:'2027-01-02'},$:id=>id==='groupForm'?{elements:{}}:out,collectOperationalPlan:()=>plan,syncOptionalSections:()=>{},totalOf:()=>20,counts:()=>({}),paxKeys:[],dateText:x=>x||'—',esc:x=>String(x??''),hotelNights:()=>1,window:{print(){}}
- });
- assert.match(out.innerHTML,/Arrival/);assert.match(out.innerHTML,/Domestic/);assert.match(out.innerHTML,/Museum/);assert.match(out.innerHTML,/Hotel check-in/);assert.match(out.innerHTML,/20 \(group total\)/);assert.match(out.innerHTML,/Türkçe Otel Adı|Özel metin/);assert.doesNotMatch(out.innerHTML,/Otel check-in|Geliş ·|İç hat ·/);
- assert.match(read('worker/groups.html'),/id="printProgramDoc" lang="en"/);
+test('4 İngilizce çıktı, kullanıcı metni değişmeden',()=>{
+ const {dfGuideFile}=new Function(read('worker/docs-model.js')+read('worker/docs-files.js')+';return {dfGuideFile}')();
+ const trip={name:'TEST',displayName:'',agency:'',office:'',vehicle:'',guide:'',arrival:'2027-01-01',departure:'2027-01-02',pax:20,rooms:{},pays:[],advances:[],optional:[],hotels:[{hotel:'Türkçe Otel Adı',checkIn:'2027-01-01',checkOut:'2027-01-02'}],flights:[{kind:'Geliş',date:'2027-01-01',flight:'DM1',from:'IST',to:'Türkçe Otel Adı'},{kind:'İç hat',date:'2027-01-02',flight:'DM2'}],days:[{type:'Müze',date:'2027-01-01',title:'Özel metin'}]};
+ const text=JSON.stringify(dfGuideFile({trip,form:{contact:{},cover:{},rooms:[]}},'en'));
+ for(const word of [/Arrival/,/Domestic/,/Museum/,/Check-in/,/Türkçe Otel Adı/,/Özel metin/])assert.match(text,word);assert.doesNotMatch(text,/Geliş|İç hat|Müze/);
+ assert.match(read('worker/groups.html'),/<a class="btn" id="printProgram"/);assert.match(read('worker/group-form-ui.js'),/belgeler\?belge=program/);
 });
 test('5 Gerekçe işareti ve Türkçe doğrulama',()=>{
  assert.match(read('worker/ui.html'),/transferReasonRequired/);assert.match(read('worker/transfer-ui.js'),/f.reason.required[\s\S]*setCustomValidity/);

@@ -97,6 +97,14 @@ function groupFlightId(id){return typeof id==='string'&&(/^[1-9]\d{0,14}$/.test(
 function groupActor(user){return String(user.displayName||user.email||'Kullanıcı').slice(0,120)}
 function groupBodySize(text,limit=15000){return text.length<=limit}
 function groupPublic(groups){return groups.filter(item=>item&&Number.isSafeInteger(Number(item.id))).map(item=>groupDerived(item,groups))}
+// Names of the office accounts, to choose who looks after a group. Guides and people without an account are left out.
+async function groupPeople(env){
+  if(!env.ROTA_PEOPLE)return [];
+  try{
+    const [people,{state}]=await Promise.all([env.ROTA_PEOPLE(),readTeam(env)]),owner=teamEmail(env.ROTA_TEAM_OWNER_EMAIL),office=new Set([owner,...state.members.filter(m=>m.role==='operator'||m.role==='owner').map(m=>m.email)]);
+    return [...new Set(people.filter(p=>office.has(p.email)).map(p=>groupText(p.name,120)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));
+  }catch{return [];}
+}
 function groupOptions(groups,catalog){
   const unique=key=>[...new Set(groups.map(item=>String(item[key]||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));
   return {branches:unique('branch'),markets:unique('market'),countries:unique('country'),responsibles:unique('responsible'),types:rotaChoices(catalog,'groupTypes').map(([id])=>id),statuses:groupStatuses};
@@ -148,7 +156,7 @@ function groupNormalizePlan(raw,catalog=null){
   }
   return out;
 }
-const groupEditorFields=['name','displayName','agency','branch','quoteRef','market','country','groupType','status','arrival','departure','responsible','guides','parentId','isMain','notes','operationType','roomCategory','pax','actualPax','paxBreakdown','rooms','archived'];
+const groupEditorFields=['name','displayName','agency','branch','quoteRef','market','country','groupType','status','arrival','departure','responsible','guides','language','parentId','isMain','notes','operationType','roomCategory','pax','actualPax','paxBreakdown','rooms','archived'];
 const groupPlanSections=['hotels','flights','days','optionalTours'];
 async function groupEditorWrite(env,id,input,isPlan,actor,now){
   const keys=isPlan?groupPlanSections:groupEditorFields,base=input.base;
@@ -203,7 +211,7 @@ function groupCopyOf(groups,input,catalog){
   const days=groupCopyGap(source.arrival,arrival),parts=input.copyPlan===false?[]:['hotels','flights','restaurants','days','optionalTours'];
   const plan=groupNormalizePlan(groupCopyPlan(source.operationalPlan,days,parts),catalog);
   if(!plan)return {error:'Bu grubun planında geçersiz bir alan var. Planı kopyalamadan çoğaltabilirsin.',status:422};
-  const keep=Object.fromEntries(['displayName','agency','branch','market','country','groupType','responsible','operationType','roomCategory','pax','paxBreakdown','rooms'].map(key=>[key,source[key]]));
+  const keep=Object.fromEntries(['displayName','agency','branch','market','country','groupType','responsible','language','operationType','roomCategory','pax','paxBreakdown','rooms'].map(key=>[key,source[key]]));
   return {plan,group:{...keep,name:input.group.name,arrival,departure:groupCopyDay(source.departure,days),status:'Waiting',archived:false}};
 }
 const regionImportFields=['restaurant','pax','total','status'];
@@ -368,7 +376,7 @@ async function groupsRequest(request,env,url,user,identity){
     if(review)return await groupReviewRequest(request,env,url,user,identity,Number(review[1]));
     if(request.method==='GET'&&path==='/api/groups'){
       const {state,revision}=await groupReadObject(env),groups=groupPublic(state.groups);
-      return groupReply({groups,revision,options:groupOptions(groups,env.catalog),role:identity.role});
+      return groupReply({groups,revision,options:groupOptions(groups,env.catalog),people:await groupPeople(env),role:identity.role});
     }
     if(request.method==='GET'&&regions){const {state,revision}=await groupReadObject(env);return groupReply({entries:groupRegionEntries(state),groups:state.groups.filter(g=>g&&!g.archived&&Number.isSafeInteger(Number(g.id))).map(({id,name,displayName,arrival,departure})=>({id,name,displayName,arrival,departure})),revision});}
     if(!groupOrigin(request,url))return groupReply({error:'Güvenlik doğrulaması başarısız.'},403);

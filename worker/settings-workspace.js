@@ -86,7 +86,7 @@ function rsRecordRows(module,records){
   if(module==='groups')return records.map(g=>({title:g.displayName||g.name,detail:rsDesc(g.displayName?g.name:'',g.arrival,g.departure,g.pax+' PAX'),href:'/gruplar/'+Number(g.id),embedded:true}));
   if(module==='region')return records.map(r=>({title:r[1],detail:rsDesc(r[0],rsRegionNames[r[6]],(r[9]?.restaurants||[r[4]]).filter(Boolean).join(', ')),href:href+'?'+new URLSearchParams({ay:r[0].slice(0,7),gun:r[0],bolge:r[6]})}));
   if(module==='transfers')return records.map(t=>({title:rsDesc(t.groupName,t.flight),detail:rsDesc(t.date,t.flightTime,t.from,t.to),href,transferId:t.id}));
-  if(module==='contracts')return records.map(c=>({title:c.name,detail:rsDesc(c.city,c.kind==='hotel'?c.roomType:c.menuName,c.validFrom,c.validTo),href:href+'?'+new URLSearchParams({duzenle:c.id}),embedded:true}));
+  if(module==='contracts')return records.map(c=>({title:c.name,detail:rsDesc(c.city,c.kind==='guide'?rsDesc(...c.languages||[]):c.kind==='hotel'?c.roomType:c.menuName,c.validFrom,c.validTo),href:href+'?'+new URLSearchParams({duzenle:c.id}),embedded:true}));
   return [
     ...records.jobs.map(x=>({title:rsDesc(x.code,x.route)||x.kind,detail:rsDesc(x.start,x.kind,x.plate),href})),
     ...records.vehicles.map(x=>({title:x.plate,detail:rsDesc(x.type,x.status),href}))

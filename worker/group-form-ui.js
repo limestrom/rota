@@ -18,7 +18,7 @@
   function counts(e,keys){return Object.fromEntries(keys.map(key=>[key,Number(e[key].value||0)]))}
   function totalOf(values){return Object.values(values).reduce((sum,value)=>sum+value,0)}
   let geSaving=false,geGroupBase=null,gePlanBase=null;
-  const geGroupLabels={name:'Grup kodu',displayName:'Grup adı',agency:'Acente',branch:'Şube',quoteRef:'Referans',market:'Pazar',country:'Ülke',groupType:'Grup tipi',status:'Durum',arrival:'Geliş tarihi',departure:'Ayrılış tarihi',responsible:'Sorumlu',guides:'Rehberler',parentId:'Bağlı ana grup',isMain:'Ana grup',notes:'Notlar',operationType:'Operasyon tipi',roomCategory:'Oda kategorisi',pax:'Genel toplam',actualPax:'Gerçek PAX',paxBreakdown:'Yolcu ve ekip',rooms:'Oda dağılımı',archived:'Arşiv durumu'};
+  const geGroupLabels={name:'Grup kodu',displayName:'Grup adı',agency:'Acente',branch:'Şube',quoteRef:'Referans',market:'Pazar',country:'Ülke',groupType:'Grup tipi',status:'Durum',arrival:'Geliş tarihi',departure:'Ayrılış tarihi',responsible:'Sorumlu',guides:'Rehberler',language:'Grup dili',parentId:'Bağlı ana grup',isMain:'Ana grup',notes:'Notlar',operationType:'Operasyon tipi',roomCategory:'Oda kategorisi',pax:'Genel toplam',actualPax:'Gerçek PAX',paxBreakdown:'Yolcu ve ekip',rooms:'Oda dağılımı',archived:'Arşiv durumu'};
   const gePlanLabels={hotels:'Oteller',flights:'Uçuşlar',days:'Günlük program',optionalTours:'Opsiyonel satışlar'};
   function geGroupSnapshot(group){return Object.fromEntries(Object.keys(geGroupLabels).map(key=>[key,group[key]??null]))}
   function gePlanSnapshot(plan){return structuredClone(Object.fromEntries(Object.keys(gePlanLabels).map(key=>[key,plan?.[key]??[]])))}
@@ -39,6 +39,70 @@
     $('operationsArea').inert=value;
     geActions();
   }
+  // An existing group opens locked; the Edit button unlocks it. A new group is always open for editing.
+  let geView=!/\/yeni\/?$/.test(location.pathname)&&gwParams.get('duzenle')!=='1';
+  const geDirty=()=>dirty||planDirty||costDirty||salesDirty||profitDirty||gwPlanDirty;
+  function geSetView(view){
+    geView=view;
+    $('formPage').classList.toggle('ge-view',view);
+    document.querySelectorAll('[data-ge-lock]').forEach(box=>box.disabled=view);
+    if(view)$('geGuides').open=false;geRenderGuides();
+    for(const [name,hint] of [['responsible','Sorumlu seç'],['language','Dil seç']]){const empty=$('groupForm').elements[name].options[0];if(empty)empty.text=view?'—':hint;}
+    $('editGroup').hidden=!editing||!view;$('editDone').hidden=!editing||view;
+    $('formTitle').textContent=!editing?'Yeni grup':view?'Grup dosyası':'Grubu düzenle';
+    if(editing&&!geDirty()){$('formMessage').className='message';$('formMessage').textContent=view?'Salt okunur · değiştirmek için Düzenle':'Grup kayıtlı'}
+  }
+  async function geEndEdit(){
+    if(geSaving)return;
+    if(geDirty()){
+      if(!await askConfirm('Kaydedilmemiş değişiklikler','Düzenlemeyi bitirirsen kaydetmediğin değişiklikler kaybolacak.','Değişiklikleri bırak'))return;
+      const tab=document.querySelector('[data-ops-tab].active')?.dataset.opsTab||'hotels';
+      try{state=await api('/api/groups')}catch(error){$('formMessage').className='message error';$('formMessage').textContent=error.message;return}
+      geConflicts.clear();geView=true;renderForm();$('openLatestGroup').hidden=true;switchPlanTab(tab,false);
+    }
+    geSetView(true);$('editGroup').focus({preventScroll:true});
+  }
+  // The person in charge is one of the office accounts; a name written earlier stays selectable on its own group.
+  function geFillPeople(value){
+    const select=$('groupForm').elements.responsible,people=state.people?.length?state.people:state.options.responsibles||[];
+    select.replaceChildren(new Option('Sorumlu seç',''),...[...new Set([...people,value].filter(Boolean))].map(name=>new Option(name,name)));select.value=value||'';
+  }
+  let geGuideList=[];
+  const geSplitGuides=text=>String(text||'').split(/[;,/\n]+/).map(name=>name.trim()).filter(Boolean);
+  // Guides come from Kontratlar > Rehberler. Those who speak the language of the group are listed first.
+  function geRenderGuides(){
+    const e=$('groupForm').elements,chosen=geSplitGuides(e.guides.value),keys=new Set(chosen.map(rotaCatalogKey)),language=e.language.value,known=new Map();
+    for(const g of geGuideList)if(g.status!=='Pasif'||keys.has(rotaCatalogKey(g.name)))known.set(rotaCatalogKey(g.name),{name:g.name,languages:g.languages||[]});
+    for(const name of [...globalThis.rotaPrefs?.picks('guides')||[],...chosen])if(!known.has(rotaCatalogKey(name)))known.set(rotaCatalogKey(name),{name,languages:[]});
+    const speaks=g=>!!language&&g.languages.includes(language),rows=[...known].sort(([a,x],[b,y])=>keys.has(b)-keys.has(a)||speaks(y)-speaks(x)||x.name.localeCompare(y.name,'tr',{numeric:true}));
+    $('geGuideNames').textContent=chosen.join(', ')||(geView?'—':'Rehber seç');
+    $('geGuideMenu').innerHTML=(rows.map(([key,g])=>'<label><input type="checkbox" value="'+esc(g.name)+'"'+(keys.has(key)?' checked':'')+'><span>'+esc(g.name)+'<small>'+esc(g.languages.join(' · '))+'</small></span></label>').join('')||'<p class="ge-pick-note">Rehber listesi boş.</p>')+'<a class="ge-pick-note" href="/kontratlar?tur=rehber">Rehber listesini aç</a>';
+  }
+  function gePickGuide(event){
+    const box=event.target.closest('input[type=checkbox]');if(!box)return;
+    const e=$('groupForm').elements,key=rotaCatalogKey(box.value),others=geSplitGuides(e.guides.value).filter(name=>rotaCatalogKey(name)!==key),next=[...others,...(box.checked?[box.value]:[])].join(', ');
+    if(next.length>500){box.checked=false;return}
+    e.guides.value=next;$('geGuideNames').textContent=next||'Rehber seç';
+  }
+  function geRenderPrep(){
+    const g=editing;gwPlanDirty=false;if(!g){$('prepBody').replaceChildren();return}
+    const ready=gwReadiness(g),link=(href,text)=>'<a class="btn" href="'+href+'">'+text+'</a>';
+    $('prepBody').innerHTML='<div class="gw-main">'+gwTag(gwPhase(g,gwToday()),'tone-blue')+gwTag(ready,ready==='Hazır'?'tone-green':'tone-amber')+'</div><form id="gwPrep"><div class="gw-prep-checks">'+rotaChoices(rotaCatalog(),'groupChecks').map(([i,label])=>'<label><input type="checkbox" name="check'+i+'"'+(g.checks?.[i]?' checked':'')+'>'+esc(label)+'</label>').join('')+'</div><label class="field">Araç / plaka<input name="vehicle" maxlength="80" value="'+esc(g.vehicle||'')+'"></label><div class="gw-prep-footer"><span id="gwPrepStatus" role="status"></span><button class="btn" type="submit">Hazırlığı kaydet</button></div></form>'
+      +(g.sheetNotes?'<p class="gw-text"><strong>Program notu</strong> '+esc(g.sheetNotes)+'</p>':'')+(g.itinerary?'<p class="gw-text">'+esc(g.itinerary)+'</p>':'')
+      +'<div class="gw-dossier-actions">'+link('/transferler?gun='+esc(gwDate(g.arrival)),'Transferleri aç')+link('/transferler?sekme=saha&teyit='+g.id,'Hizmet teyitleri ve teslim')+link('/musteri-sayfasi?grup='+g.id,'Müşteri sayfası')+link('/grup-finans?grup='+g.id,'Grup finansı')+'</div>';
+  }
+  async function geSavePrep(event){
+    if(event.target.id!=='gwPrep')return;event.preventDefault();if(geSaving||!editing)return;
+    const form=event.target,status=$('gwPrepStatus');geSetSaving(true);status.textContent='Kaydediliyor…';
+    try{
+      const result=await api('/api/groups/'+editing.id+'/preparation',{method:'PUT',body:JSON.stringify({revision:state.revision,vehicle:form.elements.vehicle.value,checks:[0,1,2,3].map(i=>form.elements['check'+i]?.checked??editing.checks?.[i]===true)})});
+      state.revision=result.revision;Object.assign(editing,{vehicle:result.group.vehicle,checks:result.group.checks});geRenderPrep();$('gwPrepStatus').textContent='Hazırlık kaydedildi.';
+    }catch(error){status.textContent=error.message}finally{geSetSaving(false)}
+  }
+  $('geGuides').addEventListener('input',gePickGuide);
+  $('geGuides').addEventListener('toggle',()=>{if($('geGuides').open)geRenderGuides()});
+  $('geGuides').querySelector('summary').onclick=event=>{if(geView||geSaving)event.preventDefault()};
+  document.addEventListener('click',event=>{const pick=$('geGuides');if(pick?.open&&!pick.contains(event.target))pick.open=false});
   const geConflicts=new Set();
   function geUpdateConflictLink(scope,active){
     if(active)geConflicts.add(scope);else geConflicts.delete(scope);
@@ -81,24 +145,24 @@
     for(const [id,list] of [['operationTypes','operationTypes'],['roomCategories','roomCategories'],['tourNames','tours'],['regionNames','regions'],['currencyCodes','currencies']])datalist(id,own(list));
     fillSelect(form.elements.status,state.options.statuses||['Waiting','In Progress','Done','Cancelled']);
     datalist('branches',[...(globalThis.rotaRealData?[]:['Rota Demo']),'Rota',...(state.options.branches||[]),...own('branches')]);
-    datalist('markets',[...marketsForForm(),...own('markets')]);datalist('responsibles',state.options.responsibles||[]);datalist('agencies',[...state.groups.map(g=>g.agency),...(globalThis.rotaPrefs?.picks('agencies')||[])]);
-    datalist('guideOptions',[...state.groups.flatMap(g=>String(g.guides||'').split(',').map(v=>v.trim())),...(globalThis.rotaPrefs?.picks('guides')||[])]);
+    datalist('markets',[...marketsForForm(),...own('markets')]);datalist('agencies',[...state.groups.map(g=>g.agency),...(globalThis.rotaPrefs?.picks('agencies')||[])]);
+    rotaFillSelect(form.elements.language,'languages',editing?.language);form.elements.language.prepend(new Option('Dil seç',''));geFillPeople(editing?.responsible||'');
     const e=form.elements;
     e.parentId.innerHTML='<option value="">Ana gruba bağlı değil</option>'+state.groups.filter(group=>!group.parentId&&(!group.archived||group.id===editing?.parentId)&&(!editing||group.id!==editing.id)).map(group=>'<option value="'+group.id+'">'+esc(group.name)+'</option>').join('');
-    const value=editing||{name:'',displayName:'',agency:'',branch:globalThis.rotaRealData?'':'Rota Demo',quoteRef:'',market:'',country:'',groupType:globalThis.rotaPrefs?.get('groupType')||'Series Group',status:globalThis.rotaPrefs?.get('groupStatus')||'Waiting',arrival:'',departure:'',pax:globalThis.rotaPrefs?.get('groupPax')??20,responsible:'',guides:'',parentId:'',isMain:false,operationType:'Turkey',roomCategory:'Standard Room',rooms:{},notes:''};
-    for(const key of ['name','displayName','agency','branch','quoteRef','market','country','groupType','status','arrival','departure','responsible','guides','parentId','notes','operationType','roomCategory'])e[key].value=value[key]??(key==='operationType'?'Turkey':key==='roomCategory'?'Standard Room':'');
+    const value=editing||{name:'',displayName:'',agency:'',branch:globalThis.rotaRealData?'':'Rota Demo',quoteRef:'',market:'',country:'',groupType:globalThis.rotaPrefs?.get('groupType')||'Series Group',status:globalThis.rotaPrefs?.get('groupStatus')||'Waiting',arrival:'',departure:'',pax:globalThis.rotaPrefs?.get('groupPax')??20,guides:'',language:'',parentId:'',isMain:false,operationType:'Turkey',roomCategory:'Standard Room',rooms:{},notes:''};
+    for(const key of ['name','displayName','agency','branch','quoteRef','market','country','groupType','status','arrival','departure','guides','language','parentId','notes','operationType','roomCategory'])e[key].value=value[key]??(key==='operationType'?'Turkey':key==='roomCategory'?'Standard Room':'');
     for(const key of roomKeys)e[key].value=value.rooms?.[key]??0;
     for(const key of paxKeys)e[key].value=value.paxBreakdown?.[key]??(key==='adults'?value.pax:0);
     e.actualPax.value=value.actualPax??'';
     e.isMain.checked=value.isMain===true;e.market.required=e.country.required=!editing;
     e.agency.required=!editing&&globalThis.rotaPrefs?.get('requireAgency')===true;e.guides.required=!editing&&globalThis.rotaPrefs?.get('requireGuide')===true;
-    $('formTitle').textContent=editing?'Grubu düzenle':'Yeni grup';$('formTrail').textContent=editing?editing.name:'Yeni grup';$('formLead').textContent=editing?.displayName||'';$('formLead').hidden=!editing?.displayName;
-    const detailsPref=globalThis.rotaPrefs?.get('groupDetails');$('geSecondary').open=$('gePaxDetails').open=detailsPref==='open'||(detailsPref!=='closed'&&!editing);$('geRecordActions').hidden=$('printProgram').hidden=$('planMessage').hidden=!editing;$('formArchive').hidden=!editing;$('formArchive').textContent=editing?.archived?'Arşivden çıkar':'Arşivle';$('formDocs').href='/belgeler'+(editing?'?grup='+editing.id:'');$('formDelete').hidden=!editing||state.role!=='owner';
+    $('formTrail').textContent=editing?editing.name:'Yeni grup';$('formLead').textContent=editing?.displayName||'';$('formLead').hidden=!editing?.displayName;
+    const detailsPref=globalThis.rotaPrefs?.get('groupDetails');$('geSecondary').open=$('gePaxDetails').open=detailsPref==='open'||(detailsPref!=='closed'&&!editing);$('geRecordActions').hidden=$('printProgram').hidden=$('planMessage').hidden=!editing;$('formArchive').hidden=!editing;$('formArchive').textContent=editing?.archived?'Arşivden çıkar':'Arşivle';$('printProgram').href='/belgeler?belge=program'+(editing?'&grup='+editing.id:'');$('formDocs').href='/belgeler'+(editing?'?grup='+editing.id:'');$('formDelete').hidden=!editing||state.role!=='owner';
     $('formMessage').textContent=editing?'Grup kayıtlı':'Yeni grup · kaydedilmedi';$('planMessage').textContent='Plan kayıtlı';
     const sheetLabels={name:'Grup kodu',arrival:'Geliş tarihi',departure:'Dönüş tarihi',agency:'Acente',pax:'PAX',guide:'Rehber',vehicle:'Araç',notes:'Notlar'};
     const differences=Object.entries(editing?.sheetConflicts||{}).map(([key,value])=>(sheetLabels[key]||key)+': '+(value||'—'));
     $('sheetConflictNote').textContent=differences.length?'Elle girilen değerler korundu. Sheets’teki değerler: '+differences.join(' · '):'';
     $('sheetConflictNote').hidden=!differences.length;
     geSourceWarnings(editing);
-    dirty=false;planDirty=false;operationPlan=editing?.operationalPlan?JSON.parse(JSON.stringify(editing.operationalPlan)):{hotels:[],flights:[],days:[],optionalTours:[]};$('operationsArea').hidden=!editing;renderOperationalPlan();switchPlanTab(['days','flights','restaurants','costs','sales','profit'].includes(gwParams.get('plan'))?gwParams.get('plan'):'hotels',false);updateCountries();refreshEditor();costLoad();saleLoad();profitLoad();
+    dirty=false;planDirty=false;operationPlan=editing?.operationalPlan?JSON.parse(JSON.stringify(editing.operationalPlan)):{hotels:[],flights:[],days:[],optionalTours:[]};$('operationsArea').hidden=!editing;renderOperationalPlan();switchPlanTab(['days','flights','restaurants','costs','sales','profit','prep','optionalTours'].includes(gwParams.get('plan'))?gwParams.get('plan'):'hotels',false);geRenderPrep();updateCountries();refreshEditor();geSetView(geView&&!!editing);costLoad();saleLoad();profitLoad();
   }

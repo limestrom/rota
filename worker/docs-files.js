@@ -101,6 +101,11 @@ function dfNames(rooms,format){
 }
 const dfPasted=text=>String(text).split(/\r?\n/).map(line=>line.replace(/\s+/g,' ').trim().slice(0,170)).filter(Boolean);
 
+// Share of each column in the width of a table: more for longer texts, never too little for a date or an hour.
+function dfShares(head,rows){
+  const need=head.map((x,i)=>Math.min(40,Math.max(8,...[x,...rows.map(r=>r[i])].flatMap(v=>String(v??'').split('\n').map(line=>line.length+2))))),all=need.reduce((a,b)=>a+b,0);
+  return need.map(n=>n/all);
+}
 // The parts of a .docx file.
 function dfDocx(blocks,{title,lang}){
   const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',R='http://schemas.openxmlformats.org/officeDocument/2006/relationships',P='http://schemas.openxmlformats.org/package/2006/relationships',C='application/vnd.openxmlformats-officedocument.wordprocessingml.',width=9866;
@@ -109,8 +114,7 @@ function dfDocx(blocks,{title,lang}){
   const cell=(text,w,bold)=>'<w:tc><w:tcPr><w:tcW w:w="'+w+'" w:type="dxa"/>'+(bold==='head'?'<w:shd w:val="clear" w:color="auto" w:fill="EFE9EC"/>':'')+'</w:tcPr>'+para(text,'Cell',!!bold)+'</w:tc>';
   const table=(rows,widths,{head=null,border=true,boldFirst=false}={})=>'<w:tbl><w:tblPr><w:tblW w:w="'+width+'" w:type="dxa"/>'+(border?'<w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(side=>'<w:'+side+' w:val="single" w:sz="4" w:space="0" w:color="BFB5BA"/>').join('')+'</w:tblBorders>':'')+'<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>'+widths.map(w=>'<w:gridCol w:w="'+w+'"/>').join('')+'</w:tblGrid>'
     +(head?'<w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>'+head.map((x,i)=>cell(x,widths[i],'head')).join('')+'</w:tr>':'')+rows.map(row=>'<w:tr><w:trPr><w:cantSplit/></w:trPr>'+row.map((x,i)=>cell(x,widths[i],boldFirst&&!i)).join('')+'</w:tr>').join('')+'</w:tbl>'+para('','Cell');
-  // Wider columns for longer texts.
-  const share=(head,rows)=>{const need=head.map((x,i)=>Math.min(40,Math.max(6,...[x,...rows.map(r=>r[i])].flatMap(v=>String(v??'').split('\n').map(line=>line.length))))),all=need.reduce((a,b)=>a+b,0),out=need.map(n=>Math.floor(n/all*width));out[out.length-1]+=width-out.reduce((a,b)=>a+b,0);return out;};
+  const share=(head,rows)=>{const out=dfShares(head,rows).map(n=>Math.floor(n*width));out[out.length-1]+=width-out.reduce((a,b)=>a+b,0);return out;};
   const body=blocks.map(([kind,a,b])=>kind==='h1'?para(a,'Heading1'):kind==='h2'?para(a,'Heading2'):kind==='p'?para(a):kind==='page'?'<w:p><w:r><w:br w:type="page"/></w:r></w:p>':kind==='pairs'?table(a.filter(([,v])=>v!==''&&v!=null),[2800,width-2800],{boldFirst:true}):kind==='sign'?table([a.map(x=>x+'\n\n\n\n')],a.map(()=>width/a.length),{border:false}):b.length?table(b,share(a,b),{head:a}):'').join('');
   const style=(id,name,run,space,more='')=>'<w:style w:type="paragraph" w:styleId="'+id+'"><w:name w:val="'+name+'"/><w:basedOn w:val="Normal"/><w:pPr>'+more+'<w:spacing '+space+'/></w:pPr><w:rPr>'+run+'</w:rPr></w:style>';
   return [

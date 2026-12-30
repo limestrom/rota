@@ -116,3 +116,5 @@ export async function agencySetup({id,name,owner,demo=false},now=Date.now()){
   }
   return {statements,token};
 }
+// Name and address of everybody with an account in the agency; the caller decides whose name may be shown.
+export const officeNames=async(db,agency)=>(await db.batch([db.prepare('SELECT email,name FROM rota_users WHERE agency_id=? ORDER BY name').bind(agency)]))[0].results;

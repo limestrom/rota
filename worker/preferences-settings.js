@@ -147,7 +147,7 @@ if(rsPrefs){
       }
       if(key==='interfaceLanguage'){
         const pill=radioPills(choices,rsPrefs.get(key),value=>writePreference(key,value,label),label);pill.classList.add('rs-language');
-        for(const b of pill.children)b.lang=b.dataset.rsChoice;
+        for(const b of pill.children){b.lang=b.dataset.rsChoice;b.translate=false;}
         grid.append(pill);controls.set(key,{control:pill.firstChild,write:()=>markPills(pill,rsPrefs.get(key)),label,detail,group:group.id});
         continue;
       }
@@ -169,6 +169,7 @@ if(rsPrefs){
         if(number){[control.min,control.max]=choices;control.step='1';control.required=true;control.inputMode='numeric'}
       }else{
         control=document.createElement('select');
+        if(key==='docLang')control.translate=false;
         control.append(...choices.map(([id,name])=>new Option(name,id)));
       }
       control.id='rota-pref-'+key;

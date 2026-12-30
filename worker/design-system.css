@@ -129,6 +129,24 @@ html.rota-unified:not(#_#_) {
   & :is(input[type=checkbox],input[type=radio]) { accent-color:var(--accent-solid);width:16px;height:16px;min-height:0;flex:none; }
   & :is(body > main,#rotaRoute,dialog) :is(label,.field):not(.rp-field,.setting-row):has(> :is(input:not([type=checkbox],[type=radio]),select,textarea)), & dialog label:not(:has(input)) { font-size:var(--fs-xs);font-weight:600;color:var(--text-2); }
 
+  /* A saved group opens for reading: values without boxes, no add or delete buttons. */
+  & #formPage.ge-view {
+    & .ge-lock :is(button,.ge-cost-add), & :is(#formCopyFrom,#formArchive,#formDelete), & #sourceConflictNote button { display:none; }
+    & .ge-lock :is(input:not([type=checkbox],[type=hidden]),textarea,select):disabled, & .ge-pick summary { opacity:1;padding-inline:0;border-color:transparent;background:none;color:var(--text-1);cursor:default;resize:none; }
+    & .ge-lock :is(input,textarea)::placeholder { color:transparent; }
+    & .ge-lock input::-webkit-calendar-picker-indicator { display:none; }
+    & .required { display:none; }
+    & .ge-lock select:disabled:not(#_#_#_) { background-image:none;appearance:none; }
+    & .ge-pick summary::after { display:none; }
+  }
+  & .ge-pick { position:relative;
+    & summary > span { overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+    & .check-menu { position:absolute;z-index:20;inset-inline:0;max-height:300px;overflow-y:auto; }
+    & label > span { display:grid; }
+    & small { color:var(--text-2);font-weight:500; }
+  }
+  & .ge-pick-note { display:block;margin:0;padding:8px 10px;color:var(--accent);font-size:var(--fs-sm); }
+
   /* Tick lists (several choices at once) look like the other drop-downs. */
   & .multi summary { box-sizing:border-box;display:flex;align-items:center;min-height:var(--control);height:var(--control);padding:0 34px 0 var(--sp-3);border:1px solid var(--border-strong);border-radius:var(--r-md);background:var(--bg-card) var(--select-arrow) right 12px center/12px 12px no-repeat;color:var(--text-1);font-size:var(--fs-sm);font-weight:500;
     &::after { content:none; }

@@ -8,7 +8,7 @@ async function docTrip(env,group,identity){
     const a=costAmount(row,group),name=row.source?.name||row.line.item,date=row.source?.date||row.line.date||'',guide=!!row.line.guidePays;
     return {kind:row.kind,key:key(name,date,row.source?.meal),name,date,units:a.units,pay:guide?'guide':'account',...(guide?{cents:a.cost,currency:row.line.currency,missing:a.missing}:{})};
   });
-  return {...pick(group,['name','displayName','agency','arrival','departure','pax','actualPax','vehicle']),pax:group.pax??0,rooms:group.rooms||{},guide:docText(group.guides??group.guide,500),office:identity.agencyName||'Rota',
+  return {...pick(group,['name','displayName','agency','arrival','departure','pax','actualPax','vehicle','language']),pax:group.pax??0,rooms:group.rooms||{},guide:docText(group.guides??group.guide,500),office:identity.agencyName||'Rota',
     hotels:list('hotels').map(h=>pick(h,['hotel','city','checkIn','checkOut','board','confirmation','status','pax','rooms'])),flights:list('flights').map(f=>pick(f,['kind','date','flight','time','otherTime','from','to','pnr','greeter'])),
     days:list('days').map(d=>pick(d,['date','time','type','meal','title','location','menu','note','pax'])),optional:list('optionalTours').filter(o=>o.name).map(o=>({name:o.name,date:o.date||'',guests:o.purchasers||[]})),
     pays,advances:book.advances.map(a=>({person:a.person,date:a.date||'',payment:a.payment||'',note:a.note||'',cents:Math.round(a.amount*100),currency:a.currency}))};

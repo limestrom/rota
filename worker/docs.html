@@ -2,7 +2,7 @@
 <style>
 :root{font:var(--fs-base) var(--font);color:var(--text-1);background:var(--bg-card-soft)}*{box-sizing:border-box}body{margin:0}.shell{max-width:72rem;margin:auto;padding:1rem 1.1rem 3rem}.top,.actions{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}.top{justify-content:space-between}.top a{color:var(--blue)}h1{font-size:var(--fs-4xl);margin:.6rem 0}.muted{color:var(--text-2)}.card{background:var(--bg-card);border:1px solid var(--border-strong);border-radius:var(--r-xl);padding:1rem;margin:1rem 0}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:1rem;align-items:start}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.7rem}.fields label{margin:0}.paper{background:var(--bg-card);border:1px solid var(--border-strong);border-radius:var(--r-xl);padding:clamp(.8rem,3vw,1.8rem);margin:1rem 0;min-width:0;overflow-wrap:anywhere}.paper h2{margin:.3rem 0 1rem}.paper h3{font-size:var(--fs-base);margin:1.3rem 0 .35rem}.paper p{margin:.25rem 0;white-space:pre-wrap}.sheet table{border-collapse:collapse;width:100%;font-size:var(--fs-sm)}.sheet td,.sheet th{border-bottom:1px solid var(--border-strong);text-align:left;padding:.36rem}.sheet th{font-weight:650}.sheet{overflow:auto}.sheet td{white-space:pre-line}.sheet :is(td,th){overflow-wrap:break-word}.pairs{display:grid;grid-template-columns:minmax(7rem,.4fr) 1fr;margin:.5rem 0}.pairs dt,.pairs dd{margin:0;padding:.36rem 0;border-bottom:1px solid var(--border-strong)}.pairs dt{font-weight:650}.sign{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:2rem}.sign span{border-top:1px solid var(--border-strong);padding-top:.4rem;min-height:5rem;font-size:var(--fs-sm)}.newpage{border-top:2px dashed var(--border-strong);margin:1.6rem 0}label{display:grid;gap:.28rem;margin:0 0 .75rem}input,select,textarea,button{font:inherit;color:inherit}input,select,textarea{width:100%;border:1px solid var(--border-strong);border-radius:var(--r-md);background:var(--bg-card);padding:.55rem}textarea{min-height:5rem;resize:vertical}input,select,button{min-height:44px}button{background:var(--bg-card);border:1px solid var(--border-strong);border-radius:var(--r-lg);padding:.45rem .8rem;cursor:pointer}button[aria-pressed=true],button.primary{background:var(--surface-dark);color:var(--on-dark);border-color:var(--border-strong)}button:disabled{opacity:.55;cursor:default}.room{border-top:1px solid var(--border-strong);padding-top:.75rem;margin-top:.75rem}.warn{color:var(--red)}.overline{font-size:var(--fs-sm);letter-spacing:.08em;font-weight:750;color:var(--text-1)}.docTotals{font-variant-numeric:tabular-nums;font-weight:650}.full{grid-column:1/-1}[hidden]{display:none}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @media(max-width:768px){.layout{grid-template-columns:1fr}.shell{padding-inline:.75rem}}
-@media print{body{background:var(--bg-card)}.top,#controls,#editPanel,#notices,h1,.actions,.previewLabel{display:none !important}.shell{padding:0;max-width:none}.layout{display:block}.paper{border:0;margin:0;padding:0;overflow:visible}.sheet{overflow:visible}.sheet table{font-size:var(--fs-xs)}.sheet thead{display:table-header-group}.sheet tr,.paper h3{break-inside:avoid}.paper h3{break-after:avoid}.newpage{border:0;margin:0;break-before:page}.sign{break-inside:avoid}}
+@media print{@page{size:A4;margin:12mm}html,body,.shell,.layout,.layout>*,.paper,.sheet{width:auto !important;min-width:0 !important;max-width:100% !important}.sheet table{table-layout:fixed}body{background:var(--bg-card)}.top,#controls,#editPanel,#notices,h1,.actions,.previewLabel{display:none !important}.shell{padding:0;max-width:none}.layout{display:block}.paper{border:0;margin:0;padding:0;overflow:visible}.sheet{overflow:visible}.sheet table{font-size:var(--fs-xs)}.sheet :is(td,th){padding:.3rem .25rem;vertical-align:top}.sheet thead{display:table-header-group}.sheet tr,.paper h3{break-inside:avoid}.paper h3{break-after:avoid}.newpage{border:0;margin:0;break-before:page}.sign{break-inside:avoid}}
 </style></head><body><main class="shell">
 <header class="top"><strong>ROTA</strong><a id="financeLink" href="/grup-finans">Grup finansı</a><a id="importLink" href="/grup-excel">Otel ve tutar aktar</a><a href="/#operasyon-masasi">Operasyon masasına dön</a></header><h1>Grup belgeleri</h1>
 <section id="controls" class="card"><div class="fields"><label>Grup ara<input id="search" type="search" placeholder="Kod, grup adı veya geliş tarihi"></label><label>Grup<select id="group"><option value="">Önce bir grup seç</option></select></label></div>
@@ -15,7 +15,7 @@
 'use strict';
 /* DOCS_CLIENT */
 const $=id=>document.getElementById(id), f=$('fields'), paper=$('paper');
-let groups=[], doc=null, view=globalThis.rotaPrefs?.get('docType')||'welcome', language=globalThis.rotaPrefs?.get('docLang')||'es', sendKey=language, dirty=false, busy=false, loading=0;
+let groups=[], doc=null, view=['welcome','cover','rooming','voucher','guidefile','advance','program','delivery'].find(x=>x===new URLSearchParams(location.search).get('belge'))||globalThis.rotaPrefs?.get('docType')||'welcome', language=globalThis.rotaPrefs?.get('docLang')||'es', sendKey=language, dirty=false, busy=false, loading=0;
 const emptyRoom=()=>({hotel:'',number:'',type:'',name:'',note:''});
 let liveRooms=null;
 const fileViews={voucher:'Voucher',guidefile:'Guide File',advance:'Avans formu',program:'Tur programı'};
@@ -46,14 +46,15 @@ function input(label,target,key,{type='text',max=180,choices=null,parent=f,wide=
   l.append(n);parent.append(l);return n;
 }
 function selector(label,items,value,fn){
-  const l=e('label',label),n=e('select');n.replaceChildren(...Object.entries(items).map(([k,v])=>new Option(v,k)));n.value=value;n.onchange=()=>fn(n.value);l.append(n);f.append(l);return n;
+  const l=e('label',label),n=e('select');n.replaceChildren(...Object.entries(items).map(([k,v])=>new Option(v,k)));n.value=value;if(label==='Belge dili')n.translate=false;n.onchange=()=>fn(n.value);l.append(n);f.append(l);return n;
 }
 function format(v,lang='tr'){return v?new Date(v+'T12:00:00Z').toLocaleDateString({es:'es-ES',en:'en-GB',tr:'tr-TR'}[lang],{timeZone:'Europe/Istanbul',day:'numeric',month:'short',year:'numeric'}):'—';}
 function table(headers,rows){
   const sc=e('div',null,'sheet'),t=e('table'),head=e('thead'),h=e('tr'),b=e('tbody');
   for(const name of headers){const th=e('th',name);th.scope='col';h.append(th);}
   head.append(h);for(const r of rows){const tr=e('tr');for(const v of r)tr.append(e('td',v==null||v===''?'—':String(v)));b.append(tr);}
-  t.append(head,b);sc.append(t);return sc;
+  const cols=e('colgroup');cols.append(...dfShares(headers,rows).map(n=>{const c=e('col');c.style.width=(n*100).toFixed(2)+'%';return c;}));
+  t.append(cols,head,b);sc.append(t);return sc;
 }
 function part(title,txt){if(txt){paper.append(e('h3',title),e('p',txt));}}
 function lines(labelPairs){for(const [key,x] of labelPairs)if(x)paper.append(e('p',key+': '+x));}
@@ -114,7 +115,7 @@ function renderFields(){
     }else if(view==='advance'){
       const guides=dfGuides(doc.trip);if(!guides.includes(advanceGuide))advanceGuide=guides[0]||'';
       if(guides.length)selector('Rehber',Object.fromEntries(guides.map(g=>[g,g])),advanceGuide,v=>{advanceGuide=v;renderPaper();});else f.append(e('p','Bu grupta rehber yazılı değil.','muted'));
-      const link=e('a','Avansları düzenle');link.href='/gruplar/'+doc.group.id+'?plan=sales';
+      const link=e('a','Avansları düzenle');link.href='/gruplar/'+doc.group.id+'?plan=sales&duzenle=1';
       f.append(e('p','Avanslar Rehber ve satışlar sekmesinden, beklenen harcamalar Maliyetler sekmesindeki "Rehber öder" işaretlerinden gelir.','muted'),link);
     }else f.append(e('p','Misafire verilecek program. İç notlar, PNR, mağazalar ve fiyatlar yazmaz.','muted'));
   }else if(view==='welcome'){
@@ -170,7 +171,7 @@ async function openGroup(id){
   $('workspace').hidden=true;note('Grup belgeleri yükleniyor…');fail();
   try{
     const next=await call('?group='+encodeURIComponent(id));if(token!==loading)return;
-    doc=next;$('financeLink').href='/grup-finans?grup='+Number(id);$('importLink').href='/grup-excel?grup='+Number(id);dirty=false;$('save').disabled=true;
+    doc=next;fileLang.program={'İspanyolca':'es','İngilizce':'en','Türkçe':'tr'}[doc.trip.language]||language;$('financeLink').href='/grup-finans?grup='+Number(id);$('importLink').href='/grup-excel?grup='+Number(id);dirty=false;$('save').disabled=true;
     const u=new URL(location.href);u.searchParams.set('grup',String(id));history.replaceState(null,'',u);
     $('workspace').hidden=false;note(next.updatedAt?'Son kayıt: '+new Date(next.updatedAt).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'}):'');
     renderFields();

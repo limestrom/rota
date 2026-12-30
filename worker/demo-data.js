@@ -47,6 +47,8 @@ function demoTourVisits(type){
     return [];
   }));
 }
+const demoTongues=[['İngilizce','İspanyolca'],['İspanyolca','Portekizce'],['İngilizce','Almanca'],['İspanyolca','İtalyanca'],['Fransızca','İngilizce'],['Portekizce','İngilizce'],['Almanca','Rusça'],['Japonca','İngilizce'],['İngilizce','Arapça'],['Çince','İngilizce']];
+const demoGuideList=()=>demoGuides.map((name,i)=>({...contractNormalize({kind:'guide',name,phone:'+90 000 000 00 '+(10+i),licence:'DEMO-'+(1001+i),languages:['Türkçe',...demoTongues[i]]}),id:'demo-guide-'+i,archived:false}));
 function demoContracts(){
   const from=demoDay(-60),far=demoDay(200),common={currency:'EUR',validFrom:from};
   return [
@@ -54,7 +56,7 @@ function demoContracts(){
     ['Sample Bazaar Restaurant','İstanbul','Home cooking menu','Öğle',16,demoDay(18)],['Sample Travertine Kitchen','Pamukkale','Open buffet','Öğle',14,far],['Sample Olive Garden','Kuşadası','Aegean herbs menu','Öğle',21,far],['Sample Caravanserai Kitchen','Bursa','Iskender menu','Öğle',19,demoDay(-4)]
   ].map(([name,city,menuName,meal,price,validTo],i)=>({...contractNormalize({...common,kind:'restaurant',name,city,menuName,meal,price,validTo}),id:i?'demo-menu-'+i:'demo-menu',archived:false})).concat([
     ['Sample Shore Hotel','İstanbul','Standard','BB',52,74,98,demoDay(90)],['Sample Rock Hotel','Kapadokya','Cave room','HB',68,96,124,far],['Sample Thermal Hotel','Pamukkale','Standard','HB',41,60,82,far],['Sample Harbour Hotel','Kuşadası','Sea view','HB',57,82,108,demoDay(22)],['Sample Uludağ Hotel','Bursa','Standard','BB',45,66,88,far]
-  ].map(([name,city,roomType,board,singleRate,doubleRate,tripleRate,validTo],i)=>({...contractNormalize({...common,kind:'hotel',name,city,roomType,board,singleRate,doubleRate,tripleRate,validTo}),id:i?'demo-hotel-'+i:'demo-hotel',archived:false}))).concat(demoCityContracts(common,far));
+  ].map(([name,city,roomType,board,singleRate,doubleRate,tripleRate,validTo],i)=>({...contractNormalize({...common,kind:'hotel',name,city,roomType,board,singleRate,doubleRate,tripleRate,validTo}),id:i?'demo-hotel-'+i:'demo-hotel',archived:false}))).concat(demoCityContracts(common,far)).concat(demoGuideList());
 }
 // One hotel and one dinner menu for each city of the longer tours, so that their costs can be filled from contracts.
 function demoCityContracts(common,validTo){

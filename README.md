@@ -17,6 +17,7 @@ Every record in this repository and in the pictures is invented.
 
 ## What it does
 
+- **Guides:** a list with phone, badge number and languages; a group picks its guides from it, with speakers of the group's language first
 - **Costs:** hotel, restaurant, ticket and other costs of a group, multiplied by the people, rooms and nights in the plan, with prices from contracts; hidden from guides and customers
 - **Guide and sales:** guides enter optional tour and shop sales on the phone; the office sees them at once with profit, commission, the guide's fee, advances and the balance
 - **Profit and loss:** the quotation next to the real income and costs of a group, in one currency with your own exchange rates, with an Excel download

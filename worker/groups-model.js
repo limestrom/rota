@@ -1,6 +1,6 @@
 function groupIsActive(group){return !!group&&!group.archived&&!group.sheetInactive;}
 const groupStatuses=['Waiting','In Progress','Done','Cancelled'];
-const groupTextLimits={name:140,displayName:180,agency:180,branch:120,market:100,country:100,groupType:40,responsible:120,guides:500,status:30,quoteRef:100,notes:2000,operationType:80,roomCategory:100};
+const groupTextLimits={name:140,displayName:180,agency:180,branch:120,market:100,country:100,groupType:40,responsible:120,guides:500,status:30,quoteRef:100,notes:2000,operationType:80,roomCategory:100,language:60};
 
 function groupText(value,max){
   const text=String(value??'').trim();
@@ -125,10 +125,11 @@ function groupShape(raw,{existing=null,actor='',now=new Date().toISOString(),cat
   if(actualPax===undefined)return null;
   const guides=canonicalChanged?text.guides:legacyChanged?groupText(raw.guide,500):beforeGuide;
   const groupType=rotaFindItem(catalog,'groupTypes',text.groupType)?.id||'Other';
+  const language=text.language===existing?.language?text.language:rotaFindItem(catalog,'languages',text.language)?.id||'';
   return {
     ...(existing||{}),
     name:text.name,displayName:text.displayName,agency:text.agency,branch:text.branch||'Rota',market:text.market,
-    country:text.country,groupType,responsible:text.responsible,guides,
+    country:text.country,language,groupType,responsible:text.responsible,guides,
     guide:guides,status,quoteRef:text.quoteRef,notes:text.notes,operationType:text.operationType||'Turkey',roomCategory:text.roomCategory||'Standard Room',paxBreakdown,
     arrival,departure,pax,actualPax,parentId,isMain:parentId?false:raw.isMain===true||raw.isMain==='true',rooms,
     archived:raw.archived===true||raw.archived==='true',hotelImportsMigrated:existing?.hotelImportsMigrated??!existing,manual:existing?.manual??true,
@@ -144,7 +145,7 @@ function groupDerived(raw,all){
     ...raw,displayName:groupText(raw.displayName||'',groupTextLimits.displayName),branch:groupText(raw.branch||'Rota',groupTextLimits.branch)||'Rota',
     market:groupText(raw.market||'',groupTextLimits.market),country:groupText(raw.country||'',groupTextLimits.country),
     groupType:groupText(raw.groupType,groupTextLimits.groupType)||'Other',responsible:groupText(raw.responsible||raw.owner||'',groupTextLimits.responsible),
-    guides,guide:guides,route:groupRouteView(raw),status:groupStatuses.includes(raw.status)?raw.status:(raw.sheetCancelled?'Cancelled':'Waiting'),parentId:raw.parentId==null||raw.parentId===''?null:(Number.isSafeInteger(Number(raw.parentId))?Number(raw.parentId):null),
+    language:groupText(raw.language||'',groupTextLimits.language)||'',guides,guide:guides,route:groupRouteView(raw),status:groupStatuses.includes(raw.status)?raw.status:(raw.sheetCancelled?'Cancelled':'Waiting'),parentId:raw.parentId==null||raw.parentId===''?null:(Number.isSafeInteger(Number(raw.parentId))?Number(raw.parentId):null),
     isMain:raw.isMain===true||children.length>0,archived:raw.archived===true,rooms:groupRooms(raw.rooms)||groupRooms({}),
     operationType:groupText(raw.operationType,80)||'Turkey',roomCategory:groupText(raw.roomCategory,100)||'Standard Room',
     paxBreakdown:groupBreakdown(raw.paxBreakdown,groupInteger(raw.pax,0,9999)??0)||groupBreakdown({},groupInteger(raw.pax,0,9999)??0),

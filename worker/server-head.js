@@ -26,7 +26,7 @@ function demoTour({id,displayName,pax,start,cities,days,agency,guide,vehicle,dri
   ];
   // Generated tours eat lunch at the region's restaurant; the detailed ones list their dinners.
   const meal=n=>lunch?{time:'13:00',meal:'Öğle yemeği',title:at(n).city+' Sample Restaurant',location:at(n).city,menu:'Local menu',pax}:{time:'19:30',meal:'Akşam yemeği',title:at(n).city+' Sample Restaurant',location:at(n).city,menu:'Local menu',pax};
-  return {id,name:'DEMO-'+(100+id),displayName,agency,branch:'Rota Demo',market:'Demo',country:'TR',arrival,departure,pax,rooms,...(start<0?{actualPax:pax-1}:{}),guide,vehicle,manual:true,groupType:'Series Group',status:'In Progress',
+  return {id,name:'DEMO-'+(100+id),displayName,agency,branch:'Rota Demo',market:'Demo',country:'TR',responsible:['Trial Operations','Trial Manager'][id%2],language:['İspanyolca','İngilizce','Portekizce','Almanca'][id%4],arrival,departure,pax,rooms,...(start<0?{actualPax:pax-1}:{}),guide,vehicle,manual:true,groupType:'Series Group',status:'In Progress',
     checks:[true,true,true,true,true,true],itinerary:displayName+' invented tour programme',notes:'This record is for the demo only.',
     ...(vehicle?{flightTransferRemaps:Object.fromEntries(flights.map(f=>[f.id,{offset:f.kind==='Geliş'?45:180,duration:60,status:'confirmed',vehicle,driver,contact:guide}]))}:{}),
     operationalPlan:{flights,hotels,days:days.flatMap((title,n)=>[{linkId:'demo-'+id+'-'+n+'a',date:demoDay(start+n),time:n||lunch?'09:30':'12:30',type:/Museum|Castle|Göbeklitepe|Ephesus|Aspendos|Pergamon/.test(title)?'Müze':'Tur',title,location:at(n).city},
@@ -40,9 +40,9 @@ const demoSeed=()=>{
   return JSON.parse(demoMade.text);
 };
 const demoCitySeed=()=>demoCities.map((city,i)=>{
-  const arrival=demoDay(i-2),departure=demoDay(i+2),name='DEMO-'+(101+i);
+  const arrival=demoDay(i-2),departure=demoDay(i+2),name='DEMO-'+(101+i),id=i+1;
   const hotel=city+' Sample Hotel',guide='Sample Guide '+(i%3+1),vehicle='Sample Coach '+(i%3+1);
-  return {id:i+1,name,displayName:city+' Sample Tour',agency:'Sample Travel '+(i%2+1),branch:'Rota Demo',market:'Demo',country:'TR',
+  return {id,name,displayName:city+' Sample Tour',agency:'Sample Travel '+(i%2+1),branch:'Rota Demo',market:'Demo',country:'TR',responsible:['Trial Operations','Trial Manager'][id%2],language:['İspanyolca','İngilizce','Portekizce','Almanca'][id%4],
     arrival,departure,pax:18+i*3,guide,vehicle,manual:true,groupType:'Series Group',status:'In Progress',
     checks:[true,true,i%2===0,false,true,false],itinerary:city+' invented tour programme',notes:'This record is for the demo only.',route:[{city,hotel,from:arrival,to:departure,hotelNote:'Sample booking'}],
     operationalPlan:{flights:[

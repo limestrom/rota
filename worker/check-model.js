@@ -19,7 +19,7 @@ function checkList({groups,transfers=null,confirmations=null,reports=null,catalo
     // A main group and its sub groups often keep the guide or the vehicle in only one of the records.
     const family=[g,...live.filter(x=>Number(x.id)===Number(g.parentId)||Number(x.parentId)===Number(g.id))],some=test=>family.some(test);
     if(!some(x=>groupGuideValue(x).trim()))put(g,'guide','Rehber atanmamış',page,start);
-    if(!some(x=>String(x.vehicle||'').trim()))put(g,'vehicle','Araç atanmamış','/gruplar?ay='+start.slice(0,7)+'&grup='+Number(g.id),start);
+    if(!some(x=>String(x.vehicle||'').trim()))put(g,'vehicle','Araç atanmamış',page+'?plan=prep',start);
     if(!groupInteger(g.pax,1,9999))put(g,'pax','PAX girilmemiş',page,start);
     if(g.arrival<g.departure){
       const nights=family.map(x=>checkNights({...x,arrival:g.arrival,departure:g.departure},day)),open=nights.every(n=>n.none)?null:nights[0].none?nights.find(n=>!n.none).open:nights[0].open;
@@ -32,7 +32,7 @@ function checkList({groups,transfers=null,confirmations=null,reports=null,catalo
       if(lacks.length&&(!f.date||f.date>=day))put(g,'flight',(f.kind||'Uçuş')+' uçuşunda eksik: '+lacks.join(', '),page+'?plan=flights',f.date||start);
     }
     const checks=Array.isArray(g.checks)?g.checks:[];
-    if(!rotaReady(catalog,checks))put(g,'prep','İşaretlenmemiş: '+rotaChoices(catalog,'groupChecks').filter(([i])=>!checks[i]).map(([,label])=>label).join(', '),'/gruplar?ay='+start.slice(0,7)+'&grup='+Number(g.id),start);
+    if(!rotaReady(catalog,checks))put(g,'prep','İşaretlenmemiş: '+rotaChoices(catalog,'groupChecks').filter(([i])=>!checks[i]).map(([,label])=>label).join(', '),page+'?plan=prep',start);
     if(g.sheetDateReview||g.flightIdentityReview||g.guideConflict||g.hotelConflict||g.hotelImportReview||g.hotelImportConflicts?.length||Object.keys(g.sheetConflicts||{}).length)put(g,'review','Kayıtta çelişen bilgi var',page,start);
   }
   for(const t of transfers||[]){

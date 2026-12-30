@@ -7,12 +7,14 @@
     if(geSaving||editing&&!dirty)return;
     const form=$('groupForm'),message=$('formMessage');refreshEditor();
     if(!form.reportValidity())return;
+    if(form.elements.guides.required&&!form.elements.guides.value){message.className='message error';message.textContent='Rehber seç.';$('geGuides').open=true;return}
     const body={linkReview:true,group:formGroup(),revision:state.revision,...(editing?{base:geGroupBase}:{})};
+    $('geGuides').open=false;
     geSetSaving(true);message.className='message';message.textContent='Grup kaydediliyor…';
     try{
       const result=await api(editing?'/api/groups/'+editing.id:'/api/groups',{method:editing?'PUT':'POST',body:JSON.stringify(body)});
       dirty=false;
-      if(!editing){location.href='/gruplar/'+result.group.id;return}
+      if(!editing){location.href='/gruplar/'+result.group.id+'?duzenle=1';return}
       const plan=collectOperationalPlan();
       editing=result.group;geSourceWarnings(editing);state.revision=result.revision;geGroupBase=geGroupSnapshot(editing);
       if(!planDirty)gePlanBase=gePlanSnapshot(editing.operationalPlan);

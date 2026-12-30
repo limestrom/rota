@@ -30,7 +30,7 @@
    ['fleetView','Araç açılış görünümü','Araç Operasyon sayfasında önce bunu göster.','today',options(['today','Bugün'],['schedule','Çizelge'],['groups','Gruplar'])],
   ]},
   {id:'contracts',title:'Kontratlar',fields:[
-   ['contractsTab','Kontrat türü','Kontratlar sayfasında önce bunu göster.','restaurant',options(['restaurant','Restoranlar'],['hotel','Oteller'])],
+   ['contractsTab','Kontrat türü','Kontratlar sayfasında önce bunu göster.','restaurant',options(['restaurant','Restoranlar'],['hotel','Oteller'],['guide','Rehberler'])],
    ['contractCurrency','Yeni kontrat para birimi','Mevcut fiyatları veya para birimlerini değiştirmez.','EUR',own('currencies')],
    ['expiryDays','Kontrat bitiş uyarısı','Bitecek kontratların özetinde kullanılan gün aralığı.',30,[1,365],true],
   ]},
