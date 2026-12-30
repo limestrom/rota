@@ -1,15 +1,15 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rota · Grup belgeleri</title>
 <style>
-:root{font:var(--fs-base) var(--font);color:var(--text-1);background:var(--bg-card-soft)}*{box-sizing:border-box}body{margin:0}.shell{max-width:72rem;margin:auto;padding:1rem 1.1rem 3rem}.top,.actions{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}.top{justify-content:space-between}.top a{color:var(--blue)}h1{font-size:var(--fs-4xl);margin:.6rem 0}.muted{color:var(--text-2)}.card{background:var(--bg-card);border:1px solid var(--border-strong);border-radius:var(--r-xl);padding:1rem;margin:1rem 0}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:1rem;align-items:start}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.7rem}.fields label{margin:0}.paper{background:var(--bg-card);border:1px solid var(--border-strong);border-radius:var(--r-xl);padding:clamp(.8rem,3vw,1.8rem);margin:1rem 0;min-width:0;overflow-wrap:anywhere}.paper h2{margin:.3rem 0 1rem}.paper h3{font-size:var(--fs-base);margin:1.3rem 0 .35rem}.paper p{margin:.25rem 0;white-space:pre-wrap}.sheet table{border-collapse:collapse;width:100%;font-size:var(--fs-sm)}.sheet td,.sheet th{border-bottom:1px solid var(--border-strong);text-align:left;padding:.36rem}.sheet th{font-weight:650}.sheet{overflow:auto}label{display:grid;gap:.28rem;margin:0 0 .75rem}input,select,textarea,button{font:inherit;color:inherit}input,select,textarea{width:100%;border:1px solid var(--border-strong);border-radius:var(--r-md);background:var(--bg-card);padding:.55rem}textarea{min-height:5rem;resize:vertical}input,select,button{min-height:44px}button{background:var(--bg-card);border:1px solid var(--border-strong);border-radius:var(--r-lg);padding:.45rem .8rem;cursor:pointer}button[aria-pressed=true],button.primary{background:var(--surface-dark);color:var(--on-dark);border-color:var(--border-strong)}button:disabled{opacity:.55;cursor:default}.room{border-top:1px solid var(--border-strong);padding-top:.75rem;margin-top:.75rem}.warn{color:var(--red)}.overline{font-size:var(--fs-sm);letter-spacing:.08em;font-weight:750;color:var(--text-1)}.docTotals{font-variant-numeric:tabular-nums;font-weight:650}.full{grid-column:1/-1}[hidden]{display:none}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+:root{font:var(--fs-base) var(--font);color:var(--text-1);background:var(--bg-card-soft)}*{box-sizing:border-box}body{margin:0}.shell{max-width:72rem;margin:auto;padding:1rem 1.1rem 3rem}.top,.actions{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}.top{justify-content:space-between}.top a{color:var(--blue)}h1{font-size:var(--fs-4xl);margin:.6rem 0}.muted{color:var(--text-2)}.card{background:var(--bg-card);border:1px solid var(--border-strong);border-radius:var(--r-xl);padding:1rem;margin:1rem 0}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:1rem;align-items:start}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.7rem}.fields label{margin:0}.paper{background:var(--bg-card);border:1px solid var(--border-strong);border-radius:var(--r-xl);padding:clamp(.8rem,3vw,1.8rem);margin:1rem 0;min-width:0;overflow-wrap:anywhere}.paper h2{margin:.3rem 0 1rem}.paper h3{font-size:var(--fs-base);margin:1.3rem 0 .35rem}.paper p{margin:.25rem 0;white-space:pre-wrap}.sheet table{border-collapse:collapse;width:100%;font-size:var(--fs-sm)}.sheet td,.sheet th{border-bottom:1px solid var(--border-strong);text-align:left;padding:.36rem}.sheet th{font-weight:650}.sheet{overflow:auto}.sheet td{white-space:pre-line}.sheet :is(td,th){overflow-wrap:break-word}.pairs{display:grid;grid-template-columns:minmax(7rem,.4fr) 1fr;margin:.5rem 0}.pairs dt,.pairs dd{margin:0;padding:.36rem 0;border-bottom:1px solid var(--border-strong)}.pairs dt{font-weight:650}.sign{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:2rem}.sign span{border-top:1px solid var(--border-strong);padding-top:.4rem;min-height:5rem;font-size:var(--fs-sm)}.newpage{border-top:2px dashed var(--border-strong);margin:1.6rem 0}label{display:grid;gap:.28rem;margin:0 0 .75rem}input,select,textarea,button{font:inherit;color:inherit}input,select,textarea{width:100%;border:1px solid var(--border-strong);border-radius:var(--r-md);background:var(--bg-card);padding:.55rem}textarea{min-height:5rem;resize:vertical}input,select,button{min-height:44px}button{background:var(--bg-card);border:1px solid var(--border-strong);border-radius:var(--r-lg);padding:.45rem .8rem;cursor:pointer}button[aria-pressed=true],button.primary{background:var(--surface-dark);color:var(--on-dark);border-color:var(--border-strong)}button:disabled{opacity:.55;cursor:default}.room{border-top:1px solid var(--border-strong);padding-top:.75rem;margin-top:.75rem}.warn{color:var(--red)}.overline{font-size:var(--fs-sm);letter-spacing:.08em;font-weight:750;color:var(--text-1)}.docTotals{font-variant-numeric:tabular-nums;font-weight:650}.full{grid-column:1/-1}[hidden]{display:none}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @media(max-width:768px){.layout{grid-template-columns:1fr}.shell{padding-inline:.75rem}}
-@media print{body{background:var(--bg-card)}.top,#controls,#editPanel,#notices,h1,.actions,.previewLabel{display:none !important}.shell{padding:0;max-width:none}.layout{display:block}.paper{border:0;margin:0;padding:0;overflow:visible}.sheet{overflow:visible}.sheet thead{display:table-header-group}.sheet tr,.paper h3{break-inside:avoid}.paper h3{break-after:avoid}}
+@media print{body{background:var(--bg-card)}.top,#controls,#editPanel,#notices,h1,.actions,.previewLabel{display:none !important}.shell{padding:0;max-width:none}.layout{display:block}.paper{border:0;margin:0;padding:0;overflow:visible}.sheet{overflow:visible}.sheet table{font-size:var(--fs-xs)}.sheet thead{display:table-header-group}.sheet tr,.paper h3{break-inside:avoid}.paper h3{break-after:avoid}.newpage{border:0;margin:0;break-before:page}.sign{break-inside:avoid}}
 </style></head><body><main class="shell">
 <header class="top"><strong>ROTA</strong><a id="financeLink" href="/grup-finans">Grup finansı</a><a id="importLink" href="/grup-excel">Otel ve tutar aktar</a><a href="/#operasyon-masasi">Operasyon masasına dön</a></header><h1>Grup belgeleri</h1>
 <section id="controls" class="card"><div class="fields"><label>Grup ara<input id="search" type="search" placeholder="Kod, grup adı veya geliş tarihi"></label><label>Grup<select id="group"><option value="">Önce bir grup seç</option></select></label></div>
-<div class="actions" aria-label="Belge seç"><button type="button" data-view="welcome" aria-pressed="true">Welcome Letter</button><button type="button" data-view="cover" aria-pressed="false">Grup kapağı</button><button type="button" data-view="rooming" aria-pressed="false">Rooming listesi</button><button type="button" data-view="delivery" aria-pressed="false">İletim takibi</button></div></section>
+<div class="actions" aria-label="Belge seç"><button type="button" data-view="welcome" aria-pressed="true">Welcome Letter</button><button type="button" data-view="cover" aria-pressed="false">Grup kapağı</button><button type="button" data-view="rooming" aria-pressed="false">Rooming listesi</button><button type="button" data-view="voucher" aria-pressed="false">Voucher</button><button type="button" data-view="guidefile" aria-pressed="false">Guide File</button><button type="button" data-view="advance" aria-pressed="false">Avans formu</button><button type="button" data-view="program" aria-pressed="false">Tur programı</button><button type="button" data-view="delivery" aria-pressed="false">İletim takibi</button></div></section>
 <div id="notices"><p id="info" role="status"></p><p id="error" role="alert" class="warn"></p></div>
 <div id="workspace" class="layout" hidden><section id="editPanel" class="card"><h2 id="editTitle"></h2><div id="fields"></div><div class="actions"><button id="save" class="primary" type="button" disabled>Kaydet</button></div></section><section>
-<div class="actions"><span class="previewLabel muted">Belge önizlemesi</span><button id="print" type="button">Yazdır / PDF</button><button id="export" type="button" hidden>Rooming Excel</button></div>
+<div class="actions"><span class="previewLabel muted">Belge önizlemesi</span><button id="print" type="button">Yazdır / PDF</button><button id="export" type="button" hidden>Rooming Excel</button><button id="word" type="button" hidden>Word indir</button></div>
 <article id="paper" translate="no" class="paper"></article></section></div>
 </main><script>
 'use strict';
@@ -18,6 +18,23 @@ const $=id=>document.getElementById(id), f=$('fields'), paper=$('paper');
 let groups=[], doc=null, view=globalThis.rotaPrefs?.get('docType')||'welcome', language=globalThis.rotaPrefs?.get('docLang')||'es', sendKey=language, dirty=false, busy=false, loading=0;
 const emptyRoom=()=>({hotel:'',number:'',type:'',name:'',note:''});
 let liveRooms=null;
+const fileViews={voucher:'Voucher',guidefile:'Guide File',advance:'Avans formu',program:'Tur programı'};
+const own=globalThis.rotaPrefs?.get('interfaceLanguage')==='en'?'en':'tr',fileLang={voucher:'en',guidefile:own,advance:own,program:language};
+let voucherKey='',advanceGuide='',nameFormat='columns';
+function fileBlocks(){
+  const lang=fileLang[view];
+  if(view==='voucher')return dfVoucher(doc,lang,voucherKey);
+  if(view==='guidefile')return dfGuideFile(doc,lang);
+  return view==='advance'?dfAdvance(doc,lang,advanceGuide):dfProgramme(doc,lang);
+}
+function drawBlocks(blocks){
+  for(const [kind,a,b] of blocks){
+    if(kind==='table'){paper.append(table(a,b.map(row=>row.map(v=>v===''||v==null?'\u00a0':v))));continue;}
+    if(kind==='pairs'){const list=e('dl',null,'pairs');for(const [key,v] of a)if(v!==''&&v!=null)list.append(e('dt',key),e('dd',String(v)));paper.append(list);continue;}
+    if(kind==='sign'){const box=e('div',null,'sign');box.append(...a.map(x=>e('span',x)));paper.append(box);continue;}
+    paper.append(kind==='page'?e('div',null,'newpage'):e({h1:'h2',h2:'h3',p:'p'}[kind],a));
+  }
+}
 function e(tag,txt,cls){const n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n;}
 function note(s){$('info').textContent=s||'';}function fail(s){$('error').textContent=s||'';}
 function changed(){dirty=true;$('save').disabled=busy;note('Kaydedilmemiş değişiklik var.');renderPaper();}
@@ -41,8 +58,9 @@ function table(headers,rows){
 function part(title,txt){if(txt){paper.append(e('h3',title),e('p',txt));}}
 function lines(labelPairs){for(const [key,x] of labelPairs)if(x)paper.append(e('p',key+': '+x));}
 function renderPaper(){
-  if(!doc)return;const {group:g,form:x}=doc;paper.replaceChildren();paper.lang=view==='welcome'?language:'tr';
-  paper.append(e('div','ROTA', 'overline'));
+  if(!doc)return;const {group:g,form:x}=doc;paper.replaceChildren();paper.lang=fileLang[view]||(view==='welcome'?language:'tr');
+  paper.append(e('div',fileViews[view]?doc.trip.office:'ROTA', 'overline'));
+  if(fileViews[view])return drawBlocks(fileBlocks());
   if(view==='welcome'){
     const l=docLanguages[language],v=x.letters[language];paper.append(e('h2',l.welcome),e('p',l.intro));
     lines([[l.group,g.name],[l.dates,format(g.arrival,language)+' / '+format(g.departure,language)]]);
@@ -81,9 +99,25 @@ function renderRoomRows(){
 function renderFields(){
   if(!doc)return;const x=doc.form;f.replaceChildren();liveRooms=null;
   for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===view));
-  $('editTitle').textContent={welcome:'Welcome Letter',cover:'Grup kapağı',rooming:'Rooming listesi',delivery:'Manuel iletim takibi'}[view];
-  $('export').hidden=view!=='rooming';$('print').hidden=view==='delivery';
-  if(view==='welcome'){
+  $('editTitle').textContent={welcome:'Welcome Letter',cover:'Grup kapağı',rooming:'Rooming listesi',delivery:'Manuel iletim takibi',...fileViews}[view];
+  $('export').hidden=view!=='rooming';$('word').hidden=!fileViews[view];$('print').hidden=view==='delivery';
+  if(fileViews[view]){
+    selector('Belge dili',{es:'Español',en:'English',tr:'Türkçe'},fileLang[view],v=>{fileLang[view]=v;renderPaper();});
+    if(view==='voucher'){
+      const list=dfServices(doc.trip);if(!list.some(s=>s.key===voucherKey))voucherKey='';
+      selector('Hizmet',{'':'Tümü · her hizmet ayrı sayfa',...Object.fromEntries(list.map(s=>[s.key,[format(s.date),s.name].join(' · ')]))},voucherKey,v=>{voucherKey=v;renderFields();});
+      if(voucherKey){const saved=x.vouchers[voucherKey]||={ref:'',note:''};input('Konfirme no',saved,'ref',{max:100});input('Voucher notu',saved,'note',{type:'area',max:500});}
+      f.append(e('p',voucherKey?'Konfirme numarası ve not yalnız bu hizmetin voucherına yazılır.':'Konfirme numarası veya not eklemek için listeden bir hizmet seç.','muted'),e('p','Voucherda fiyat yazmaz.','muted'));
+    }else if(view==='guidefile'){
+      input('Rehber telefonu',x.contact,'guidePhone',{max:120});input('Acil durum irtibatı',x.contact,'emergency',{max:140});
+      f.append(e('p','Uçuşlar, oteller, günlük program, satılan turlar ve rooming listesi gruptan gelir. Notlar Grup kapağından alınır. Fiyat ve kâr yazmaz.','muted'));
+    }else if(view==='advance'){
+      const guides=dfGuides(doc.trip);if(!guides.includes(advanceGuide))advanceGuide=guides[0]||'';
+      if(guides.length)selector('Rehber',Object.fromEntries(guides.map(g=>[g,g])),advanceGuide,v=>{advanceGuide=v;renderPaper();});else f.append(e('p','Bu grupta rehber yazılı değil.','muted'));
+      const link=e('a','Avansları düzenle');link.href='/gruplar/'+doc.group.id+'?plan=sales';
+      f.append(e('p','Avanslar Rehber ve satışlar sekmesinden, beklenen harcamalar Maliyetler sekmesindeki "Rehber öder" işaretlerinden gelir.','muted'),link);
+    }else f.append(e('p','Misafire verilecek program. İç notlar, PNR, mağazalar ve fiyatlar yazmaz.','muted'));
+  }else if(view==='welcome'){
     selector('Belge dili',{es:'Español',en:'English',tr:'Türkçe'},language,v=>{language=v;renderFields();});
     const cont=e('div',null,'fields');f.append(e('p','Başlıklar seçilen dilde çıkar. Aşağıdaki program notlarını o dilde yaz.','muted'),cont);
     input('Rehber telefonu',x.contact,'guidePhone',{max:120,parent:cont});input('Acil durum irtibatı',x.contact,'emergency',{max:140,parent:cont});input('İlk otelin adresi',x.contact,'hotelAddress',{max:300,parent:cont});input('İlk otelin telefonu',x.contact,'hotelPhone',{max:120,parent:cont});
@@ -95,7 +129,12 @@ function renderFields(){
   }else if(view==='rooming'){
     f.append(e('p','Her misafir için bir satır kullan. Aynı odayı paylaşanlara aynı oda numarasını yaz. Pasaport veya kimlik numarası ekleme.','muted'));
     const add=e('button','Misafir ekle');add.type='button';add.onclick=()=>{if(x.rooms.length>=250){fail('En fazla 250 misafir satırı.');return;}x.rooms.push(emptyRoom());changed();renderRoomRows();liveRooms.lastElementChild?.querySelector('input')?.focus();};
-    f.append(add);liveRooms=e('div');f.append(liveRooms);renderRoomRows();
+    const pasted=e('textarea'),box=e('label','İsimleri toplu ekle (her satıra bir isim)'),put=e('button','Listeye ekle');put.type='button';pasted.rows=3;box.append(pasted);
+    put.onclick=()=>{const names=dfPasted(pasted.value);if(!names.length)return;if(x.rooms.length+names.length>250){fail('En fazla 250 misafir satırı.');return;}fail();x.rooms.push(...names.map(name=>({...emptyRoom(),name})));changed();renderFields();};
+    const copy=e('button','İsimleri kopyala');copy.type='button';copy.onclick=copyNames;
+    selector('Kopyalama biçimi',{columns:'Ad ve soyad ayrı sütunda',full:'Ad soyad tek sütunda',surname:'Soyad, ad'},nameFormat,v=>{nameFormat=v;});
+    const row=e('div',null,'actions');row.append(copy,add);
+    f.append(e('p','Son kelime soyad sayılır. İki soyadlı misafirleri yapıştırdıktan sonra kontrol et.','muted'),row,box,put);liveRooms=e('div');f.append(liveRooms);renderRoomRows();
   }else{
     f.append(e('p','Burada yalnızca kendin yaptığın iletimi kaydet. Rota e-posta veya mesaj göndermez.','muted'));
     selector('İletimi izlenecek belge',docSendKeys,sendKey,k=>{sendKey=k;renderFields();});
@@ -105,6 +144,19 @@ function renderFields(){
   }
   renderPaper();
 }
+async function copyNames(){
+  const text=dfNames(doc.form.rooms,nameFormat),count=text?text.split('\n').length:0;fail();
+  if(!count){fail('Kopyalanacak isim yok.');return;}
+  try{await navigator.clipboard.writeText(text);}
+  catch{const area=e('textarea');area.value=text;document.body.append(area);area.select();const done=document.execCommand('copy');area.remove();if(!done){fail('Tarayıcı kopyalamaya izin vermedi.');return;}}
+  note(count+' isim kopyalandı.');
+}
+function save(blob,name){const a=e('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);}
+$('word').onclick=()=>{
+  if(!doc||!fileViews[view])return;
+  const title=fileBlocks()[0][1],lang=fileLang[view];
+  save(dfDocxBlob(fileBlocks(),{title:doc.trip.office+' · '+doc.group.name,lang}),'Rota-'+[title,title.includes(doc.group.name)?'':doc.group.name].filter(Boolean).join('-').replace(/[^\p{L}\p{N}_-]+/gu,'-')+'.docx');
+};
 async function call(q,init){const r=await fetch('/api/documents'+q,{cache:'no-store',...init}),b=await r.json();if(!r.ok)throw Error(b.error||'İşlem tamamlanamadı.');return b;}
 function chooseList(){
   const query=$('search').value.trim().toLocaleLowerCase('tr'),value=doc?.group.id??Number($('group').value);
@@ -146,8 +198,7 @@ $('print').onclick=()=>{if(doc&&view!=='delivery')window.print();};
 $('export').onclick=()=>{
   if(!doc)return;const rows=doc.form.rooms.filter(r=>r.name.trim());
   const book=tiSimpleWorkbook([['Rooming',docRoomRows(doc.group,rows)]]);
-  const a=e('a'),url=URL.createObjectURL(book);
-  a.href=url;a.download='Rota-Rooming-'+doc.group.id+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
+  save(book,'Rota-Rooming-'+doc.group.id+'.xlsx');
 };
 (async()=>{try{
   const body=await call('');groups=body.groups;chooseList();

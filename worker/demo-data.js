@@ -97,6 +97,14 @@ function demoQuote(group){
   // The same price per night as in the example finance records.
   return profitQuote({...base,ref:'Q-'+group.name.slice(5),date:checkAdd(group.arrival,-60),price:costNights(group.arrival,group.departure)*118,optional:400,shop:900,costs:planned});
 }
+// Invented guests, two to a room, so that the rooming list and the guide file have something to show.
+function demoDocuments(group){
+  if(![7,9,10].includes(Number(group.id)))return {};
+  const first=['Lucía','Carlos','Elena','Javier','Marta','Pablo','Sofía','Andrés','Clara','Diego'],last=['Sample','Example','Invented','Trial'];
+  const hotel=group.operationalPlan?.hotels?.[0]?.hotel||'',twins=(group.rooms?.twin||0)*2;
+  return {contact:{guidePhone:'+90 000 000 00 00',emergency:'Sample Office · +90 000 000 00 01'},cover:{tipTax:'Tips and city tax are paid by the guide.',shops:'Sample Carpet Weavers'},
+    rooms:Array.from({length:group.pax||0},(_,i)=>({name:first[i%10]+' '+last[Math.floor(i/10)%4],hotel,number:String(101+Math.floor(i/2)),type:i<twins?'TWN':'DBL',note:i===4?'Vegetarian':''}))};
+}
 // Invented records of the other screens. Used only until the agency saves its first own record there.
 const demoOnly=(env,make,empty)=>env.ROTA_REQUIRE_DATA==='1'?empty:make();
 const demoStart=(env,make)=>env.ROTA_REQUIRE_DATA==='1'?undefined:JSON.stringify(make());

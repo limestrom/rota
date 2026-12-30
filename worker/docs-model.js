@@ -31,7 +31,14 @@ function docForm(value){
     if(!Object.hasOwn(docSendStatus,status)||(row.date&&!docDate(row.date))||(status==='sent'&&(!row.target||!row.channel||!row.date)))valid=false;
     return [k,{...row,status}];
   }));
-  return valid?{contact,letters,cover,rooms,deliveries}:null;
+  // Confirmation number and note of a voucher, kept by service.
+  const vouchers={},saved=value.vouchers??{};
+  if(typeof saved!=='object'||Array.isArray(saved)||Object.keys(saved).length>400)return null;
+  for(const [key,row] of Object.entries(saved)){
+    const v=fields(row,{ref:100,note:500});
+    if(!key||key.length>420||key==='__proto__')valid=false;else if(v.ref||v.note)vouchers[key]=v;
+  }
+  return valid?{contact,letters,cover,rooms,deliveries,vouchers}:null;
 }
 function docText(v,n=180){return typeof v==='string'?v.trim().slice(0,n):'';}
 function docGroup(g){

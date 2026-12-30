@@ -20,6 +20,7 @@ Görüntüler İngilizce arayüzdendir. Buradaki ve depodaki bütün kayıtlar k
 - **Maliyetler:** otel, restoran, bilet ve diğer giderler; plandaki kişi, oda ve geceyle kendiliğinden çarpılır, fiyat kontrattan gelir; rehber ve müşteri görmez
 - **Rehber ve satışlar:** rehber opsiyonel tur ve mağaza satışını telefonundan yazar; ofis hemen görür, kârı, komisyonu, rehber ücretini, avansı ve kalan hesabı izler
 - **Kâr ve zarar:** kotasyondaki plan ile grubun gerçek geliri ve gideri yan yana; kurları sen girersin, sonuç tek para biriminde çıkar ve Excel olarak iner
+- **Belgeler:** voucher, rehber dosyası, avans formu ve tur programı; Türkçe, İngilizce veya İspanyolca yazdırılır ya da Word olarak iner. Misafir isimleri toplu eklenir ve kopyalanır
 - **Gruplar:** otel ve odalar, restoran, uçuş, günlük program, opsiyonel satış, grubu çoğaltma, başka gruptan kopyalama, Excel ile alma ve verme, silineni 30 gün içinde geri alma
 - **Eksikler:** yaklaşan gruplarda rehber, araç, otel, transfer veya teyit eksiklerini tek listede gösterir
 - **Transferler ve araçlar:** çakışma denetimi, gece transferleri, vardiya devri

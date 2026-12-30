@@ -55,7 +55,7 @@ const groups=fill('groups.html',{
 const pages={
   HTML:desk,
   TEAM_HTML:read('team.html'),
-  DOCS_HTML:fill('docs.html',{'/* DOCS_CLIENT */':join('docs-model.js','transfer-workbook.js')}),
+  DOCS_HTML:fill('docs.html',{'/* DOCS_CLIENT */':join('docs-model.js','transfer-workbook.js','docs-files.js')}),
   GROUP_IMPORT_HTML:fill('group-import.html',{'/* GX_CLIENT */':join('docs-model.js','transfer-model.js','transfer-import-model.js','transfer-workbook.js','group-import-model.js')}),
   FINANCE_HTML:fill('finance.html',{'/* FIN_CLIENT */':join('docs-model.js','transfer-model.js','transfer-import-model.js','group-import-model.js','finance-model.js')}),
   GROUP_EXCEL_HTML:fill('group-program-excel.html',{'/* GP_CLIENT */':join('transfer-import-model.js','transfer-workbook.js','group-program-excel.js')}),
