@@ -60,7 +60,7 @@ test('girişsiz kimse hiçbir adresten veri alamaz',async()=>{
   for(const path of paths.filter(p=>p!=='/program')){const r=await call('',path);assert.ok(r.status===401||r.status===303&&r.headers.get('Location').startsWith('/giris'),path+' '+r.status);}
 });
 test('rehber yalnız kendi ekranını açar; başka her adres kapalı',async()=>{
-  const allowed=new Set(['/','/rehber','/hesabim','/api/guide','/api/account','/program']);
+  const allowed=new Set(['/','/rehber','/hesabim','/api/guide','/api/guide-sales','/api/account','/program']);
   for(const path of paths)for(const method of ['GET','POST','PUT','DELETE']){
     if(allowed.has(path))continue;
     const r=await call('guide',path,method);assert.equal(r.status,403,method+' '+path);

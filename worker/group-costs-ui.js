@@ -13,7 +13,7 @@ async function costLoad(){
   try{
     const data=await api('/api/group-costs?group='+id);
     if(costFor!==id||costDirty)return;
-    costSaved={lines:data.lines,revision:data.revision};costWork=structuredClone(data.lines);costMark(false);renderCosts();
+    costSaved={lines:data.lines,revision:data.revision};costWork=structuredClone(data.lines);costMark(false);renderCosts();saleRefresh();
   }catch(error){if(costFor===id){$('costMessage').className='message error';$('costMessage').textContent=error.message;$('costList').innerHTML='<div class="ops-empty">Maliyetler açılamadı. Sayfayı yenileyip tekrar dene.</div>'}}
 }
 const costPlan=()=>planDirty?collectOperationalPlan():operationPlan;

@@ -14,7 +14,7 @@
 <section class="card"><h2>Rehber cep dosyası</h2><p>Metin, yalnız seçilen rehber ve grup için görünür. Yolcu listesi veya kimlik bilgisi ekleme.</p>
 <form id="paper"><div class="split"><label>Rehber<select name="email" required></select></label><label>Atanmış grup<select name="group" required></select></label></div><label>Cep dosyası metni<textarea name="text" maxlength="3600" placeholder="Örn. buluşma, program ve operasyon notları"></textarea></label><label class="check"><input type="checkbox" name="program">Grubun programını da ekle (uçuş, otel, günlük plan, transfer). Fiyat ve iç notlar görünmez.</label><label class="check"><input type="checkbox" name="released">Seçilen rehbere göster</label><button type="submit" class="primary">Cep dosyasını kaydet</button></form></section>
 </template>
-<template id="inboxTpl"><section class="card"><div class="top"><h2>Saha bildirimleri ve açık talepler</h2><button type="button" id="inboxRefresh">Yenile</button></div><label>Durum<select id="inboxFilter"><option value="open">Açık</option><option value="closed">Kapatılan</option><option value="all">Tümü</option></select></label><ul id="inbox" class="list"></ul></section></template>
+<template id="inboxTpl"><section class="card"><div class="top"><h2>Saha bildirimleri ve açık talepler</h2><button type="button" id="inboxRefresh">Yenile</button></div><label>Durum<select id="inboxFilter"><option value="open">Açık</option><option value="closed">Kapatılan</option><option value="all">Tümü</option></select></label><ul id="inbox" class="list"></ul></section><section class="card"><h2>Rehberden gelen, kontrol bekleyen satışlar</h2><ul id="inboxSales" class="list"></ul></section></template>
 </main><script>
 'use strict';
 const $=id=>document.getElementById(id), status=$('status'), error=$('error'), screen=$('screen');
@@ -107,7 +107,12 @@ function inboxRows(){
   }));
   if(!rows.length)$('inbox').append(elem('li','Bu görünümde kayıt yok.','meta'));
 }
-async function loadInbox(){data=await call('/api/team-inbox');inboxRows();}
+async function loadInbox(){
+  const [inbox,sales]=await Promise.all([call('/api/team-inbox'),call('/api/group-sales')]);data=inbox;inboxRows();
+  $('inboxSales').replaceChildren(...sales.waiting.map(x=>{const li=elem('li'),a=elem('a','Satışı aç');a.href='/gruplar/'+x.groupId+'?plan=sales';
+    li.append(elem('strong',x.groupName+' · '+x.name),elem('p',[(x.amount/100).toLocaleString('tr-TR',{minimumFractionDigits:2})+' '+x.currency,x.people&&x.people+' kişi',date(x.date)].filter(Boolean).join(' · ')),elem('p',x.by+' · '+stamp(x.at),'meta'),a);return li;}));
+  if(!sales.waiting.length)$('inboxSales').append(elem('li','Kontrol bekleyen satış yok.','meta'));
+}
 function initInbox(){
   render('inbox','Saha gelenleri','Rehber bildirimlerini ve takip gerektiren talepleri izle.');
   $('inboxFilter').onchange=inboxRows;$('inboxRefresh').onclick=e=>act(e.target,loadInbox);

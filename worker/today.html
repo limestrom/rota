@@ -53,6 +53,12 @@ main .gd-act :is(.gd-done,.gd-problem){min-height:52px;border-radius:var(--r-lg)
 .gd-list{margin:0;padding:0;list-style:none}
 .gd-list li{padding:var(--sp-3) 0;border-top:1px solid var(--border)}
 .gd-list small{color:var(--text-2)}
+.gd-salehead{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);margin-bottom:var(--sp-3)}.gd-wrap .card .gd-salehead h2{margin:0}
+.gd-pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3)}.gd-pair>*,.gd-pair input,.gd-pair select{min-width:0;width:100%}
+.gd-form .gd-two{grid-template-columns:1fr 1fr;margin:0}
+.gd-form .gd-row{margin-top:0}
+.gd-sheet .gd-form,.gd-sheet .gd-form>label>:is(input,select){width:100%;min-width:0}
+.gd-saleact{display:flex;gap:var(--sp-2);margin-top:var(--sp-2)}
 .gd-form{display:grid;gap:var(--sp-3)}
 .gd-form label{display:grid;gap:4px}
 .gd-form textarea{width:100%;min-height:96px}
@@ -61,10 +67,18 @@ main .gd-act :is(.gd-done,.gd-problem){min-height:52px;border-radius:var(--r-lg)
 <div class="gd-tabs" role="group" aria-label="Gün" id="tabs"><button type="button" class="gd-tab" data-tab="today" aria-pressed="true">Bugün</button><button type="button" class="gd-tab" data-tab="next" aria-pressed="false">Yarın</button><button type="button" class="gd-tab" data-tab="all" aria-pressed="false">Tüm program</button></div>
 <p id="say" class="gd-say" role="status"></p>
 <div id="flow"></div>
+<div class="card" id="saleCard" hidden><div class="gd-salehead"><h2>Satışların</h2><button type="button" class="btn primary" id="saleNew">＋ Satış yaz</button></div><ul id="saleRows" class="gd-list"></ul></div>
 <div class="card"><h2>Sahadan bildir</h2><form id="report" class="gd-form"><label>Grup<select name="group" required></select></label><label>Durum<select name="kind"><option value="onroute">Turda</option><option value="done">Hizmet tamamlandı</option><option value="delay">Gecikme</option><option value="issue">Sorun</option><option value="request">Açık talep</option></select></label><label>Açıklama<textarea name="message" maxlength="700" required></textarea></label><button type="submit" class="btn primary">Operasyona bildir</button></form></div>
 <div class="card"><h2>Son bildirimlerin</h2><ul id="history" class="gd-list"></ul></div>
 </div>
-<dialog class="gd-sheet" id="sheet" aria-labelledby="sheetTitle"><form id="problem"><h2 id="sheetTitle">Sorun bildir</h2><p id="sheetTask"></p><fieldset class="gd-kinds" aria-label="Tür"><label><input type="radio" name="kind" value="delay" checked>Gecikme</label><label><input type="radio" name="kind" value="issue">Sorun</label><label><input type="radio" name="kind" value="request">Yardım iste</label></fieldset><label>Ne oldu?<textarea name="message" required placeholder="Örnek: Trafik var, 20 dakika gecikeceğiz."></textarea></label><p id="sheetSay" class="gd-say bad" role="alert"></p><div class="gd-row"><button type="button" class="btn" id="sheetClose">Vazgeç</button><button type="submit" class="btn primary">Operasyona bildir</button></div></form></dialog></main>
+<dialog class="gd-sheet" id="sheet" aria-labelledby="sheetTitle"><form id="problem"><h2 id="sheetTitle">Sorun bildir</h2><p id="sheetTask"></p><fieldset class="gd-kinds" aria-label="Tür"><label><input type="radio" name="kind" value="delay" checked>Gecikme</label><label><input type="radio" name="kind" value="issue">Sorun</label><label><input type="radio" name="kind" value="request">Yardım iste</label></fieldset><label>Ne oldu?<textarea name="message" required placeholder="Örnek: Trafik var, 20 dakika gecikeceğiz."></textarea></label><p id="sheetSay" class="gd-say bad" role="alert"></p><div class="gd-row"><button type="button" class="btn" id="sheetClose">Vazgeç</button><button type="submit" class="btn primary">Operasyona bildir</button></div></form></dialog>
+<dialog class="gd-sheet" id="saleSheet" aria-labelledby="saleTitle"><form id="saleForm" class="gd-form"><h2 id="saleTitle">Satış yaz</h2><fieldset class="gd-kinds gd-two" aria-label="Tür"><label><input type="radio" name="type" value="tour" checked>Opsiyonel tur</label><label><input type="radio" name="type" value="shop">Mağaza</label></fieldset>
+<label>Grup<select name="group" required></select></label><label><span id="saleNameLabel">Tur adı</span><input name="name" maxlength="180" list="saleNames" required autocomplete="off"></label><datalist id="saleNames"></datalist>
+<div class="gd-pair"><label>Tarih<input name="date" type="date" required></label><label>Kişi sayısı<input name="people" type="number" inputmode="numeric" min="1" max="9999" step="1"></label></div>
+<div class="gd-pair"><label><span id="salePriceLabel">Kişi başı fiyat</span><input name="price" type="number" inputmode="decimal" min="0.01" step="0.01" required></label><label>Döviz<select name="currency"></select></label></div>
+<label>Ödeme şekli<select name="payment" required><option value="cash">Nakit</option><option value="card">Kredi kartı</option><option value="mailorder">Mail order</option></select></label>
+<label id="saleBuyers">Satın alan misafirler · her satıra bir isim<textarea name="buyers" rows="3"></textarea></label><label>Not<input name="note" maxlength="500"></label>
+<p id="saleTotal" class="gd-say"></p><p id="saleSay" class="gd-say bad" role="alert"></p><div class="gd-row"><button type="button" class="btn" id="saleClose">Vazgeç</button><button type="submit" class="btn primary">Satışı kaydet</button></div></form></dialog></main>
 <script>
 (()=>{
 /* TODAY_MODEL */
@@ -154,8 +168,49 @@ $('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b&&data){tab=b.d
 $('sheetClose').onclick=()=>$('sheet').close();
 $('problem').onsubmit=e=>{e.preventDefault();const f=e.target.elements;send(e.target,{groupId:open.group.id,taskId:open.id,kind:f.kind.value,message:todayPrefix(open)+f.message.value.trim()},t=>$('sheetSay').textContent=t,()=>$('sheet').close());};
 $('report').onsubmit=e=>{e.preventDefault();const f=e.target.elements;send(e.target,{groupId:Number(f.group.value),kind:f.kind.value,message:f.message.value},t=>say(t,true),()=>{f.message.value='';});};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy)load();});
+// Sales of the guide. The id is made when the form opens, so a second try after a lost connection never doubles a sale.
+let shop=null,saleId='';
+const money=(n,code)=>n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+code,saleSum=x=>x.type==='tour'?(x.people??x.buyers?.length??0)*(x.price||0):x.amount||0;
+async function saleCall(method,body){
+  let r;try{r=await fetch('/api/guide-sales',{method,cache:'no-store',...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});}catch{throw Error('Bağlantı yok, satış kaydedilmedi. Bağlantı gelince yeniden dene.');}
+  const out=await r.json().catch(()=>({}));if(!r.ok)throw Error(out.error||'İşlem tamamlanamadı.');return out;
+}
+async function loadSales(){
+  try{shop=await saleCall('GET');}catch{return;}
+  $('saleCard').hidden=!shop.groups.length;
+  $('saleRows').replaceChildren(...(shop.sales.length?shop.sales.map(x=>{
+    const li=el('li'),act=el('div',null,'gd-saleact');li.append(el('b',x.name+' · '+money(saleSum(x),x.currency)),el('div',[x.groupName,x.date.split('-').reverse().join('.'),x.type==='tour'&&(x.people??x.buyers?.length??0)+' kişi'].filter(Boolean).join(' · ')),el('small',x.checked?'Operasyon kontrol etti':'Operasyonun kontrolünü bekliyor'));
+    if(!x.checked){const edit=el('button','Düzenle','btn'),drop=el('button','Sil','btn');edit.type=drop.type='button';edit.onclick=()=>saleOpen(x);drop.onclick=async()=>{if(!confirm(x.name+' satışı silinsin mi?'))return;drop.disabled=true;try{await saleCall('DELETE',{groupId:x.groupId,id:x.id});say('Satış silindi.');}catch(e){say(e.message,true);}await loadSales();};act.append(edit,drop);li.append(act);}
+    return li;}):[el('li','Henüz satış yazmadın.')]));
+}
+function saleDraw(){
+  const f=$('saleForm').elements,tour=f.type.value==='tour',group=shop.groups.find(g=>String(g.id)===f.group.value),buyers=f.buyers.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  $('saleNameLabel').textContent=tour?'Tur adı':'Mağaza adı';$('salePriceLabel').textContent=tour?'Kişi başı fiyat':'Satış tutarı';$('saleBuyers').hidden=!tour;
+  f.people.required=tour&&!buyers.length;f.people.placeholder=tour&&buyers.length?String(buyers.length):'';
+  $('saleNames').replaceChildren(...(tour?group?.tours||[]:group?.shops||[]).map(name=>new Option(name,name)));
+  f.date.min=group?.arrival||'';f.date.max=group?.departure||'';
+  const total=(tour?Number(f.people.value)||buyers.length:1)*(Number(f.price.value)||0);$('saleTotal').textContent=total?'Toplam: '+money(total,f.currency.value):'';
+}
+function saleOpen(x){
+  const f=$('saleForm').elements,today=now().slice(0,10),on=shop.groups.filter(g=>g.arrival<=today&&today<=g.departure);$('saleForm').reset();$('saleSay').textContent='';
+  saleId=x?.id||crypto.randomUUID();$('saleTitle').textContent=x?'Satışı düzenle':'Satış yaz';
+  f.group.replaceChildren(new Option('Grup seç',''),...shop.groups.map(g=>new Option([g.name,g.displayName].filter(Boolean).join(' · '),g.id)));
+  f.currency.replaceChildren(...shop.currencies.map(code=>new Option(code,code)));
+  f.group.value=x?.groupId||(on.length===1?on[0].id:shop.groups.length===1?shop.groups[0].id:'');f.group.disabled=!!x;
+  f.date.value=x?.date||(on.length?today:'');
+  if(x){f.type.value=x.type;f.name.value=x.name;f.people.value=x.people??'';f.price.value=(x.type==='tour'?x.price:x.amount)??'';f.currency.value=x.currency;f.payment.value=x.payment||'cash';f.buyers.value=(x.buyers||[]).join('\n');f.note.value=x.note||'';}
+  saleDraw();$('saleSheet').showModal();
+}
+$('saleNew').onclick=()=>saleOpen();$('saleClose').onclick=()=>$('saleSheet').close();$('saleForm').oninput=$('saleForm').onchange=saleDraw;
+$('saleForm').onsubmit=async e=>{
+  e.preventDefault();const f=e.target.elements,button=e.target.querySelector('[type=submit]'),tour=f.type.value==='tour',num=v=>v===''?null:Number(v);if(button.disabled)return;button.disabled=true;$('saleSay').textContent='';
+  try{
+    await saleCall('POST',{groupId:Number(f.group.value),sale:{id:saleId,type:f.type.value,name:f.name.value.trim(),date:f.date.value,currency:f.currency.value,payment:f.payment.value,people:num(f.people.value),note:f.note.value,...(tour?{price:num(f.price.value),buyers:f.buyers.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}:{amount:num(f.price.value)})}});
+    $('saleSheet').close();say('Satış kaydedildi. Operasyon görecek.');await loadSales();
+  }catch(error){$('saleSay').textContent=error.message;}finally{button.disabled=false;}
+};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy){load();if(!$('saleSheet').open)loadSales();}});
 setInterval(()=>{if(data&&!busy&&!document.hidden&&tab==='today'&&!$('flow').contains(document.activeElement))draw();},30000);
-load();
+load();loadSales();
 })();
 </script></body></html>

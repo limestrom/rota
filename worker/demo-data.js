@@ -77,6 +77,18 @@ function demoCosts(group){
   const own=[['citytax','City tax','personNight',2],['tips','Hotel and driver tips','personDay',1.5],['water','Water on the coach','personDay',.5],['parking','Parking','day',12]];
   return [...lines,...own.map(([kind,item,basis,price])=>({id:'demo-cost-'+kind,kind,item,basis,price,currency:'EUR',payment:'cash',guidePays:true}))].map(costLine).filter(Boolean);
 }
+// Sales, fee and advance of the longer example tours. One sale of the first tour is still waiting for the office.
+function demoSales(group){
+  if(![7,9].includes(Number(group?.id))||!/^DEMO-1\d\d$/.test(group.name))return {sales:[],fees:[],advances:[]};
+  const at=demoDay(-1)+'T18:30:00.000Z',day=group.arrival,person=String(group.guides||group.guide||'Sample Guide'),mark=(row,i)=>({...row,by:person,at,source:'guide',rev:'demo-'+i});
+  const sales=[
+    {id:'demo-sale-1',type:'tour',name:'Folk dance evening',date:day,currency:'EUR',payment:'cash',people:14,price:45,cost:26,held:true,checked:true},
+    {id:'demo-sale-2',type:'shop',name:'Sample Carpet Weavers',date:day,currency:'USD',payment:'card',people:3,amount:4200,rate:30,checked:true},
+    ...(Number(group.id)===7?[{id:'demo-sale-3',type:'tour',name:'Sunset boat trip',date:day,currency:'EUR',payment:'card',people:9,price:35}]:[])
+  ];
+  return {sales:sales.map(row=>saleClean('sales',row)).filter(Boolean).map(mark),
+    fees:[mark({id:'demo-fee-1',person,service:'Tour guiding',language:'English',rate:110,currency:'EUR'},4)],advances:[mark({id:'demo-advance-1',person,date:day,amount:1500,currency:'EUR',payment:'cash'},5)]};
+}
 // Invented records of the other screens. Used only until the agency saves its first own record there.
 const demoOnly=(env,make,empty)=>env.ROTA_REQUIRE_DATA==='1'?empty:make();
 const demoStart=(env,make)=>env.ROTA_REQUIRE_DATA==='1'?undefined:JSON.stringify(make());

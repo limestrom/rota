@@ -299,6 +299,7 @@ async function rotaFetch(request,env){
     if(identity.role!=='guide')identity.catalogStored=stored;
   }
   if(['/api/team','/api/team-inbox','/api/guide'].includes(url.pathname))return handleTeam(request,env,url,user,identity);
+  if(url.pathname==='/api/guide-sales')return guideSalesRequest(request,env,url,user,identity);
   if(url.pathname==='/api/account')return request.method!=='GET'?teamReply({error:'İşlem desteklenmiyor.'},405):teamReply({signedIn:true,displayName:user.displayName,email:user.email,role:identity.role,accounts:identity.accounts});
   if(request.method==='GET'&&url.pathname==='/assets/tokens.css')return assetResponse(TOKEN_CSS,'text/css; charset=utf-8');
   const font=request.method==='GET'&&url.pathname.match(/^\/assets\/(figtree-latin(?:-ext)?)\.woff2$/);
@@ -343,6 +344,7 @@ async function rotaFetch(request,env){
   if(['/api/group-feedback','/api/rota-notices'].includes(url.pathname))return feedbackRequest(request,env,url,user,identity);
   if(url.pathname==='/grup-finans'&&request.method==='GET')return rotaUnifiedView(FINANCE_HTML,url,identity);
   if(url.pathname==='/api/group-finance')return financeRequest(request,env,url,user,identity);
+  if(url.pathname==='/api/group-sales')return salesRequest(request,env,url,user,identity);
   if(url.pathname==='/api/group-costs')return costsRequest(request,env,url,user,identity);
   if(url.pathname==='/grup-excel'&&request.method==='GET')return rotaUnifiedView(GROUP_IMPORT_HTML,url,identity);
   if(url.pathname==='/grup-program-excel'&&request.method==='GET')return rotaUnifiedView(GROUP_EXCEL_HTML,url,identity);

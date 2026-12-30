@@ -50,7 +50,7 @@ const groups=fill('groups.html',{
   '<!-- GROUPS_WORKSPACE_LIST -->':read('groups-workspace-list.html'),
   '/* GROUPS_WORKBOOK */':read('transfer-workbook.js'),
   '/* GROUPS_WORKSPACE_CLIENT */':join('groups-workspace-model.js','groups-workspace.js'),
-  '/* GROUPS_OPERATIONS_CLIENT */':join('group-plan-copy.js','costs-model.js','groups-operations.js','group-costs-ui.js')
+  '/* GROUPS_OPERATIONS_CLIENT */':join('group-plan-copy.js','costs-model.js','sales-model.js','groups-operations.js','group-costs-ui.js','group-sales-ui.js')
 }).replace(/\$\(/g,'byId(').replace(/\bconst \$=/g,'const byId=');
 const pages={
   HTML:desk,
@@ -90,7 +90,7 @@ const program=[
   join('server-head.js','demo-data.js','catalog.js','catalog-api.js','transfer-model.js','transfer-import-model.js','transfer-api.js','monthly-model.js','monthly-api.js',
     'confirmations-model.js','confirmations-api.js','calendars-model.js','calendars-api.js','handover-model.js','handover-api.js','field-model.js','field-api.js',
     'team-api.js','docs-model.js','docs-api.js','group-import-model.js','group-import-api.js','finance-model.js','finance-api.js','feedback-api.js','assistant-api.js',
-    'personal-tools-api.js','mobile-install.js','operation-history.js','groups-model.js','group-plan-copy.js','groups-api.js','costs-model.js','costs-api.js','trash.js','check-model.js','check-api.js','today-api.js','map-model.js','map-api.js','share-model.js','share-api.js','report-model.js','report-api.js','fleet-api.js','contracts-api.js'),
+    'personal-tools-api.js','mobile-install.js','operation-history.js','groups-model.js','group-plan-copy.js','groups-api.js','costs-model.js','costs-api.js','sales-model.js','sales-api.js','trash.js','check-model.js','check-api.js','today-api.js','map-model.js','map-api.js','share-model.js','share-api.js','report-model.js','report-api.js','fleet-api.js','contracts-api.js'),
   ...Object.entries(pages).map(([name,html])=>constant(name,page(html))),
   constant('INSTALL_ICONS',Object.fromEntries([180,192,512].map(n=>['/rota-icon-'+n+'.png',base64('install-icons/'+n+'.png')]))),
   constant('TOKEN_CSS',read('tokens.css')),constant('UNIFIED_CSS',styles),constant('UNIFIED_JS',client),constant('ROTA_WORD_FILES',{'/assets/english.js':words('english-messages.json','en'),'/assets/demo-turkish.js':words('demo-turkish.json','tr')}),

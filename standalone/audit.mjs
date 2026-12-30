@@ -2,19 +2,19 @@
 const areas=[
   ['operations-v1.json','Gruplar'],['rota-transfers-v1.json','Transferler'],['rota-fleet-v1.json','Araç'],['rota-contracts-v1.json','Kontratlar'],
   ['rota-confirmations-v1.json','Teyitler'],['rota-field-v1.json','Program ve saha'],['rota-handover-v1.json','Vardiya ve devir'],['rota-team-v1.json','Ekip'],['rota-today-v1.json','Rehberin günü'],['rota-share-v1.json','Müşteri sayfası'],['rota-trash-v1.json','Gruplar'],
-  ['rota-catalog-v1.json','Listeler ve ayarlar'],['rota-documents-v1/','Belgeler'],['rota-group-import-v1/','Excel aktarımı'],['rota-finance','Finans'],['rota-costs','Maliyetler'],['rota-group-finance','Finans'],
+  ['rota-catalog-v1.json','Listeler ve ayarlar'],['rota-documents-v1/','Belgeler'],['rota-group-import-v1/','Excel aktarımı'],['rota-finance','Finans'],['rota-costs','Maliyetler'],['rota-sales','Rehber ve satışlar'],['rota-group-finance','Finans'],
   ['rota-feedback','Geri bildirim'],['rota-group-feedback','Geri bildirim'],['rota-notices','Duyurular'],['projects','İş takibi'],['rota-projects','İş takibi']
 ];
 export const auditArea=key=>areas.find(([start])=>key.startsWith(start))?.[1]||'Diğer';
 const parts={regionEntries:'Bölge Girişi',regionRestaurantOverrides:'Bölge Girişi',workItems:'İş takibi',papers:'Rehber cep dosyası',reports:'Saha bildirimleri',marks:'Tamamlanan işler',vehicles:'Araç',jobs:'Araç işleri',delivery:'Dosya teslimi',regions:'Bölgeler',tours:'Turlar'};
 // Bookkeeping values change on every save and say nothing about the edit itself.
-const skip=new Set(['restoredAt','updatedAt','updatedBy','lastSavedAt','createdAt','createdBy','revision','nextGroupId','version','history','guide','sheetBase','sheetOverrides','sheetConflicts','hotelImportsMigrated','addedAt','actor','actorId','route','linkId','aliases']);
+const skip=new Set(['rev','link','restoredAt','updatedAt','updatedBy','lastSavedAt','createdAt','createdBy','revision','nextGroupId','version','history','guide','sheetBase','sheetOverrides','sheetConflicts','hotelImportsMigrated','addedAt','actor','actorId','route','linkId','aliases']);
 const labels={
   name:'Ad',displayName:'Görünen ad',agency:'Acente',branch:'Şube',market:'Pazar',country:'Ülke',arrival:'Geliş',departure:'Dönüş',pax:'PAX',total:'Toplam PAX',guides:'Rehber',vehicle:'Araç',plate:'Plaka',driver:'Şoför',supplier:'Firma',
   status:'Durum',responsible:'Sorumlu',owner:'Sorumlu',notes:'Not',note:'Not',checks:'Hazırlık',archived:'Arşiv',hotels:'Oteller',flights:'Uçuşlar',days:'Günlük program',optionalTours:'Opsiyonel satışlar',operationalPlan:'Plan',
   hotel:'Otel',city:'Şehir',checkIn:'Giriş',checkOut:'Çıkış',date:'Tarih',time:'Saat',flight:'Uçuş no',from:'Nereden',to:'Nereye',greeter:'Karşılayan',title:'Başlık',type:'Tür',meal:'Öğün',location:'Konum',price:'Fiyat',currency:'Para birimi',
   purchasers:'Katılımcılar',restaurant:'Restoran',restaurants:'Restoranlar',region:'Bölge',role:'Rol',email:'E-posta',groups:'Gruplar',text:'Metin',released:'Rehbere açık',program:'Program görünür',closed:'Kapandı',kind:'Tür',amount:'Tutar',item:'Açıklama',
-  rates:'Alış fiyatları',saleRates:'Satış fiyatları',sale:'Satış fiyatı',penalty:'Ceza',count:'Kişi sayısı',times:'Gece / gün',free:'Ücretsiz',freeRoom:'Ücretsiz oda tipi',basis:'Hesaplama',payment:'Ödeme şekli',guidePays:'Rehber öder',ref:'Plan kaydı',contractId:'Kontrat',single:'Single',twin:'Twin',double:'Double',triple:'Triple',quadruple:'Quadruple',rooms:'Odalar',actualPax:'Gerçek PAX',pnr:'PNR',otherTime:'Diğer uçuş saati',menu:'Menü',paxBreakdown:'PAX dağılımı',groupType:'Grup tipi',operationType:'Operasyon tipi',roomCategory:'Oda kategorisi',quoteRef:'Referans',itinerary:'Program metni',parentId:'Ana grup',isMain:'Ana grup mu',groupName:'Grup',
+  person:'Rehber',language:'Dil',rate:'Günlük ücret / komisyon %',people:'Kişi sayısı',buyers:'Misafirler',cost:'Maliyet / kişi',fixedCost:'Sabit maliyet',cut:'Banka kesintisi %',commission:'Komisyon',held:'Parayı rehber aldı',checked:'Kontrol edildi',by:'Giren',at:'Zaman',rates:'Alış fiyatları',saleRates:'Satış fiyatları',sale:'Satış fiyatı',penalty:'Ceza',count:'Kişi sayısı',times:'Gece / gün',free:'Ücretsiz',freeRoom:'Ücretsiz oda tipi',basis:'Hesaplama',payment:'Ödeme şekli',guidePays:'Rehber öder',ref:'Plan kaydı',contractId:'Kontrat',single:'Single',twin:'Twin',double:'Double',triple:'Triple',quadruple:'Quadruple',rooms:'Odalar',actualPax:'Gerçek PAX',pnr:'PNR',otherTime:'Diğer uçuş saati',menu:'Menü',paxBreakdown:'PAX dağılımı',groupType:'Grup tipi',operationType:'Operasyon tipi',roomCategory:'Oda kategorisi',quoteRef:'Referans',itinerary:'Program metni',parentId:'Ana grup',isMain:'Ana grup mu',groupName:'Grup',
   start:'Başlangıç',end:'Bitiş',due:'Son tarih',next:'Sonraki adım',menuName:'Menü',validFrom:'Geçerlilik başı',validTo:'Geçerlilik sonu',label:'Etiket',welcome:'Karşılama yazısı',map:'Harita',off:'Kapalı',agencyName:'Acente adı',steps:'Adımlar',done:'Tamamlandı',form:'Belge',voided:'Geri alındı',message:'Açıklama',service:'Hizmet',code:'Kod',source:'Kaynak'
 };
 const listNames={regions:'Bölgeler',tours:'Opsiyonel turlar',dayTypes:'Program etkinlikleri',groupTypes:'Grup tipleri',groupChecks:'Hazırlık kontrolleri',confirmationServices:'Teyit alınan hizmetler',deliveryChecks:'Dosya teslim kontrolleri',fleetKinds:'Araç iş türleri',fieldTypes:'Program ve saha kayıt türleri',handoverTypes:'Vardiya kayıt türleri',airports:'Havalimanları',financeCategories:'Finans kalemleri',currencies:'Para birimleri',operationTypes:'Operasyon tipleri',roomCategories:'Oda kategorileri',agencies:'Acenteler ve müşteriler',guides:'Rehberler',branches:'Şubeler',markets:'Pazarlar'};
@@ -31,7 +31,7 @@ const show=v=>{
 const idOf=row=>row.id??row.linkId??(row.plate&&!row.kind?row.plate:undefined)??(row.email?row.email+'|'+(row.groupId??''):undefined)??(row.groupId!==undefined?row.groupId+'|'+(row.date??'')+'|'+(row.region??''):undefined);
 const nameOf=(row,groups)=>{
   const group=row.group?.name||(typeof row.group==='string'?row.group:'')||row.groupName||(row.groupId!==undefined?groups.get(String(row.groupId)):'')||'';
-  const own=row.name||row.title||row.plate||row.email||row.item?.groupName||row.label||(typeof row.item==='string'?row.item:'')||row.ref?.name||'';
+  const own=row.name||row.person||row.title||row.plate||row.email||row.item?.groupName||row.label||(typeof row.item==='string'?row.item:'')||row.ref?.name||'';
   return [...new Set([own,group])].filter(x=>typeof x==='string'&&x).join(' · ').slice(0,160)||'Kayıt';
 };
 const keyed=rows=>{
@@ -105,6 +105,9 @@ export function describe(key,oldText,newText){
   }
   // Prices of one group; the group's name is kept with them.
   if(key.startsWith('rota-costs')){compare(area,before?.lines,after.lines);for(const row of rows)row.target=(row.target+' · '+(after.groupName||'')).slice(0,160);return rows;}
+  // The list of groups with unread sales is bookkeeping.
+  if(key.startsWith('rota-sales-open'))return [];
+  if(key.startsWith('rota-sales')){for(const list of ['sales','fees','advances'])compare({sales:'Satışlar',fees:'Rehber ücretleri',advances:'Rehber avansları'}[list],before?.[list],after[list]);for(const row of rows)row.target=(row.target+' · '+(after.groupName||'')).slice(0,160);return rows;}
   if(plain(after)&&(before===null||plain(before))){
     for(const part of new Set([...Object.keys(before||{}),...Object.keys(after)])){
       if(skip.has(part))continue;

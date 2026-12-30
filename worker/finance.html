@@ -7,6 +7,7 @@
 <header><strong>ROTA</strong><a id="docs" href="/belgeler">Grup belgeleri</a><a id="excel" href="/grup-excel">Excel aktarımı</a><a href="/#operasyon-masasi">Operasyon masası</a></header>
 <h1>Grup finansı</h1><p class="muted">Gelir, gider, tahsilat ve hakediş takibi. Buradaki kayıtlar fatura düzenlemez, para göndermez veya tahsilat başlatmaz.</p>
 <section class="card grid selector"><label>Grup ara<input id="search" type="search" placeholder="Grup adı veya geliş tarihi"></label><label>Grup<select id="group"><option value="">Grup seç</option></select></label></section>
+<section class="card" id="saleWait" hidden><h2>Rehberden gelen, kontrol bekleyen satışlar</h2><ul id="saleWaitList"></ul></section>
 <div id="alerts"><p id="status" role="status"></p><p id="error" class="error" role="alert"></p></div>
 <section id="work" hidden>
 <div class="card bar" role="tablist" aria-label="Finans görünümü">
@@ -15,6 +16,7 @@
 <div id="ledger" role="tabpanel" aria-labelledby="pickLedger">
 <section class="card"><h2>Grup özeti</h2><div id="summary"></div></section>
 <section class="card" id="costCard" hidden><h2>Operasyonun girdiği maliyetler</h2><p class="muted">Grup sayfasındaki Maliyetler sekmesinden gelir. Finans kayıtlarına eklenmez.</p><div id="costs"></div><p><a id="costLink" href="/gruplar">Maliyetleri aç</a></p></section>
+<section class="card" id="saleCard" hidden><h2>Rehber ve satışlar</h2><p class="muted">Grup sayfasındaki Rehber ve satışlar sekmesinden gelir. Finans kayıtlarına eklenmez.</p><div id="saleSum"></div><p><a id="saleLink" href="/gruplar">Rehber ve satışları aç</a></p></section>
 <section class="card"><h2>Finans kalemi ekle</h2>
 <form id="entry"><div class="grid">
 <label>Tür<select name="kind"></select></label><label>Kalem<select name="category"></select></label><label>Aşama<select name="stage"></select></label>
@@ -146,6 +148,19 @@ async function costs(id,req){
     if(c.missing)$('costs').append(node('p','Fiyatı eksik: '+c.missing,'muted'));
   }catch{}
 }
+async function sales(id,req){
+  $('saleCard').hidden=true;
+  try{
+    const s=await api('/api/group-sales?group='+encodeURIComponent(id));if(req!==token)return;
+    $('saleCard').hidden=false;$('saleLink').href='/gruplar/'+id+'?plan=sales';
+    const names=[['Opsiyonel tur satışları','tourSale'],['Tur kârı','tourProfit'],['Mağaza satışı','shopSale'],['Mağaza komisyonu','commission'],['Rehber ücreti','fees'],['Rehberin ödediği giderler','expenses'],['Verilen avans','advances'],['Rehberde kalan tur parası','held']];
+    $('saleSum').replaceChildren(...(s.totals.length?s.totals.map(t=>{const show=v=>cash({currency:t.currency,digits:2},v);return metrics([...names.filter(([,key])=>t[key]).map(([label,key])=>[label,show(t[key])]),...(t.fees||t.expenses||t.advances||t.held?[[t.balance<0?'Rehberden alınacak':'Rehbere ödenecek',show(Math.abs(t.balance))]]:[])])}):[node('p','Henüz satış, ücret veya avans yok.','muted')]));
+  }catch{}
+}
+async function waiting(){
+  const {waiting:rows}=await api('/api/group-sales');$('saleWait').hidden=!rows.length;
+  $('saleWaitList').replaceChildren(...rows.slice(0,30).map(x=>{const li=node('li'),a=node('a',x.groupName+' · '+x.name);a.href='/gruplar/'+x.groupId+'?plan=sales';li.append(a,node('span',' · '+cash({currency:x.currency,digits:2},x.amount)+' · '+x.by,'muted'));return li;}));
+}
 const endpoint=id=>'/api/group-finance?group='+encodeURIComponent(id);
 async function post(body){
   if(!data||busy)return false;
@@ -162,7 +177,7 @@ async function openGroup(id){
   msg();msg('',true);
   if(!id)return;
   try{
-    const d=await api(endpoint(id));if(req!==token)return;data=d;render();costs(id,req);
+    const d=await api(endpoint(id));if(req!==token)return;data=d;render();costs(id,req);sales(id,req);
     $('entry').reset();$('docs').href='/belgeler?grup='+id;$('excel').href='/grup-excel?grup='+id;
     if(new URL(location.href).searchParams.get('grup')!==id)history.replaceState(null,'','?grup='+encodeURIComponent(id));
   }catch(e){if(req===token)msg(e.message,true);}
@@ -213,6 +228,7 @@ $('entry').onsubmit=async e=>{
 };
 $('counts').onsubmit=e=>{e.preventDefault();post({action:'counts',...rowForm($('counts'))});};
 (async()=>{try{
+  waiting().catch(()=>{});
   const res=await api('/api/group-finance');groups=res.groups;groupOptions();
   const id=new URL(location.href).searchParams.get('grup');
   if(id&&groups.some(g=>String(g.id)===id)){$('group').value=id;await openGroup(id);}
