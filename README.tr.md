@@ -17,6 +17,7 @@ Görüntüler İngilizce arayüzdendir. Buradaki ve depodaki bütün kayıtlar k
 
 ## Neler var
 
+- **Maliyetler:** otel, restoran, bilet ve diğer giderler; plandaki kişi, oda ve geceyle kendiliğinden çarpılır, fiyat kontrattan gelir; rehber ve müşteri görmez
 - **Gruplar:** otel ve odalar, restoran, uçuş, günlük program, opsiyonel satış, grubu çoğaltma, başka gruptan kopyalama, Excel ile alma ve verme, silineni 30 gün içinde geri alma
 - **Eksikler:** yaklaşan gruplarda rehber, araç, otel, transfer veya teyit eksiklerini tek listede gösterir
 - **Transferler ve araçlar:** çakışma denetimi, gece transferleri, vardiya devri

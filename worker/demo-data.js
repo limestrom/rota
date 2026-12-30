@@ -54,7 +54,28 @@ function demoContracts(){
     ['Sample Bazaar Restaurant','İstanbul','Home cooking menu','Öğle',16,demoDay(18)],['Sample Travertine Kitchen','Pamukkale','Open buffet','Öğle',14,far],['Sample Olive Garden','Kuşadası','Aegean herbs menu','Öğle',21,far],['Sample Caravanserai Kitchen','Bursa','Iskender menu','Öğle',19,demoDay(-4)]
   ].map(([name,city,menuName,meal,price,validTo],i)=>({...contractNormalize({...common,kind:'restaurant',name,city,menuName,meal,price,validTo}),id:i?'demo-menu-'+i:'demo-menu',archived:false})).concat([
     ['Sample Shore Hotel','İstanbul','Standard','BB',52,74,98,demoDay(90)],['Sample Rock Hotel','Kapadokya','Cave room','HB',68,96,124,far],['Sample Thermal Hotel','Pamukkale','Standard','HB',41,60,82,far],['Sample Harbour Hotel','Kuşadası','Sea view','HB',57,82,108,demoDay(22)],['Sample Uludağ Hotel','Bursa','Standard','BB',45,66,88,far]
-  ].map(([name,city,roomType,board,singleRate,doubleRate,tripleRate,validTo],i)=>({...contractNormalize({...common,kind:'hotel',name,city,roomType,board,singleRate,doubleRate,tripleRate,validTo}),id:i?'demo-hotel-'+i:'demo-hotel',archived:false})));
+  ].map(([name,city,roomType,board,singleRate,doubleRate,tripleRate,validTo],i)=>({...contractNormalize({...common,kind:'hotel',name,city,roomType,board,singleRate,doubleRate,tripleRate,validTo}),id:i?'demo-hotel-'+i:'demo-hotel',archived:false}))).concat(demoCityContracts(common,far));
+}
+// One hotel and one dinner menu for each city of the longer tours, so that their costs can be filled from contracts.
+function demoCityContracts(common,validTo){
+  return [...new Set(demoTours.flatMap(tour=>tour[3].filter(x=>typeof x==='string')))].flatMap((city,i)=>[
+    {...contractNormalize({...common,kind:'hotel',name:city+' Sample Hotel',city,roomType:'Standard',board:'HB',singleRate:44+i*3,doubleRate:62+i*4,tripleRate:84+i*5,validTo}),id:'demo-city-hotel-'+i,archived:false},
+    {...contractNormalize({...common,kind:'restaurant',name:city+' Sample Restaurant',city,menuName:'Local menu',meal:'Akşam',price:15+i%5,validTo}),id:'demo-city-menu-'+i,archived:false}]);
+}
+// Prices of the longer example tours. The second one has none, so that the contract button has something to do.
+function demoCosts(group){
+  if(![7,9,10].includes(Number(group?.id))||!/^DEMO-1\d\d$/.test(group.name))return [];
+  const contracts=demoContracts(),lines=costRows(group.operationalPlan,[]).flatMap(({kind,source},i)=>{
+    const line={id:'demo-cost-'+i,kind,ref:costRef(source),currency:'EUR'},contract=costContracts(contracts,source)[0];
+    if(kind==='flight')return [{...line,price:74,sale:90,payment:'account'}];
+    if(kind==='museum')return [{...line,price:8+i%4*3,sale:12+i%4*3,free:1,payment:'museumcard'}];
+    if(!contract)return [];
+    const next=costFromContract(line,contract);
+    if(kind==='restaurant')return [{...next,sale:contract.price+5,free:1,payment:'cash',guidePays:true}];
+    return [{...next,saleRates:Object.fromEntries(Object.entries(next.rates).map(([key,rate])=>[key,rate+14])),free:1,freeRoom:'double',payment:'account'}];
+  });
+  const own=[['citytax','City tax','personNight',2],['tips','Hotel and driver tips','personDay',1.5],['water','Water on the coach','personDay',.5],['parking','Parking','day',12]];
+  return [...lines,...own.map(([kind,item,basis,price])=>({id:'demo-cost-'+kind,kind,item,basis,price,currency:'EUR',payment:'cash',guidePays:true}))].map(costLine).filter(Boolean);
 }
 // Invented records of the other screens. Used only until the agency saves its first own record there.
 const demoOnly=(env,make,empty)=>env.ROTA_REQUIRE_DATA==='1'?empty:make();

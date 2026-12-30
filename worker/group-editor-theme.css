@@ -196,3 +196,38 @@
   .rota-unified .ge-check input {width:18px;height:18px;margin:0;accent-color:var(--accent-solid)}
   @media (max-width:480px) {.rota-unified #formPage .ge-rooms {grid-template-columns:repeat(3,minmax(0,1fr))}}
 }
+
+/* Costs tab */
+.rota-unified #formPage .ge-cost-actions,.rota-unified #formPage .ge-cost-add {display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+.rota-unified #formPage #costMessage:empty {display:none}
+.rota-unified #formPage #costMessage {margin:0;font-size:var(--fs-xs)}
+.rota-unified #formPage #costList {display:grid;gap:var(--sp-4);min-width:0}
+.rota-unified #formPage .ge-cost-totals {display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+.rota-unified #formPage .ge-cost-total {display:grid;align-content:start;gap:2px;flex:1 1 150px;padding:var(--sp-3);border-radius:var(--r-md);background:var(--ge-control)}
+.rota-unified #formPage .ge-cost-total span {color:var(--ge-muted);font-size:var(--fs-xs)}
+.rota-unified #formPage .ge-cost-total b {font-size:var(--fs-lg);font-variant-numeric:tabular-nums}
+.rota-unified #formPage .ge-cost-group {display:grid;gap:6px;min-width:0}
+.rota-unified #formPage .ge-cost-group h3 {margin:0;font-size:var(--fs-sm)}
+.rota-unified #formPage .ge-cost {border:1px solid var(--ge-border);border-radius:var(--r-md);min-width:0}
+.rota-unified #formPage .ge-cost summary {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(110px,auto);align-items:center;gap:var(--sp-1) var(--sp-4);min-height:44px;padding:var(--sp-2) var(--sp-3);cursor:pointer;list-style:none}
+.rota-unified #formPage .ge-cost summary::-webkit-details-marker {display:none}
+.rota-unified #formPage .ge-cost summary small {color:var(--ge-muted);font-size:var(--fs-xs)}
+.rota-unified #formPage .ge-cost-name {display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--sp-2);min-width:0;overflow-wrap:anywhere}
+.rota-unified #formPage .ge-cost summary b {text-align:end;font-variant-numeric:tabular-nums}
+.rota-unified #formPage [data-state=missing],.rota-unified #formPage [data-state=lost] {color:var(--ge-focus)}
+.rota-unified #formPage .ge-cost-body {display:grid;gap:var(--sp-3);padding:var(--sp-3);border-top:1px solid var(--ge-border)}
+.rota-unified #formPage .ge-cost-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:var(--sp-3);align-items:end}
+.rota-unified #formPage .ge-cost-wide {grid-column:span 2}
+.rota-unified #formPage .ge-cost-rooms {grid-column:1/-1;display:grid;grid-template-columns:minmax(90px,130px) repeat(2,minmax(0,160px));gap:6px var(--sp-3);align-items:center}
+.rota-unified #formPage .ge-cost-rooms span {color:var(--ge-muted);font-size:var(--fs-xs)}
+.rota-unified #formPage .ge-cost-rooms b {font-size:var(--fs-sm)}
+.rota-unified #formPage .ge-cost-contract,.rota-unified #formPage .ge-cost-foot {display:flex;flex-wrap:wrap;align-items:end;gap:var(--sp-3)}
+.rota-unified #formPage .ge-cost-contract .field {flex:0 1 360px;min-width:0}
+.rota-unified #formPage .ge-cost-foot {align-items:center;justify-content:space-between}
+.rota-unified #formPage .ge-cost-hint {margin:0;color:var(--ge-muted);font-size:var(--fs-sm)}
+@media(max-width:768px) {
+  .rota-unified #formPage .ge-cost summary {grid-template-columns:minmax(0,1fr) auto}
+  .rota-unified #formPage .ge-cost summary [data-cost-formula] {grid-row:2}
+  .rota-unified #formPage .ge-cost summary b {grid-row:1/3;grid-column:2}
+  .rota-unified #formPage .ge-cost-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}

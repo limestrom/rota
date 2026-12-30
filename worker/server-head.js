@@ -29,7 +29,7 @@ function demoTour({id,displayName,pax,start,cities,days,agency,guide,vehicle,dri
   return {id,name:'DEMO-'+(100+id),displayName,agency,branch:'Rota Demo',market:'Demo',country:'TR',arrival,departure,pax,rooms,...(start<0?{actualPax:pax-1}:{}),guide,vehicle,manual:true,groupType:'Series Group',status:'In Progress',
     checks:[true,true,true,true,true,true],itinerary:displayName+' invented tour programme',notes:'This record is for the demo only.',
     ...(vehicle?{flightTransferRemaps:Object.fromEntries(flights.map(f=>[f.id,{offset:f.kind==='Geliş'?45:180,duration:60,status:'confirmed',vehicle,driver,contact:guide}]))}:{}),
-    operationalPlan:{flights,hotels,days:days.flatMap((title,n)=>[{linkId:'demo-'+id+'-'+n+'a',date:demoDay(start+n),time:n||lunch?'09:30':'12:30',type:'Tur',title,location:at(n).city},
+    operationalPlan:{flights,hotels,days:days.flatMap((title,n)=>[{linkId:'demo-'+id+'-'+n+'a',date:demoDay(start+n),time:n||lunch?'09:30':'12:30',type:/Museum|Castle|Göbeklitepe|Ephesus|Aspendos|Pergamon/.test(title)?'Müze':'Tur',title,location:at(n).city},
       {linkId:'demo-'+id+'-'+n+'b',date:demoDay(start+n),type:'Restoran',...meal(n)}]),optionalTours:[]}};
 }
 // Made once a day; every caller gets its own copy, because some of them change it.

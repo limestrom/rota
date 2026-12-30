@@ -14,6 +14,7 @@
 </div>
 <div id="ledger" role="tabpanel" aria-labelledby="pickLedger">
 <section class="card"><h2>Grup özeti</h2><div id="summary"></div></section>
+<section class="card" id="costCard" hidden><h2>Operasyonun girdiği maliyetler</h2><p class="muted">Grup sayfasındaki Maliyetler sekmesinden gelir. Finans kayıtlarına eklenmez.</p><div id="costs"></div><p><a id="costLink" href="/gruplar">Maliyetleri aç</a></p></section>
 <section class="card"><h2>Finans kalemi ekle</h2>
 <form id="entry"><div class="grid">
 <label>Tür<select name="kind"></select></label><label>Kalem<select name="category"></select></label><label>Aşama<select name="stage"></select></label>
@@ -136,6 +137,15 @@ function render(){
   const h=$('history');h.replaceChildren();
   h.append(history.length?table(['İşlem','Zaman (İstanbul)','Kullanıcı'],[...history].reverse().map(x=>[x.event,new Date(x.addedAt).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'}),x.actor])):node('p','Henüz işlem yok.','muted'));
 }
+async function costs(id,req){
+  $('costCard').hidden=true;
+  try{
+    const c=await api('/api/group-costs?group='+encodeURIComponent(id));if(req!==token)return;
+    $('costCard').hidden=false;$('costLink').href='/gruplar/'+id+'?plan=costs';
+    $('costs').replaceChildren(...(c.totals.length?c.totals.map(t=>{const show=v=>cash({currency:t.currency,digits:2},v);return metrics([['Toplam maliyet',show(t.cost)],...(t.sale?[['Toplam satış',show(t.sale)]]:[]),...(t.guide?[['Rehberin ödeyeceği',show(t.guide)]]:[])])}):[node('p','Henüz fiyat girilmedi.','muted')]));
+    if(c.missing)$('costs').append(node('p','Fiyatı eksik: '+c.missing,'muted'));
+  }catch{}
+}
 const endpoint=id=>'/api/group-finance?group='+encodeURIComponent(id);
 async function post(body){
   if(!data||busy)return false;
@@ -152,7 +162,7 @@ async function openGroup(id){
   msg();msg('',true);
   if(!id)return;
   try{
-    const d=await api(endpoint(id));if(req!==token)return;data=d;render();
+    const d=await api(endpoint(id));if(req!==token)return;data=d;render();costs(id,req);
     $('entry').reset();$('docs').href='/belgeler?grup='+id;$('excel').href='/grup-excel?grup='+id;
     if(new URL(location.href).searchParams.get('grup')!==id)history.replaceState(null,'','?grup='+encodeURIComponent(id));
   }catch(e){if(req===token)msg(e.message,true);}

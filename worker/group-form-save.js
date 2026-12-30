@@ -19,11 +19,11 @@
       operationPlan=planDirty?plan:JSON.parse(JSON.stringify(editing.operationalPlan||{hotels:[],flights:[],days:[],optionalTours:[]}));
       renderOperationalPlan();
       $('formTrail').textContent=editing.name;$('formLead').textContent=editing.displayName||'';$('formLead').hidden=!editing.displayName;
-      message.textContent='Grup kaydedildi';geUpdateConflictLink('group',false);
+      renderCosts();message.textContent='Grup kaydedildi';geUpdateConflictLink('group',false);
     }catch(error){
       message.className='message error';message.textContent=geErrorText(error);
       geConflict(error);
       if(error.status===409&&!editing&&error.result?.conflict){try{state=await api('/api/groups');refreshEditor();message.textContent='Grup listesi güncellendi. Bilgileriniz korundu; tekrar kaydedin.'}catch{}}
     }finally{geSetSaving(false)}
   }
-  async function formBulk(action){if(!editing||geSaving)return;if((dirty||planDirty)&&action!=='delete'&&!await askConfirm('Kaydedilmemiş değişiklikler','Bu işlem kaydedilmemiş grup ve plan değişikliklerini bırakır.','Devam et'))return;if(geSaving)return;geSetSaving(true);try{const result=await api('/api/groups/bulk',{method:'POST',body:JSON.stringify({action,ids:[editing.id],revision:state.revision})});dirty=false;planDirty=false;state.revision=result.revision;if(result.warning)window.alert(result.warning);location.href='/gruplar'}catch(error){$('formMessage').className='message error';$('formMessage').textContent=error.message;geConflict(error)}finally{geSetSaving(false)}}
+  async function formBulk(action){if(!editing||geSaving)return;if((dirty||planDirty||costDirty)&&action!=='delete'&&!await askConfirm('Kaydedilmemiş değişiklikler','Bu işlem kaydedilmemiş grup ve plan değişikliklerini bırakır.','Devam et'))return;if(geSaving)return;geSetSaving(true);try{const result=await api('/api/groups/bulk',{method:'POST',body:JSON.stringify({action,ids:[editing.id],revision:state.revision})});dirty=false;planDirty=false;costDirty=false;state.revision=result.revision;if(result.warning)window.alert(result.warning);location.href='/gruplar'}catch(error){$('formMessage').className='message error';$('formMessage').textContent=error.message;geConflict(error)}finally{geSetSaving(false)}}

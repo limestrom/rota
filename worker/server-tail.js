@@ -343,6 +343,7 @@ async function rotaFetch(request,env){
   if(['/api/group-feedback','/api/rota-notices'].includes(url.pathname))return feedbackRequest(request,env,url,user,identity);
   if(url.pathname==='/grup-finans'&&request.method==='GET')return rotaUnifiedView(FINANCE_HTML,url,identity);
   if(url.pathname==='/api/group-finance')return financeRequest(request,env,url,user,identity);
+  if(url.pathname==='/api/group-costs')return costsRequest(request,env,url,user,identity);
   if(url.pathname==='/grup-excel'&&request.method==='GET')return rotaUnifiedView(GROUP_IMPORT_HTML,url,identity);
   if(url.pathname==='/grup-program-excel'&&request.method==='GET')return rotaUnifiedView(GROUP_EXCEL_HTML,url,identity);
   if(url.pathname==='/kontratlar'&&request.method==='GET')return rotaUnifiedView(CONTRACTS_HTML,url,identity);

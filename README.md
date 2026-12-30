@@ -17,6 +17,7 @@ Every record in this repository and in the pictures is invented.
 
 ## What it does
 
+- **Costs:** hotel, restaurant, ticket and other costs of a group, multiplied by the people, rooms and nights in the plan, with prices from contracts; hidden from guides and customers
 - **Groups:** hotels with rooms, restaurants, flights, daily programme, optional sales, duplicating a group or copying parts of another, Excel import and export, deleted groups can be restored for 30 days
 - **Missing items:** lists upcoming groups that still lack a guide, vehicle, hotel, transfer or confirmation
 - **Transfers and vehicles:** clash checks, night transfers, shift handover
