@@ -9,7 +9,7 @@ function checkNights(group,from){
     if(!plan.some(h=>h.checkIn&&h.checkOut&&h.checkIn<=day&&day<h.checkOut))open.push(day);
   return {none:false,open};
 }
-function checkList({groups,transfers=null,confirmations=null,reports=null,catalog,day,until,now}){
+function checkList({groups,transfers=null,confirmations=null,bookings=null,reports=null,catalog,day,until,now}){
   const items=[],soon=checkAdd(day,2);
   const live=groups.filter(g=>groupIsActive(g)&&!g.sheetCancelled&&g.status!=='Cancelled'&&!groupCancelled(g.pax)&&rotaDate(g.arrival)&&rotaDate(g.departure));
   const near=live.filter(g=>g.departure>=day&&g.arrival<=until),ids=new Map(near.map(g=>[Number(g.id),g]));
@@ -49,6 +49,9 @@ function checkList({groups,transfers=null,confirmations=null,reports=null,catalo
     const late=!!c.deadline&&c.deadline<=now;
     put(g,'confirmation',(rotaName(catalog,'confirmationServices',c.service)||'Hizmet')+' teyidi '+(late?'gecikti':'bekleniyor')+' · hizmet '+checkShort(c.date),'/transferler?sekme=saha&teyit='+Number(g.id),late?day:c.date);
   }
+  // Only what needs a hand: an answer that is late, a refusal, a change or a cancellation the supplier does not know about.
+  const wrong={late:'yanıt gecikti',refused:'yer yok, yenisi aranacak',changed:'değişti, işletmeye bildirilmedi',gone:'programdan çıktı, işletmeye bildirilmedi'};
+  for(const g of bookings?near:[])for(const row of bookingView(g,bookings,now))if(wrong[row.todo])put(g,'confirmation',row.name+' · '+wrong[row.todo],'/rezervasyonlar?grup='+Number(g.id),row.date>day?row.date:day);
   for(const r of reports||[])if(!r.closed&&['delay','issue','request'].includes(r.kind)&&ids.has(Number(r.groupId)))put(ids.get(Number(r.groupId)),'field',teamStateLabels[r.kind]+': '+String(r.message).slice(0,160),'/saha-gelen',day);
   const order=Object.keys(checkKinds),rows=[];
   for(const g of near){

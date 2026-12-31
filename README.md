@@ -18,6 +18,7 @@ Every record in this repository and in the pictures is invented.
 ## What it does
 
 - **Guides:** a list with phone, badge number and languages; a group picks its guides from it, with speakers of the group's language first
+- **Bookings:** what each hotel and restaurant was asked and answered, with confirmation number and due time; a change in the plan flags the booking again. Request, change, reminder and cancellation e-mails are written from the plan in English or Turkish
 - **Costs:** hotel, restaurant, ticket and other costs of a group, multiplied by the people, rooms and nights in the plan, with prices from contracts; hidden from guides and customers
 - **Guide and sales:** guides enter optional tour and shop sales on the phone; the office sees them at once with profit, commission, the guide's fee, advances and the balance
 - **Profit and loss:** the quotation next to the real income and costs of a group, in one currency with your own exchange rates, with an Excel download
@@ -25,7 +26,7 @@ Every record in this repository and in the pictures is invented.
 - **Groups:** hotels with rooms, restaurants, flights, daily programme, optional sales, duplicating a group or copying parts of another, Excel import and export, deleted groups can be restored for 30 days
 - **Missing items:** lists upcoming groups that still lack a guide, vehicle, hotel, transfer or confirmation
 - **Transfers and vehicles:** clash checks, night transfers, shift handover
-- **Guide screen:** guides see only their own groups on their phone, tick off the day's tasks and report back from the field
+- **Guide pages:** today's timeline with map links, their own groups with hotels, meals, vehicle and emergency contact, their sales, and reports to the office; made for the phone, without prices
 - **Several people, several agencies:** personal accounts, invitation links, three roles, and a log of who changed what
 - **Tour map:** every group stands on the city it is in that day
 - **Customer page:** a tour programme opens without signing in, through a private link sent to the group. Passengers, guides, prices and internal notes never appear on it
@@ -98,7 +99,8 @@ The code was reviewed with AI assistance before v1.0.0. It has not had an indepe
 
 ## Known limits
 
-- Rota does not send e-mail or messages; the manager passes on the invitation link.
+- Booking e-mails leave from Rota only after a sender address is connected (Cloudflare Email Service: an `EMAIL` binding and `ROTA_MAIL_FROM`). Without it they open in your own mail app. The demo never sends real e-mail.
+- Invitation links are not e-mailed; the manager passes them on.
 - There is no automatic backup. Plan your own D1 backups for real use. D1 refuses a single statement over 100 KB, so large records are restored in pieces (see `tests/staging.test.mjs`).
 - It does not work offline.
 - Excel files, the guide cover and saved values such as meal or vehicle types keep their Turkish wording in the English interface.

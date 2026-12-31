@@ -38,7 +38,7 @@ async function operationHistoryRequest(request,env,identity){
 // Every edit with its author. Read only: there is no way to change or delete a log row from the program.
 // The log keeps stored codes; people read the agency's current names for them.
 const editCodes={
-  Durum:{Waiting:'Bekliyor','In Progress':'Operasyonda',Done:'Tamamlandı',Cancelled:'İptal',planned:'Planlandı',confirmed:'Teyitli',cancelled:'İptal',open:'Açık',waiting:'Bekliyor',done:'Tamamlandı',draft:'Taslak',ready:'İletime hazır',sent:'Manuel iletildi'},
+  Durum:{Waiting:'Bekliyor','In Progress':'Operasyonda',Done:'Tamamlandı',Cancelled:'İptal',planned:'Planlandı',confirmed:'Teyitli',cancelled:'İptal',open:'Açık',waiting:'Bekliyor',done:'Tamamlandı',draft:'Taslak',ready:'İletime hazır',sent:'Manuel iletildi',asked:'Yanıt bekleniyor',refused:'Yer yok'},
   Rol:{owner:'Yönetici',operator:'Operasyon',guide:'Rehber'}
 };
 const editLists={'Bölge':['regions'],'Grup tipi':['groupTypes'],'Tür':['dayTypes','fieldTypes','handoverTypes','fleetKinds','groupTypes']};

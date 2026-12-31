@@ -31,6 +31,8 @@ function demoMoreSeed(taken){
     if(!cancelled){if(vehicle)book(vehicle.plate,from,to);if(guide)book(guide,from,to);}
     const g=demoTour({id:11+i,displayName,pax,start,cities,days,guide,vehicle:vehicle?'Sample Coach '+vehicle.plate.split(' ').at(-1):'',driver:vehicle?.driver||'',agency:'Sample Travel '+(1+i*5%6),lunch:true});
     const past=to<today;
+    // Hotels of the later tours are still being arranged.
+    if(start>14&&!cancelled)for(const [n,h] of g.operationalPlan.hotels.entries())h.status=['Onaylı','Onay bekliyor','Taslak'][(i+n)%3];
     return {...g,status:cancelled?'Cancelled':past?'Done':far?'Waiting':'In Progress',checks:[true,!!guide,past||!far,!!vehicle],fleetAssignment:{driver:vehicle?.driver||'',supplier:''}};
   });
 }
@@ -54,15 +56,15 @@ function demoContracts(){
   return [
     ['Sample Valley Restaurant','Kapadokya','Sample Menu A','Öğle',24,demoDay(90)],['Sample Valley Restaurant','Kapadokya','Pottery kebab menu','Akşam',29,far],['Sample Bosphorus Restaurant','İstanbul','Fish menu','Akşam',38,far],
     ['Sample Bazaar Restaurant','İstanbul','Home cooking menu','Öğle',16,demoDay(18)],['Sample Travertine Kitchen','Pamukkale','Open buffet','Öğle',14,far],['Sample Olive Garden','Kuşadası','Aegean herbs menu','Öğle',21,far],['Sample Caravanserai Kitchen','Bursa','Iskender menu','Öğle',19,demoDay(-4)]
-  ].map(([name,city,menuName,meal,price,validTo],i)=>({...contractNormalize({...common,kind:'restaurant',name,city,menuName,meal,price,validTo}),id:i?'demo-menu-'+i:'demo-menu',archived:false})).concat([
+  ].map(([name,city,menuName,meal,price,validTo],i)=>({...contractNormalize({...common,email:'booking@'+demoSlug(name)+'.example',kind:'restaurant',name,city,menuName,meal,price,validTo}),id:i?'demo-menu-'+i:'demo-menu',archived:false})).concat([
     ['Sample Shore Hotel','İstanbul','Standard','BB',52,74,98,demoDay(90)],['Sample Rock Hotel','Kapadokya','Cave room','HB',68,96,124,far],['Sample Thermal Hotel','Pamukkale','Standard','HB',41,60,82,far],['Sample Harbour Hotel','Kuşadası','Sea view','HB',57,82,108,demoDay(22)],['Sample Uludağ Hotel','Bursa','Standard','BB',45,66,88,far]
-  ].map(([name,city,roomType,board,singleRate,doubleRate,tripleRate,validTo],i)=>({...contractNormalize({...common,kind:'hotel',name,city,roomType,board,singleRate,doubleRate,tripleRate,validTo}),id:i?'demo-hotel-'+i:'demo-hotel',archived:false}))).concat(demoCityContracts(common,far)).concat(demoGuideList());
+  ].map(([name,city,roomType,board,singleRate,doubleRate,tripleRate,validTo],i)=>({...contractNormalize({...common,email:'booking@'+demoSlug(name)+'.example',kind:'hotel',name,city,roomType,board,singleRate,doubleRate,tripleRate,validTo}),id:i?'demo-hotel-'+i:'demo-hotel',archived:false}))).concat(demoCityContracts(common,far)).concat(demoGuideList());
 }
 // One hotel and one dinner menu for each city of the longer tours, so that their costs can be filled from contracts.
 function demoCityContracts(common,validTo){
   return [...new Set(demoTours.flatMap(tour=>tour[3].filter(x=>typeof x==='string')))].flatMap((city,i)=>[
-    {...contractNormalize({...common,kind:'hotel',name:city+' Sample Hotel',city,roomType:'Standard',board:'HB',singleRate:44+i*3,doubleRate:62+i*4,tripleRate:84+i*5,validTo}),id:'demo-city-hotel-'+i,archived:false},
-    {...contractNormalize({...common,kind:'restaurant',name:city+' Sample Restaurant',city,menuName:'Local menu',meal:'Akşam',price:15+i%5,validTo}),id:'demo-city-menu-'+i,archived:false}]);
+    {...contractNormalize({...common,email:'booking@'+demoSlug(city+' Sample Hotel')+'.example',kind:'hotel',name:city+' Sample Hotel',city,roomType:'Standard',board:'HB',singleRate:44+i*3,doubleRate:62+i*4,tripleRate:84+i*5,validTo}),id:'demo-city-hotel-'+i,archived:false},
+    {...contractNormalize({...common,email:'booking@'+demoSlug(city+' Sample Restaurant')+'.example',kind:'restaurant',name:city+' Sample Restaurant',city,menuName:'Local menu',meal:'Akşam',price:15+i%5,validTo}),id:'demo-city-menu-'+i,archived:false}]);
 }
 // Prices of the longer example tours. The second one has none, so that the contract button has something to do.
 function demoCosts(group){
@@ -120,6 +122,25 @@ function demoConfirmations(){
   });
   return {records:records.filter(Boolean),delivery:groups.slice(0,6).map((g,i)=>deliveryRecord({group:g,checks:{flights:true,hotels:i%3!==1,program:i%2===0,rooming:i<2,included:i===0}})).filter(Boolean)};
 }
+// Answers of hotels and restaurants for the coming tours: some confirmed, some waiting, one late, one refused, one changed, one taken out of the plan.
+function demoBookings(){
+  const day=demoDay(),items=[],at=n=>demoDay(n)+'T09:20:00.000Z';let n=0;
+  for(const g of demoSeed().filter(g=>g.departure>=day&&g.status!=='Cancelled')){
+    for(const s of bookingSources(g)){
+      if((s.to||s.date)<day||s.kind==='hotel'&&!bookingPlanStates[s.planned])continue;
+      const i=n++,far=s.date>demoDay(16);
+      const state=s.kind==='hotel'?bookingPlanStates[s.planned]:i%23===9?'refused':far?i%5?'':'asked':i%7===3?'asked':i%11===6?'':'confirmed';if(!state)continue;
+      const facts=bookingFacts(s),late=state==='asked'&&i%2===0,email='booking@'+demoSlug(s.name)+'.example';
+      if(state==='confirmed'&&i%17===5)facts.pax=Math.max(1,facts.pax-3);
+      const mail=(type,back)=>({type,to:email,subject:bookingLetter({type,lang:'en',row:{...s,...facts,ref:''},group:g}).subject,at:at(back),by:demoPeople[i%3],how:'demo'});
+      items.push({id:'demo-booking-'+i,groupId:g.id,groupName:g.name,kind:s.kind,name:s.name,city:s.city,state,facts,ref:state==='confirmed'?'CNF-'+(4100+i*7):'',deadline:state==='asked'?demoDay(late?-1:2+i%4)+'T17:00':'',note:state==='refused'?'Full on this date. Ask for a table at 20:30 or find another place.':'',email,mails:[...(late?[mail('reminder',-1)]:[]),mail('request',-4)],rev:'demo-'+i});
+    }
+  }
+  const g=demoSeed().find(g=>g.id===10);
+  items.push({id:'demo-booking-out',groupId:10,groupName:g.name,kind:'restaurant',name:'Sample Olive Garden',city:'Kuşadası',state:'confirmed',facts:bookingFacts({date:checkAdd(g.arrival,3),time:'13:00',meal:'Öğle yemeği',menu:'Aegean herbs menu',pax:g.pax}),ref:'CNF-3990',deadline:'',note:'',email:'booking@sample-olive-garden.example',mails:[],rev:'demo-out'});
+  return {items};
+}
+const demoSlug=name=>name.toLocaleLowerCase('tr-TR').replace(/[çğıöşü]/g,c=>'cgiosu'['çğıöşü'.indexOf(c)]).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 function demoHandover(){
   return [
     ['task','open','Complete the Cappadocia balloon list','Send the passport names for DEMO-109 to the company.',0,'18:00'],['task','waiting','Room distribution at the Pamukkale hotel','Waiting for the room list from the hotel; call again in the evening.',0,'20:00'],

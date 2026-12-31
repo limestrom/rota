@@ -94,5 +94,5 @@
 
 @media(max-width:480px){.gw-dossier-head{flex-direction:column}.gw-dossier-head>div:last-child{width:100%;justify-content:flex-start}.gw-dossier-head>div:last-child .btn{max-width:100%}}
 
-@media(min-width:1024px){.gw-page .gw-search-tools{flex:0 0 440px;min-width:440px}.gw-page .gw-search-tools input{width:340px;min-width:300px;flex:1}}
+@media not all and (max-width:1024px){.gw-page .gw-search-tools{flex:0 0 440px;min-width:440px}.gw-page .gw-search-tools input{width:340px;min-width:300px;flex:1}}
 .gw-trash-row{display:grid;gap:var(--sp-1);padding:var(--sp-3) 0;border-top:1px solid var(--border-strong);overflow-wrap:anywhere}.gw-trash-row p{margin:0}.gw-trash-actions{display:flex;flex-wrap:wrap;gap:var(--sp-2)}#trashList{max-height:55vh;overflow:auto}

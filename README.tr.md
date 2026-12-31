@@ -18,6 +18,7 @@ Görüntüler İngilizce arayüzdendir. Buradaki ve depodaki bütün kayıtlar k
 ## Neler var
 
 - **Rehberler:** telefon, kokart no ve dilleriyle rehber listesi; grubun rehberi buradan seçilir, grubun dilini konuşanlar üstte çıkar
+- **Rezervasyonlar:** her otel ve restorandan ne istendiği, ne yanıt geldiği, konfirme no ve son yanıt zamanı; plan değişince kayıt yeniden uyarır. Talep, değişiklik, hatırlatma ve iptal e-postaları plandan Türkçe veya İngilizce yazılır
 - **Maliyetler:** otel, restoran, bilet ve diğer giderler; plandaki kişi, oda ve geceyle kendiliğinden çarpılır, fiyat kontrattan gelir; rehber ve müşteri görmez
 - **Rehber ve satışlar:** rehber opsiyonel tur ve mağaza satışını telefonundan yazar; ofis hemen görür, kârı, komisyonu, rehber ücretini, avansı ve kalan hesabı izler
 - **Kâr ve zarar:** kotasyondaki plan ile grubun gerçek geliri ve gideri yan yana; kurları sen girersin, sonuç tek para biriminde çıkar ve Excel olarak iner
@@ -25,7 +26,7 @@ Görüntüler İngilizce arayüzdendir. Buradaki ve depodaki bütün kayıtlar k
 - **Gruplar:** otel ve odalar, restoran, uçuş, günlük program, opsiyonel satış, grubu çoğaltma, başka gruptan kopyalama, Excel ile alma ve verme, silineni 30 gün içinde geri alma
 - **Eksikler:** yaklaşan gruplarda rehber, araç, otel, transfer veya teyit eksiklerini tek listede gösterir
 - **Transferler ve araçlar:** çakışma denetimi, gece transferleri, vardiya devri
-- **Rehber ekranı:** rehber telefonunda yalnız kendi gruplarını görür, günün işlerini işaretler ve sahadan bildirim gönderir
+- **Rehber sayfaları:** günün akışı ve harita bağlantıları; otel, yemek, araç ve acil irtibatıyla kendi grupları; satışları ve ofise bildirimleri. Telefona göre hazırlandı, fiyat göstermez
 - **Çok kişi, çok acente:** kişi başı hesap, davet bağlantısı, üç rol, kimin neyi değiştirdiğini gösteren kayıt
 - **Tur haritası:** her grup o gün hangi şehirdeyse haritada orada durur
 - **Müşteri sayfası:** tur programı, gruba gönderilen özel bağlantıyla giriş yapmadan açılır. Yolcu, rehber, fiyat ve iç notlar bu sayfaya hiçbir zaman çıkmaz
@@ -100,7 +101,8 @@ v1.0.0 öncesinde kod yapay zekâ yardımıyla incelendi. Bağımsız bir güven
 
 ## Bilinen sınırlar
 
-- Rota e-posta veya mesaj göndermez; davet bağlantısını yönetici iletir.
+- Rezervasyon e-postaları Rota'dan ancak gönderen adres bağlanınca çıkar (Cloudflare Email Service: `EMAIL` bağlantısı ve `ROTA_MAIL_FROM`). Bağlı değilse kendi e-posta programında açılır. Demodan gerçek e-posta gitmez.
+- Davet bağlantısı e-postayla gitmez; yönetici iletir.
 - Otomatik yedek yoktur. Gerçek kullanımda D1 yedeğini kendin planla. D1 100 KB’den uzun tek komutu kabul etmez; büyük kayıtlar parça parça geri yüklenir (örnek: `tests/staging.test.mjs`).
 - Çevrimdışı çalışmaz. Arayüz Türkçe ve İngilizcedir; menüler altı dilde daha vardır. İngilizce arayüzde de Excel dosyaları ve rehber kapağı Türkçedir.
 - Kişisel veri işleyeceksen aydınlatma ve saklama yükümlülükleri sana aittir.

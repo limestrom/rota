@@ -8,6 +8,9 @@ function contractNormalize(raw,old={}){
   if(!['restaurant','hotel'].includes(out.kind)||!out.name||!out.city||!out.currency||!/^[A-Z]{3}$/.test(out.currency)||!['Aktif','Pasif'].includes(out.status||'Aktif'))return null;
   const validFrom=String(raw.validFrom??old.validFrom??''),validTo=String(raw.validTo??old.validTo??'');
   if(!contractDate(validFrom)||!contractDate(validTo)||validFrom&&validTo&&validFrom>validTo)return null;
+  // Written only when used, so older contracts stay as they are.
+  const email=contractText(raw.email??old.email??'',254);if(email===null||email&&!teamEmail(email))return null;
+  if(email||old.email)out.email=teamEmail(email);
   out.validFrom=validFrom;out.validTo=validTo;out.status=out.status||'Aktif';
   for(const key of ['price','singleRate','doubleRate','tripleRate']){const v=raw[key]??old[key]??'';if(v===''||v===null){out[key]=null;continue;}const n=Number(v);if(!Number.isFinite(n)||n<0||n>99999999)return null;out[key]=Math.round(n*100)/100;}
   if(out.kind==='restaurant'&&(!out.menuName||out.price==null))return null;
@@ -38,7 +41,7 @@ async function contractsRequest(request,env,url,user,identity){
     let body;try{body=JSON.parse(bodyText||'{}')}catch{return reply({error:'Geçersiz veri.'},400)}
     if(String(body.revision||'')!==(object?.etag||'new'))return reply({error:'Kontrat veritabanı güncellendi. Yenileyip tekrar dene.',conflict:true},409);
     const actor=String(user.displayName||user.email||'Rota kullanıcısı').slice(0,120),now=new Date().toISOString();
-    const refusal=item=>item?.kind==='guide'?'Rehberin adını, telefonunu ve dillerini kontrol et. Adda virgül veya / olamaz.':'Zorunlu alanları ve fiyat bilgilerini kontrol et.',twin=()=>reply({error:'Bu isimde bir rehber zaten var.'},409);
+    const refusal=item=>item?.kind==='guide'?'Rehberin adını, telefonunu ve dillerini kontrol et. Adda virgül veya / olamaz.':'Zorunlu alanları, fiyat bilgilerini ve e-posta adresini kontrol et.',twin=()=>reply({error:'Bu isimde bir rehber zaten var.'},409);
     let next=items;
     if(request.method==='POST'){
       const value=contractNormalize(body.item);if(!value)return reply({error:refusal(body.item)},400);

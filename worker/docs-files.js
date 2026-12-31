@@ -34,7 +34,7 @@ function dfServices(trip){
   const key=(...parts)=>parts.map(x=>String(x||'').trim().toLocaleLowerCase('tr-TR')).join('|').slice(0,420);
   const rows=[
     ...trip.hotels.filter(h=>h.hotel&&h.status!=='İptal').map(h=>({kind:'hotel',name:h.hotel,date:h.checkIn,to:h.checkOut,place:h.city,pax:h.pax,rooms:h.rooms||trip.rooms,board:h.board,ref:h.confirmation,key:key('hotel',h.hotel,h.checkIn)})),
-    ...trip.days.filter(d=>d.title&&!['Mağaza','Diğer'].includes(d.type)).map(d=>({kind:dfTypes[d.type]||'other',type:d.type,name:d.title,date:d.date,time:d.time,place:d.location,meal:d.type==='Restoran'?d.meal||'Öğle yemeği':'',menu:d.menu,pax:d.pax,key:key(d.type,d.title,d.date,d.type==='Restoran'?d.meal:d.time)}))
+    ...trip.days.filter(d=>d.title&&!['Mağaza','Diğer'].includes(d.type)).map(d=>({kind:dfTypes[d.type]||'other',type:d.type,name:d.title,date:d.date,time:d.time,place:d.location,meal:d.type==='Restoran'?d.meal||'Öğle yemeği':'',menu:d.menu,pax:d.pax,ref:d.ref,key:key(d.type,d.title,d.date,d.type==='Restoran'?d.meal:d.time)}))
   ];
   const paid=kind=>row=>trip.pays.find(p=>p.kind===kind&&p.key===key(row.name,row.date,row.meal));
   // A quantity equal to the planned PAX follows the real PAX once that is known.

@@ -89,7 +89,7 @@
     <div aria-hidden="true"></div><label>Tek kişilik oda<input name="singleRate" type="number" min="0" max="99999999" step="0.01"></label><label>Çift kişilik oda<input name="doubleRate" type="number" min="0" max="99999999" step="0.01"></label><label>Üç kişilik oda<input name="tripleRate" type="number" min="0" max="99999999" step="0.01"></label>
     <label class="ct-wide">Fiyat ve iptal koşulları<textarea name="rateTerms" maxlength="1800"></textarea></label>
    </div></fieldset>
-   <fieldset id="ct-reach"><legend>İletişim (isteğe bağlı)</legend><div class="ct-fields"><label>İlgili kişi / departman<input name="contact" maxlength="180"></label><label>Telefon veya e-posta<input name="contactInfo" maxlength="240"></label></div></fieldset>
+   <fieldset id="ct-reach"><legend>İletişim (isteğe bağlı)</legend><div class="ct-fields"><label>İlgili kişi / departman<input name="contact" maxlength="180"></label><label>Rezervasyon e-postası<input name="email" type="email" maxlength="254" placeholder="Talepler bu adrese yazılır"></label><label>Telefon veya diğer iletişim<input name="contactInfo" maxlength="240"></label></div></fieldset>
    <p id="ct-formError" role="alert"></p><div class="ct-end"><button type="button" class="ct-button" id="ct-cancel">Vazgeç</button><button type="submit" class="ct-button ct-primary" id="ct-save">Kaydet</button></div>
   </form>
  </dialog>
@@ -152,7 +152,7 @@ function entry(x,today){
  const isMenu=x.kind==='restaurant',s=status(x,today),rates=isMenu?[['Kişi başı',x.price]]:[['Tek',x.singleRate],['Çift',x.doubleRate],['Üç',x.tripleRate]];
  const date=[datestr(x.validFrom),datestr(x.validTo)].filter(Boolean);
  const when=date.length===2?date.join(' – '):x.validFrom?'Başlangıç: '+date[0]:x.validTo?'Bitiş: '+date[0]:'Geçerlilik tarihi belirtilmedi';
- const contact=[x.contact,x.contactInfo].filter(Boolean).join(' · '),note=isMenu?x.includes:x.rateTerms,sub=isMenu?x.meal:x.board;
+ const contact=[x.contact,x.email,x.contactInfo].filter(Boolean).join(' · '),note=isMenu?x.includes:x.rateTerms,sub=isMenu?x.meal:x.board;
  return `<div class="ct-entry"><div class="ct-row"><strong>${esc(isMenu?x.menuName:x.roomType)}</strong><span class="ct-state" data-state="${s}">${label[s]}</span></div>
  <small>${sub?esc(sub)+' · ':''}${esc(when)}</small><div class="ct-rates">${rates.map(([l,v])=>`<span class="ct-rate"><small>${l}</small>${esc(money(v,x.currency))}</span>`).join('')}</div>
  ${contact||note?`<details><summary>${isMenu?'Menü ve iletişim':'Koşullar ve iletişim'}</summary>${note?`<div class="ct-notes">${esc(note)}</div>`:''}${contact?`<div class="ct-notes">${esc(contact)}</div>`:''}</details>`:''}

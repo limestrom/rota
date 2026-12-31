@@ -1,0 +1,148 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rota · Rezervasyonlar</title><style>
+.bk-lead{margin:4px 0 var(--sp-4);color:var(--text-2)}
+.bk-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sp-3);margin-bottom:var(--sp-4)}
+main .bk-tiles .bk-tile{--h:var(--hue-5);position:relative;display:grid;align-content:start;justify-items:start;gap:2px;min-height:92px;padding:var(--sp-4);overflow:hidden;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--bg-card);color:var(--text-1);text-align:left;white-space:normal;cursor:pointer}
+main .bk-tiles .bk-tile::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--h)}
+.bk-tile b{font-size:var(--fs-3xl);line-height:1.1;font-variant-numeric:tabular-nums}
+.bk-tile span{font-size:var(--fs-sm);font-weight:600;line-height:1.3}
+main .bk-tiles .bk-tile[aria-pressed=true]{border-color:var(--h);background:color-mix(in srgb,var(--h) var(--tint-soft),var(--bg-card));box-shadow:inset 0 0 0 1px var(--h)}
+.bk-bar{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-bottom:var(--sp-4)}
+.bk-bar input{flex:1 1 220px;min-width:0}.bk-bar select{flex:0 1 auto;min-width:0}
+.bk-group{margin-bottom:var(--sp-4);padding:0;overflow:hidden;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--bg-card)}
+.bk-group>header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-2) var(--sp-4);padding:var(--sp-4);background:var(--bg-card-soft)}
+.bk-group h2{margin:0;font-size:var(--fs-lg)}.bk-group .bk-link{color:var(--text-1);text-decoration:none}.bk-group h2 a:hover{text-decoration:underline}
+.bk-group header p{margin:2px 0 0;color:var(--text-2);font-size:var(--fs-sm)}
+.bk-done{display:grid;gap:5px;min-width:150px;font-size:var(--fs-sm);font-weight:600;font-variant-numeric:tabular-nums}
+.bk-done i{display:block;height:6px;border-radius:var(--r-pill);background:linear-gradient(90deg,var(--green-solid) calc(var(--p)*1%),var(--border-strong) 0)}
+.bk-list{margin:0;padding:0;list-style:none}
+.bk-list li{display:grid;grid-template-columns:40px minmax(0,1.5fr) minmax(0,1fr) 260px;gap:var(--sp-3);align-items:center;padding:var(--sp-3) var(--sp-4);border-top:1px solid var(--border)}
+.bk-sign{--h:var(--hue-3);display:grid;place-items:center;width:40px;height:40px;border-radius:var(--r-md);background:color-mix(in srgb,var(--h) var(--tint),transparent);color:var(--text-1)}
+.bk-sign svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bk-sign.restaurant{--h:var(--hue-2)}.bk-sign.other{--h:var(--hue-5)}
+.bk-what{min-width:0}
+main .bk-what .bk-open{display:block;max-width:100%;min-height:0;padding:0;border:0;background:none;color:var(--text-1);font-size:var(--fs-base);font-weight:650;line-height:1.35;text-align:left;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
+main .bk-what .bk-open:hover{text-decoration:underline}
+.bk-list small{display:block;color:var(--text-2);font-size:var(--fs-sm);line-height:1.45;overflow-wrap:anywhere}
+.bk-state{display:inline-block;padding:3px 10px;border-radius:var(--r-pill);background:var(--biz-slate-bg);color:var(--biz-slate-fg);font-size:var(--fs-sm);font-weight:600}
+.bk-state.confirmed{background:var(--biz-forest-bg);color:var(--biz-forest-fg)}.bk-state.asked{background:var(--biz-ocean-bg);color:var(--biz-ocean-fg)}
+.bk-state:is(.late,.refused,.gone){background:var(--biz-rose-bg);color:var(--biz-rose-fg)}.bk-state.changed{background:var(--biz-amber-bg);color:var(--biz-amber-fg)}
+.bk-end{display:flex;gap:var(--sp-2);justify-content:flex-end}
+.bk-empty{padding:var(--sp-8) var(--sp-4);text-align:center;color:var(--text-2)}
+.bk-box .bk-say:empty{display:none}.bk-say{min-height:1.4em;margin:0 0 var(--sp-3);font-size:var(--fs-sm);font-weight:600}.bk-say.bad{color:var(--red)}
+.bk-box{box-sizing:border-box;width:min(100% - 24px,680px);max-height:calc(100dvh - 24px);margin:auto;padding:var(--sp-5);overflow:auto;border:1px solid var(--border-strong);border-radius:var(--r-xl);background:var(--bg-card);color:var(--text-1)}
+.bk-box::backdrop{background:var(--paint-rgba-0-0-0-55)}
+.bk-box h2{margin:0;font-size:var(--fs-xl);overflow-wrap:anywhere}.bk-box h3{margin:var(--sp-5) 0 var(--sp-2);font-size:var(--fs-base)}
+.bk-top{display:flex;align-items:start;justify-content:space-between;gap:var(--sp-3)}
+.bk-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--sp-3);margin:var(--sp-4) 0}
+.bk-facts dt{color:var(--text-2);font-size:var(--fs-xs)}.bk-facts dd{margin:0;font-weight:600;overflow-wrap:anywhere}.bk-facts del{display:block;color:var(--text-2);font-size:var(--fs-sm);font-weight:400}
+.bk-form{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3)}
+.bk-form label{display:grid;gap:4px;min-width:0;font-size:var(--fs-sm);font-weight:600}.bk-form :is(input,select,textarea){box-sizing:border-box;width:100%;min-width:0;font-weight:400}
+.bk-form .wide{grid-column:1/-1}.bk-form textarea{min-height:76px;resize:vertical}
+.bk-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--sp-2);margin-top:var(--sp-4)}
+.bk-note{margin:var(--sp-3) 0;padding:var(--sp-3);border-radius:var(--r-md);background:var(--biz-amber-bg);color:var(--biz-amber-fg);font-size:var(--fs-sm);line-height:1.5}
+.bk-mails{margin:0;padding:0;list-style:none}.bk-mails li{padding:var(--sp-2) 0;border-top:1px solid var(--border);font-size:var(--fs-sm);overflow-wrap:anywhere}.bk-mails small{display:block;color:var(--text-2)}
+@media(max-width:1024px){.bk-list li{grid-template-columns:40px minmax(0,1fr) auto}.bk-list .bk-how{grid-column:2}.bk-list .bk-end{grid-column:3;grid-row:1/3}}
+@media(max-width:768px){.bk-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2)}main .bk-tiles .bk-tile{min-height:80px;padding:var(--sp-3)}.bk-tile:first-child{grid-column:1/-1}.bk-list li{grid-template-columns:40px minmax(0,1fr)}.bk-list .bk-end{grid-column:2;grid-row:auto;justify-content:flex-start}.bk-done{width:100%}.bk-bar select{flex:1 1 40%}}
+@media(max-width:480px){.bk-form{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>Rezervasyonlar</h1><p class="bk-lead">Otel ve restoranlardan beklenen onaylar. Talebi buradan gönder, yanıtı buraya işle.</p>
+<div class="bk-tiles" id="tiles" role="group" aria-label="Duruma göre süz"></div>
+<div class="bk-bar"><input type="search" id="find" placeholder="Grup, otel, restoran veya konfirme no ara" aria-label="Rezervasyon ara"><select id="span" aria-label="Dönem"><option value="7">7 gün</option><option value="30" selected>30 gün</option><option value="90">90 gün</option><option value="">Tüm gelecek</option></select><select id="kind" aria-label="Tür"><option value="">Tüm hizmetler</option><option value="hotel">Oteller</option><option value="restaurant">Restoranlar</option><option value="other">Diğer hizmetler</option></select></div>
+<p id="say" class="bk-say" role="status"></p><div id="list" aria-busy="true"><p class="bk-empty">Rezervasyonlar yükleniyor…</p></div>
+<dialog class="bk-box" id="box" aria-labelledby="boxName"><div class="bk-top"><div><h2 id="boxName"></h2><small id="boxGroup"></small></div><button type="button" class="btn" data-close="box">Kapat</button></div>
+<div id="boxInfo"></div><div class="bk-foot" id="boxMail"></div>
+<h3>Yanıtı işle</h3><form id="stateForm" class="bk-form"><label>Durum<select name="state"></select></label><label>Konfirme no<input name="ref" maxlength="100" autocomplete="off"></label><label>Son yanıt zamanı (İstanbul)<input name="deadline" type="datetime-local"></label><label>E-posta adresi<input name="email" type="email" maxlength="254"></label><label class="wide" id="acceptLine" hidden><span><input type="checkbox" name="accept" style="width:auto"> Değişikliği işletmeye bildirdik, yeni bilgiler geçerli</span></label><label class="wide">Not<textarea name="note" maxlength="500"></textarea></label><p id="stateSay" class="bk-say bad wide" role="alert"></p><div class="bk-foot wide"><button type="submit" class="btn primary">Kaydet</button></div></form>
+<h3>Gönderilen e-postalar</h3><ul class="bk-mails" id="mails"></ul></dialog>
+<dialog class="bk-box" id="mailBox" aria-labelledby="mailName"><div class="bk-top"><div><h2 id="mailName"></h2><small id="mailWho"></small></div><button type="button" class="btn" data-close="mailBox">Vazgeç</button></div>
+<p class="bk-note" id="mailNote"></p><form id="mailForm" class="bk-form"><label>Alıcı<input name="to" type="email" maxlength="254" required></label><label>E-postanın dili<select name="lang" translate="no"><option value="tr">Türkçe</option><option value="en">English</option></select></label><label class="wide" id="deadlineLine">Son yanıt zamanı (İstanbul)<input name="deadline" type="datetime-local"></label><label class="wide">E-posta konusu<input name="subject" maxlength="200" required></label><label class="wide">Metin<textarea name="text" maxlength="6000" required rows="13"></textarea></label><p id="mailSay" class="bk-say bad wide" role="alert"></p>
+<div class="bk-foot wide"><button type="button" class="btn" id="mailCopy">Metni kopyala</button><button type="button" class="btn" id="mailOwn">Kendi e-posta programımda aç</button><button type="button" class="btn" id="mailSent" hidden>Gönderdim, işaretle</button><button type="submit" class="btn primary" id="mailSend">Gönder</button></div></form></dialog>
+</main><script>
+(()=>{
+/* BOOKINGS_MODEL */
+const $=id=>document.getElementById(id),el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
+const icons={hotel:'M3 19V6M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6M7 12.5h.01',restaurant:'M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2.5 1.5-3.5 4-3.5 7.5H17',other:'M12 3l2.6 5.6 6 .7-4.4 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.4 9.3l6-.7z'};
+const words={...bookingStates,late:'Yanıt gecikti',changed:'Bilgiler değişti',gone:'Programdan çıktı'},tiles=[['','Hepsi','var(--hue-5)'],['ask','Talep gönderilecek','var(--hue-4)'],['asked','Yanıt bekleniyor','var(--hue-3)'],['wrong','İlgilenilmesi gereken','var(--hue-2)'],['confirmed','Onaylandı','var(--hue-1)']];
+const facts={date:'Tarih',to:'Çıkış',time:'Saat',meal:'Öğün',menu:'Menü',pax:'Kişi sayısı',rooms:'Odalar',board:'Pansiyon'};
+const params=new URLSearchParams(location.search),only=Number(params.get('grup'))||0;
+let data=null,filter='',open=null,letter=null,busy=false;
+const say=(text,bad=false)=>{$('say').textContent=text;$('say').classList.toggle('bad',bad);};
+const inTile=(row,tile)=>!tile||tile==='ask'&&row.todo==='draft'||tile==='asked'&&row.todo==='asked'||tile==='wrong'&&['late','changed','gone','refused'].includes(row.todo)||tile==='confirmed'&&row.state==='confirmed'&&!row.todo;
+const others=g=>g.other.map(o=>({...o,other:true,kind:'other',name:o.service,todo:o.late?'late':o.state==='confirmed'?'':o.state}));
+const stamp=at=>new Date(at).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',dateStyle:'short',timeStyle:'short'}),when=v=>bookingDay(v.slice(0,10))+' '+v.slice(11);
+const sum=row=>row.kind==='hotel'?[bookingDay(row.date)+' – '+bookingDay(row.to),bookingNights(row.date,row.to)+' gece',row.rooms,row.board]:[bookingDay(row.date),row.time,row.meal,row.pax&&row.pax+' kişi',row.menu];
+function sign(kind){const i=el('span',null,'bk-sign '+kind),svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS('http://www.w3.org/2000/svg','path');i.setAttribute('aria-hidden','true');svg.setAttribute('viewBox','0 0 24 24');p.setAttribute('d',icons[kind]);svg.append(p);i.append(svg);return i;}
+const next=row=>row.todo==='gone'||row.todo==='changed'?row.todo==='gone'?['cancel','İptali bildir']:['change','Değişikliği bildir']:row.todo==='late'||row.todo==='asked'?['reminder','Hatırlat']:row.todo==='draft'?['request','Talep gönder']:row.todo==='refused'?['request','Yeniden iste']:null;
+function line(g,row){
+  const li=el('li'),what=el('div',null,'bk-what'),how=el('div',null,'bk-how'),end=el('div',null,'bk-end'),button=(text,cls,go)=>{const b=el('button',text,cls);b.type='button';b.setAttribute('aria-label',text+': '+row.name);b.onclick=go;return b;};
+  if(row.other){const a=el('a',row.name,'bk-open');a.href='/transferler?sekme=saha&teyit='+g.id;what.append(a,el('small',bookingDay(row.date)));const go=el('a','Teyidi aç','btn');go.href=a.href;end.append(go);}
+  else{const name=button(row.name,'bk-open',()=>show(g,row));name.removeAttribute('aria-label');what.append(name,el('small',sum(row).filter(Boolean).join(' · ')));const step=next(row);if(step)end.append(button(step[1],'btn'+(row.todo==='asked'?'':' primary'),()=>write(g,row,step[0])));if(row.todo!=='gone'&&(row.state==='asked'&&!row.changed.length))end.append(button('Onaylandı','btn',()=>show(g,row,'confirmed')));if(!end.children.length)end.append(button('Ayrıntı','btn',()=>show(g,row)));}
+  how.append(el('span',words[['late','changed','gone'].includes(row.todo)?row.todo:row.state],'bk-state '+(row.todo||row.state)));
+  const extra=row.other?'':row.todo==='changed'?row.changed.map(k=>facts[k]).join(', '):row.state==='asked'&&row.deadline?'Son yanıt: '+when(row.deadline):row.ref&&row.state==='confirmed'?'Konfirme no: '+row.ref:row.note;if(extra)how.append(el('small',extra));
+  li.append(sign(row.kind),what,how,end);return li;
+}
+function draw(){
+  const q=bookingSame($('find').value),span=$('span').value,limit=span?bookingPlus(data.day,Number(span)):'9999',kind=$('kind').value,counts=Object.fromEntries(tiles.map(t=>[t[0],0])),cards=[];
+  for(const g of data.groups){
+    if(only&&g.id!==only)continue;
+    const all=[...g.rows,...others(g)].filter(r=>only||(r.date||data.day)<=limit),near=all.filter(r=>(!kind||r.kind===kind)&&(!q||bookingSame([g.name,g.displayName,g.agency,r.name,r.city,r.ref].join(' ')).includes(q)));
+    for(const r of near)for(const t of tiles)if(inTile(r,t[0]))counts[t[0]]++;
+    const rows=near.filter(r=>inTile(r,filter));if(!rows.length)continue;
+    const card=el('section',null,'bk-group'),head=el('header'),left=el('div'),h=el('h2'),a=el('a',g.name,'bk-link'),done=el('div',null,'bk-done'),bar=el('i'),count=all.filter(r=>r.state==='confirmed'&&!r.todo).length,ul=el('ul',null,'bk-list');
+    a.href='/gruplar/'+g.id;h.append(a);left.append(h,el('p',[g.displayName,bookingDay(g.arrival)+' – '+bookingDay(g.departure),g.off?'Grup iptal':g.pax?g.pax+' yolcu':''].filter(Boolean).join(' · ')));
+    bar.style.setProperty('--p',count/all.length*100);done.append(el('span',count+'/'+all.length+' onaylı'),bar);head.append(left,done);ul.append(...rows.map(r=>line(g,r)));card.append(head,ul);cards.push(card);
+  }
+  $('tiles').replaceChildren(...tiles.map(([key,label,hue])=>{const b=el('button',null,'bk-tile');b.type='button';b.style.setProperty('--h',hue);b.setAttribute('aria-pressed',String(filter===key));b.append(el('b',String(counts[key])),el('span',label));b.onclick=()=>{filter=key;draw();$('tiles').children[tiles.findIndex(t=>t[0]===key)].focus();};return b;}));
+  $('list').removeAttribute('aria-busy');
+  if(only){const g=data.groups.find(x=>x.id===only),all=el('a','Bütün grupları göster','btn');all.href='/rezervasyonlar';const p=el('p',(g?.name||'Bu grup')+' gösteriliyor. ');p.append(all);cards.unshift(p);}
+  $('list').replaceChildren(...(cards.length>(only?1:0)?cards:[...cards,el('p',filter||q||kind?'Bu seçimde rezervasyon yok.':'Bu dönemde rezervasyon yok.','bk-empty')]));
+}
+async function call(body){
+  let r;try{r=await fetch('/api/bookings',{method:body?'POST':'GET',cache:'no-store',...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});}catch{throw Error('Bağlantı yok. Bağlantı gelince yeniden dene.');}
+  const out=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(out.error||'İşlem tamamlanamadı.'),{conflict:out.conflict});return out;
+}
+async function load(){
+  try{data=await call();draw();return true;}
+  catch(e){$('list').removeAttribute('aria-busy');if(data)say(e.message,true);else{const p=el('p',e.message+' ','bk-empty'),b=el('button','Yeniden dene','btn');b.type='button';b.onclick=load;p.append(b);$('list').replaceChildren(p);}return false;}
+}
+function show(g,row,state=''){
+  open={g,row};const f=$('stateForm').elements,dl=el('dl',null,'bk-facts');
+  $('boxName').textContent=row.name;$('boxGroup').textContent=[g.name,g.displayName,row.city].filter(Boolean).join(' · ');
+  for(const [key,label] of Object.entries(facts))if(row[key]){const d=el('div'),v=x=>key==='date'||key==='to'?bookingDay(x):String(x),dd=el('dd',v(row[key]));if(row.changed.includes(key)&&row.told?.[key])dd.append(el('del',v(row.told[key])));d.append(el('dt',key==='date'&&row.kind==='hotel'?'Giriş':label),dd);dl.append(d);}
+  $('boxInfo').replaceChildren(dl,...(row.todo==='changed'?[el('p','Bu bilgiler işletmeye bildirildikten sonra değişti. Üstü çizili olan, işletmenin bildiği değerdir.','bk-note')]:row.todo==='gone'?[el('p','Bu rezervasyon artık grubun programında yok. İşletmeye iptali bildir veya bildirdiysen işaretle.','bk-note')]:[]));
+  const step=next(row),mails=[...(step?[step]:[]),...(['asked','confirmed'].includes(row.state)&&step?.[0]!=='cancel'?[['cancel','İptal e-postası yaz']]:[])];
+  $('boxMail').replaceChildren(...mails.map(([type,text],i)=>{const b=el('button',text,'btn'+(i||!step?'':' primary'));b.type='button';b.onclick=()=>{$('box').close();write(g,row,type);};return b;}));
+  f.state.replaceChildren(...Object.entries(bookingStates).filter(([k])=>row.todo==='gone'?[row.state,'cancelled'].includes(k):k!=='cancelled'||row.state===k).map(([k,v])=>new Option(v,k)));
+  f.state.value=state||(row.todo==='gone'?'cancelled':row.state);f.ref.value=row.ref;f.deadline.value=row.deadline;f.email.value=row.email||row.address;f.note.value=row.note;f.accept.checked=false;$('acceptLine').hidden=!row.changed.length;$('stateSay').textContent='';
+  $('mails').replaceChildren(...(row.mails.length?row.mails.map(m=>{const li=el('li',bookingMails[m.type]+' · '+m.to);li.append(el('small',stamp(m.at)+' · '+m.by+' · '+({demo:'Demo: gönderilmiş gibi kaydedildi',live:'Rota gönderdi',own:'Kendi programından gönderildi'})[m.how]));return li;}):[el('li','Henüz e-posta yok.')]));
+  if(!$('box').open)$('box').showModal();if(state==='confirmed')f.ref.focus();
+}
+function compose(){const f=$('mailForm').elements,out=bookingLetter({type:letter.type,lang:f.lang.value,row:letter.row,group:letter.g,office:data.office,sender:data.sender,deadline:letter.type==='cancel'?'':f.deadline.value});f.subject.value=out.subject;f.text.value=out.text;letter.edited=false;}
+const saved={get:()=>{try{return localStorage.getItem('rota-booking-language')||'';}catch{return '';}},set:v=>{try{localStorage.setItem('rota-booking-language',v);}catch{/* Private window. */}}};
+function write(g,row,type){
+  letter={g,row,type};const f=$('mailForm').elements,due=[bookingPlus(data.day,3),row.date].filter(Boolean).sort()[0];$('mailForm').reset();
+  $('mailName').textContent=bookingMails[type];$('mailWho').textContent=[row.name,g.name].join(' · ');f.to.value=row.email||row.address;f.lang.value=saved.get()||(document.documentElement.lang==='en'?'en':'tr');
+  f.deadline.value=(row.deadline>data.now?row.deadline:(due>data.day?due:data.day)+'T17:00');$('deadlineLine').hidden=type==='cancel';
+  $('mailNote').textContent={demo:'Demo: gerçek e-posta gitmez. Gönder’e basınca Rota gönderilmiş gibi kaydeder.',live:'E-posta Rota’dan gider; yanıt senin adresine gelir'+(data.replyTo?': '+data.replyTo:'.'),own:'Rota’ya gönderen adres bağlanmamış. E-postayı kendi programında açıp gönder, sonra işaretle.'}[data.mode];
+  $('mailSend').hidden=data.mode==='own';$('mailSent').hidden=true;$('mailSay').textContent='';compose();$('mailBox').showModal();if(!f.to.value)f.to.focus();
+}
+async function act(body,where,box,done){
+  if(busy)return;busy=true;where.textContent='';for(const b of $(box).querySelectorAll('button'))b.disabled=true;
+  try{await call(body);$(box).close();say(done);await load();}
+  catch(e){where.textContent=e.message;if(e.conflict){await load();$(box).close();say(e.message,true);}}
+  finally{busy=false;for(const b of $(box).querySelectorAll('button'))b.disabled=false;}
+}
+const base=x=>({groupId:x.g.id,key:x.row.key,rev:x.row.rev});
+$('stateForm').onsubmit=e=>{e.preventDefault();const f=e.target.elements;act({...base(open),action:'save',state:f.state.value,ref:f.ref.value,deadline:f.deadline.value,email:f.email.value,note:f.note.value,accept:f.accept.checked},$('stateSay'),'box','Rezervasyon kaydedildi.');};
+const mailBody=action=>{const f=$('mailForm').elements;return {...base(letter),action,deadline:letter.type==='cancel'?'':f.deadline.value,mail:{type:letter.type,to:f.to.value.trim(),subject:f.subject.value,text:f.text.value}};};
+$('mailForm').onsubmit=e=>{e.preventDefault();act(mailBody('send'),$('mailSay'),'mailBox',data.mode==='demo'?'Demo: e-posta gönderilmiş gibi kaydedildi.':'E-posta gönderildi.');};
+$('mailSent').onclick=()=>{if($('mailForm').reportValidity())act(mailBody('sent'),$('mailSay'),'mailBox','E-posta gönderildi olarak işaretlendi.');};
+$('mailOwn').onclick=()=>{const f=$('mailForm').elements;if(!$('mailForm').reportValidity())return;$('mailSent').hidden=false;location.href='mailto:'+encodeURIComponent(f.to.value.trim())+'?subject='+encodeURIComponent(f.subject.value)+'&body='+encodeURIComponent(f.text.value.replace(/\n/g,'\r\n'));};
+$('mailCopy').onclick=async()=>{const f=$('mailForm').elements;try{await navigator.clipboard.writeText(f.subject.value+'\n\n'+f.text.value);$('mailCopy').textContent='Kopyalandı';}catch{f.text.select();$('mailSay').textContent='Metin seçildi; kopyala komutunu kullan.';}setTimeout(()=>{$('mailCopy').textContent='Metni kopyala';},2000);if(data.mode!=='demo')$('mailSent').hidden=false;};
+$('mailForm').elements.text.oninput=$('mailForm').elements.subject.oninput=()=>{letter.edited=true;};
+for(const name of ['lang','deadline'])$('mailForm').elements[name].onchange=e=>{if(name==='lang')saved.set(e.target.value);if(!letter.edited||confirm('Metinde yaptığın değişiklikler silinip yeniden yazılsın mı?'))compose();};
+for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>{if(!busy)$(b.dataset.close).close();};
+$('find').oninput=()=>data&&draw();$('span').onchange=$('kind').onchange=()=>data&&draw();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy&&!$('box').open&&!$('mailBox').open)load();});
+load();
+})();
+</script></body></html>

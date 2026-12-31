@@ -84,7 +84,7 @@ test('5 Gerekçe işareti ve Türkçe doğrulama',()=>{
  runInNewContext(code+'\nrotaTurkishValidation(root)',{root});listeners.invalid({target:input});assert.equal(input.message,'Bu alanı doldurun.');listeners.input({target:input});assert.equal(input.message,'');
 });
 test('6 Geniş ekran arama alanı en az 300 px',()=>{
- assert.match(read('worker/groups-workspace.css'),/@media\(min-width:1024px\).*gw-search-tools input\{width:340px;min-width:300px/);
+ assert.match(read('worker/groups-workspace.css'),/@media not all and \(max-width:1024px\).*gw-search-tools input\{width:340px;min-width:300px/);
  assert.match(read('worker/groups-workspace-list.html'),/Kod, grup, acente veya rehber ara/);
 });
 test('7 Tarih aralığı dışı satırlar sayılır, elle tarih ve kaynak kararı satırları kaydırmaz',async()=>{

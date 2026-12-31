@@ -48,7 +48,7 @@ const demoCitySeed=()=>demoCities.map((city,i)=>{
     operationalPlan:{flights:[
       {kind:'Geliş',date:arrival,time:i%2?'10:15':'08:20',flight:'DM'+(100+i),from:'IST Airport',to:hotel,greeter:guide},
       {kind:'Dönüş',date:departure,time:'17:30',flight:'DM'+(200+i),from:hotel,to:'IST Airport',greeter:guide}
-    ],hotels:[{city,hotel,checkIn:arrival,checkOut:departure}],days:[],optionalTours:[]}};
+    ],hotels:[{city,hotel,checkIn:arrival,checkOut:departure,status:i===5?'Onay bekliyor':'Onaylı'}],days:[],optionalTours:[]}};
 });
 function initialWorkItems(){
   return [{id:'demo-prep',title:'DEMO-101 · Sample group preparation',type:'Sample tour',source:'Invented demo',steps:[

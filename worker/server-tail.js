@@ -310,13 +310,13 @@ async function rotaFetch(request,env){
   if(request.method==='GET'&&url.pathname==='/assets/unified.js')return assetResponse(UNIFIED_JS,'text/javascript; charset=utf-8');
   if(url.pathname==='/hesabim'&&identity.accounts)return request.method==='GET'?rotaUnifiedView(ACCOUNT_HTML,url,identity):teamReply({error:'İşlem desteklenmiyor.'},405);
   if(identity.role==='guide'){
-    if(url.pathname==='/rehber'&&request.method==='GET')return rotaUnifiedView(TODAY_HTML,url,identity);
+    if(['/rehber','/rehber/gruplar','/rehber/satislar','/rehber/bildirimler'].includes(url.pathname)&&request.method==='GET')return rotaUnifiedView(TODAY_HTML,url,identity);
     if(url.pathname==='/'&&request.method==='GET')return Response.redirect(new URL('/rehber',url),302);
     if(Object.hasOwn(INSTALL_ICONS,url.pathname))return rotaInstallRequest(request,url);
     return teamReply({error:teamNoAccess},403);
   }
   if(url.pathname==='/ekip'&&identity.role==='owner'||url.pathname==='/saha-gelen')return rotaUnifiedView(TEAM_HTML,url,identity);
-  if(url.pathname==='/ekip'||url.pathname==='/rehber')return teamReply({error:teamNoAccess},403);
+  if(url.pathname==='/ekip'||/^\/rehber(?:\/|$)/.test(url.pathname))return teamReply({error:teamNoAccess},403);
   if(url.pathname==='/telefon-kurulum'&&request.method==='GET')return rotaUnifiedView(INSTALL_HTML,url,identity);
   if(['/telefon-kurulum','/rota.webmanifest','/rota-icon-180.png','/rota-icon-192.png','/rota-icon-512.png'].includes(url.pathname))return rotaInstallRequest(request,url);
   if(url.pathname==='/api/edit-history')return editHistoryRequest(request,env,url);
@@ -352,6 +352,8 @@ async function rotaFetch(request,env){
   if(url.pathname==='/kontratlar'&&request.method==='GET')return rotaUnifiedView(CONTRACTS_HTML,url,identity);
   if(url.pathname==='/bolge-excel'&&request.method==='GET')return rotaUnifiedView(REGION_EXCEL_HTML,url,identity);
   if(url.pathname==='/api/catalog')return catalogRequest(request,env,url,identity);
+  if(url.pathname==='/rezervasyonlar'&&request.method==='GET')return rotaUnifiedView(BOOKINGS_HTML,url,identity);
+  if(url.pathname==='/api/bookings')return bookingsRequest(request,env,url,user,identity);
   if(url.pathname==='/api/contracts')return contractsRequest(request,env,url,user,identity);
   if(url.pathname==='/api/group-import')return groupImportRequest(request,env,url,user,identity);
   if(url.pathname==='/belgeler'&&request.method==='GET')return rotaUnifiedView(DOCS_HTML,url,identity);

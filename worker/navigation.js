@@ -4,6 +4,7 @@ const rotaNav = [
   {key:'groups',label:'Gruplar',url:'/gruplar'},
   {key:'regions',label:'Bölge Girişi',url:'/bolge-girisi'},
   {key:'transfers',label:'Transferler',url:'/transferler'},
+  {key:'bookings',label:'Rezervasyonlar',url:'/rezervasyonlar'},
   {key:'fleet',label:'Araç',english:'Vehicles',url:'/arac'},
   {key:'contracts',label:'Kontratlar',url:'/kontratlar'},
   {key:'settings',label:'Ayarlar',url:'/ayarlar'},

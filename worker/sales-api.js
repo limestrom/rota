@@ -71,6 +71,8 @@ async function salesRequest(request,env,url,user,identity){
 }
 // The guide: only own sales of assigned groups. Cost, profit, commission, fee and advances are never sent here.
 const saleForGuide=(x,group)=>({groupId:Number(group.id),groupName:group.name,...Object.fromEntries(['id','type','name','date','currency','payment','people','price','amount','buyers','note','at'].filter(key=>x[key]!==undefined).map(key=>[key,x[key]])),checked:!!x.checked});
+// A guide sees and changes only their own rows. The sample sales of the demo belong to the visitor's guide account.
+const saleOwn=(x,email)=>x.email===email||!x.email&&/^demo-sale-\d+$/.test(x.id)&&/^rehber@demo-[0-9a-f]+\.invalid$/.test(email);
 async function guideSalesRequest(request,env,url,user,identity){
   if(identity.role!=='guide')return teamReply({error:teamNoAccess},403);
   if(!['GET','POST','DELETE'].includes(request.method))return teamReply({error:'İşlem desteklenmiyor.'},405);
@@ -83,7 +85,7 @@ async function guideSalesRequest(request,env,url,user,identity){
       return teamReply({
         groups:mine.map(g=>({id:Number(g.id),name:g.name,displayName:g.displayName||'',arrival:g.arrival,departure:g.departure,tours:names([...(g.operationalPlan?.optionalTours||[]).map(t=>t?.name),...days(g,'Opsiyonel tur'),...rotaChoices(env.catalog,'tours').map(([,name])=>name)]),shops:names(days(g,'Mağaza'))})),
         currencies:rotaChoices(env.catalog,'currencies').map(([code])=>code),
-        sales:books.flatMap(({book},i)=>book.sales.filter(x=>x.email===identity.email).map(x=>saleForGuide(x,mine[i]))).sort((a,b)=>String(b.at).localeCompare(String(a.at)))
+        sales:books.flatMap(({book},i)=>book.sales.filter(x=>saleOwn(x,identity.email)).map(x=>saleForGuide(x,mine[i]))).sort((a,b)=>String(b.at).localeCompare(String(a.at)))
       });
     }
     const text=await request.text();if(text.length>60000)return teamReply({error:'Kayıt çok uzun.'},413);
@@ -102,7 +104,7 @@ async function guideSalesRequest(request,env,url,user,identity){
     }
     for(let attempt=0;attempt<5;attempt++){
       const read=await saleRead(env,group),sales=read.book.sales,old=sales.find(x=>x.id===id);
-      if(old&&old.email!==identity.email)return teamReply({error:'Bu kaydı yalnız giren kişi değiştirebilir.'},403);
+      if(old&&!saleOwn(old,identity.email))return teamReply({error:'Bu kaydı yalnız giren kişi değiştirebilir.'},403);
       if(old?.checked)return teamReply({error:'Operasyon bu satışı kontrol etti. Değişiklik için operasyona yaz.'},409);
       let next;
       if(request.method==='DELETE'){if(!old)return teamReply({ok:true});next=sales.filter(x=>x!==old);}

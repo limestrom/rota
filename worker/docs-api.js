@@ -3,6 +3,8 @@
 async function docTrip(env,group,identity){
   const plan=group.operationalPlan||{},list=name=>(Array.isArray(plan[name])?plan[name]:[]).filter(row=>row&&typeof row==='object'),pick=(row,keys)=>Object.fromEntries(keys.filter(key=>row[key]!=null&&row[key]!=='').map(key=>[key,row[key]]));
   const costs=await env.BUCKET.get('rota-costs-v1/'+group.id+'.json'),lines=costs?JSON.parse(await costs.text()).lines:demoOnly(env,()=>demoCosts(group),[]),{book}=await saleRead(env,group);
+  const meals=bookingView({...group,status:''},(await bookingRead(env)).items,checkNow()).filter(row=>row.kind==='restaurant'&&row.state==='confirmed'&&row.ref&&row.todo!=='gone');
+  const mealRef=d=>d.type==='Restoran'?meals.find(m=>m.date===d.date&&bookingSame(m.name)===bookingSame(d.title)&&m.meal===(d.meal||'Öğle yemeği'))?.ref:'';
   const key=(...parts)=>parts.map(x=>String(x||'').trim().toLocaleLowerCase('tr-TR')).join('|').slice(0,420);
   const pays=costRows(plan,lines).filter(row=>row.line&&!row.lost&&!row.source?.cancelled&&(row.line.guidePays||row.line.payment==='account')).map(row=>{
     const a=costAmount(row,group),name=row.source?.name||row.line.item,date=row.source?.date||row.line.date||'',guide=!!row.line.guidePays;
@@ -10,7 +12,7 @@ async function docTrip(env,group,identity){
   });
   return {...pick(group,['name','displayName','agency','arrival','departure','pax','actualPax','vehicle','language']),pax:group.pax??0,rooms:group.rooms||{},guide:docText(group.guides??group.guide,500),office:identity.agencyName||'Rota',
     hotels:list('hotels').map(h=>pick(h,['hotel','city','checkIn','checkOut','board','confirmation','status','pax','rooms'])),flights:list('flights').map(f=>pick(f,['kind','date','flight','time','otherTime','from','to','pnr','greeter'])),
-    days:list('days').map(d=>pick(d,['date','time','type','meal','title','location','menu','note','pax'])),optional:list('optionalTours').filter(o=>o.name).map(o=>({name:o.name,date:o.date||'',guests:o.purchasers||[]})),
+    days:list('days').map(d=>pick({...d,ref:mealRef(d)},['date','time','type','meal','title','location','menu','note','pax','ref'])),optional:list('optionalTours').filter(o=>o.name).map(o=>({name:o.name,date:o.date||'',guests:o.purchasers||[]})),
     pays,advances:book.advances.map(a=>({person:a.person,date:a.date||'',payment:a.payment||'',note:a.note||'',cents:Math.round(a.amount*100),currency:a.currency}))};
 }
 async function documentsRequest(request,env,url,user,identity){

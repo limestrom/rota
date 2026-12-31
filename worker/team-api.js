@@ -27,28 +27,39 @@ function teamGroups(shared){
 }
 // The plan as a guide sees it. Only named fields pass: no price, buyer, supplier or internal note.
 function teamProgram(group,transfers){
-  const plan=group.operationalPlan||{},rows=[],put=(date,time,title,...detail)=>rows.push({date:rotaDate(date)||'',time:time||'',title,detail:detail.filter(Boolean).join(' · ')});
-  for(const f of plan.flights||[])put(f.date,f.time,(f.kind||'Uçuş')+' uçuşu '+(f.flight||''),[f.from,f.to].filter(Boolean).join(' → '),f.greeter&&'Karşılayan: '+f.greeter);
+  const plan=group.operationalPlan||{},rows=[],put=(kind,place,date,time,title,...detail)=>rows.push({date:rotaDate(date)||'',time:time||'',title,detail:detail.filter(Boolean).join(' · '),kind,...(place?{place}:{})});
+  for(const f of plan.flights||[])put('flight','',f.date,f.time,(f.kind||'Uçuş')+' uçuşu '+(f.flight||''),[f.from,f.to].filter(Boolean).join(' → '),f.greeter&&'Karşılayan: '+f.greeter);
   for(const h of plan.hotels||[]){
     if(!h.hotel||h.status==='İptal')continue;
-    put(h.checkIn,'','Otele giriş: '+h.hotel,h.city,h.board);if(h.checkOut)put(h.checkOut,'','Otelden çıkış: '+h.hotel,h.city);
+    put('hotel',[h.hotel,h.city].filter(Boolean).join(', '),h.checkIn,'','Otele giriş: '+h.hotel,h.city,h.board);if(h.checkOut)put('hotel','',h.checkOut,'','Otelden çıkış: '+h.hotel,h.city);
   }
-  for(const d of plan.days||[])put(d.date,d.time,d.title||d.type||'Program',d.title&&d.type,d.type==='Restoran'&&d.meal,d.location);
-  for(const t of plan.optionalTours||[])put(t.date,t.time,'Opsiyonel tur: '+(t.name||''),t.location,t.purchasers?.length&&t.purchasers.length+' kişi');
+  for(const d of plan.days||[])put(d.type==='Restoran'?'meal':d.type==='Müze'?'museum':'tour',d.title&&d.title!==d.location?[d.title,d.location].filter(Boolean).join(', '):d.location||'',d.date,d.time,d.title||d.type||'Program',d.title&&d.type,d.type==='Restoran'&&d.meal,d.location);
+  for(const t of plan.optionalTours||[])put('optional','',t.date,t.time,'Opsiyonel tur: '+(t.name||''),t.location,t.purchasers?.length&&t.purchasers.length+' kişi');
   for(const t of transfers){
     const span=transferWindow(t);
-    if(span&&t.status!=='cancelled')put(span.day,span.time,'Transfer: '+t.from+' → '+t.to,t.vehicle&&'Araç: '+t.vehicle,t.driver&&'Şoför: '+t.driver,t.contact&&'Karşılayan: '+t.contact);
+    if(span&&t.status!=='cancelled')put('transfer','',span.day,span.time,'Transfer: '+t.from+' → '+t.to,t.vehicle&&'Araç: '+t.vehicle,t.driver&&'Şoför: '+t.driver,t.contact&&'Karşılayan: '+t.contact);
   }
   return rows.sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')||(a.time||'99').localeCompare(b.time||'99'));
+}
+// Facts of the group for the guide's own page, again from named fields only: no supplier, price, mail or office note. A confirmation number passes only once the booking is confirmed; the vouchers carry it too.
+function teamGuideInfo(group,bookings,form,now){
+  const text=(value,max=180)=>String(value??'').slice(0,max),rooms=Object.fromEntries(Object.keys(bookingRooms).filter(key=>Number(group.rooms?.[key])>0).map(key=>[key,Number(group.rooms[key])]));
+  const rows=bookingView({...group,status:''},bookings,now).filter(row=>row.todo!=='gone'&&row.state!=='cancelled'),known=row=>({ready:row.state==='confirmed'&&!row.changed.length,ref:row.state==='confirmed'?text(row.ref,100):''});
+  return {language:text(group.language,60),guests:groupInteger(group.actualPax,1,9999),rooms,vehicle:text(group.vehicle),driver:text(group.fleetAssignment?.driver||Object.values(group.flightTransferRemaps||{}).find(x=>x?.driver)?.driver),
+    emergency:text(form.contact?.emergency),hotelAddress:text(form.contact?.hotelAddress,300),hotelPhone:text(form.contact?.hotelPhone),
+    hotels:rows.filter(r=>r.kind==='hotel').map(r=>({name:text(r.name),city:text(r.city),from:r.date,to:r.to,board:text(r.board,40),rooms:text(r.rooms),...known(r)})),
+    meals:rows.filter(r=>r.kind==='restaurant').map(r=>({name:text(r.name),city:text(r.city),date:r.date,time:r.time,meal:text(r.meal,30),menu:text(r.menu),pax:r.pax,...known(r)}))};
 }
 async function teamPocket(env,state,identity,groups,shared){
   const assigned=new Set(identity.member.groups),mine=state.papers.filter(p=>p.email===identity.email&&p.released);
   const {marks}=(await todayRead(env)).state,doneAt=new Map(marks.map(m=>[m.id,m.at]));
   const transfers=mine.some(p=>p.program&&assigned.has(p.groupId))?transferVisibleItems(shared,(await readTransferBook(env)).book):[];
+  const open=groups.filter(g=>assigned.has(g.id)&&mine.some(p=>p.program&&p.groupId===g.id)),bookings=open.length?(await bookingRead(env)).items:[],now=checkNow();
+  const forms=new Map(await Promise.all(open.slice(0,20).map(async g=>{const file=await env.BUCKET.get('rota-documents-v1/'+g.id+'.json');return [g.id,(file?JSON.parse(await file.text()).form:demoOnly(env,()=>demoDocuments(shared.groups.find(x=>x.id===g.id)),{}))||{}];})));
   return groups.filter(g=>assigned.has(g.id)).map(g=>{
     const paper=mine.find(p=>p.groupId===g.id),full=shared.groups.find(x=>x.id===g.id);
     return {...g,displayName:String(full.displayName||'').slice(0,180),pax:groupInteger(full.pax,1,9999),paper:paper?{text:paper.text,updatedAt:paper.updatedAt}:null,
-      program:paper?.program?todayTasks(g.id,teamProgram(full,transfers.filter(t=>Number(t.groupId)===g.id))).map(t=>({...t,doneAt:doneAt.get(t.id)||''})):null};
+      program:paper?.program?todayTasks(g.id,teamProgram(full,transfers.filter(t=>Number(t.groupId)===g.id))).map(t=>({...t,doneAt:doneAt.get(t.id)||''})):null,info:paper?.program?teamGuideInfo(full,bookings,forms.get(g.id)||{},now):null};
   });
 }
 async function writeTeam(env,state,revision){
