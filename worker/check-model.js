@@ -35,10 +35,11 @@ function checkList({groups,transfers=null,confirmations=null,bookings=null,repor
     if(!rotaReady(catalog,checks))put(g,'prep','İşaretlenmemiş: '+rotaChoices(catalog,'groupChecks').filter(([i])=>!checks[i]).map(([,label])=>label).join(', '),page+'?plan=prep',start);
     if(g.sheetDateReview||g.flightIdentityReview||g.guideConflict||g.hotelConflict||g.hotelImportReview||g.hotelImportConflicts?.length||Object.keys(g.sheetConflicts||{}).length)put(g,'review','Kayıtta çelişen bilgi var',page,start);
   }
+  const clashes=transferConflictIndex(transfers||[]);
   for(const t of transfers||[]){
     const span=transferWindow(t),g=ids.get(Number(t.groupId));
     if(!g||!span||span.day<day||span.day>until||['done','cancelled'].includes(t.status))continue;
-    const clash=transferConflicts(t,transfers,span),lacks=transferMissing(t),label=(t.kind==='arrival'?'Karşılama ':'Uğurlama ')+span.time+' · '+t.flight+': ';
+    const clash=clashes(t,span),lacks=transferMissing(t),label=(t.kind==='arrival'?'Karşılama ':'Uğurlama ')+span.time+' · '+t.flight+': ';
     if(lacks.length)put(g,'transfer',label+lacks.join(', '),'/transferler?gun='+span.day,span.day);
     if(clash.length)put(g,'transfer',label+'aynı saatte '+clash.map(c=>c.groupName+' ('+[c.vehicle&&'araç',c.driver&&'şoför'].filter(Boolean).join(', ')+')').join(', '),'/transferler?gun='+span.day,span.day);
   }

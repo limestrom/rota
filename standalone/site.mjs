@@ -1,17 +1,17 @@
 // Entry with personal accounts: sign-in screen, one separate store per agency, every edit logged with its author.
 import {agencyBucket} from './storage.mjs';
-import {run,secure} from './runtime.mjs';
+import {run,secure,asset} from './runtime.mjs';
+import {assetAddresses} from '../dist/server/index.js';
 import {limiter} from './auth.mjs';
 import {cleanEmail} from './access.mjs';
 import {describe,auditStatement,auditReader} from './audit.mjs';
 import * as accounts from './accounts.mjs';
 import {shareLinks,readShare} from './paylasim.mjs';
 import {signInPage,invitePage,closedPage} from './giris.mjs';
-const publicFiles=new Set(['/assets/tokens.css','/assets/figtree-latin.woff2','/assets/figtree-latin-ext.woff2','/assets/manzara.webp','/assets/manzara-aksam.webp','/assets/english.js']);
 // same-origin, because no-referrer would blank the Origin of the sign-out form.
 const headers={'Cache-Control':'no-store','Referrer-Policy':'same-origin'};
 const json=(body,status=200,more={})=>secure(Response.json(body,{status,headers:{...headers,...more}}));
-export const html=(body,status=200,more={})=>secure(new Response(body,{status,headers:{...headers,'Content-Type':'text/html; charset=utf-8',...more}}));
+export const html=(body,status=200,more={})=>secure(new Response(assetAddresses(body),{status,headers:{...headers,'Content-Type':'text/html; charset=utf-8',...more}}));
 export const problem=(error,status=400,more)=>json({error},status,more);
 export const go=(to,more={})=>secure(new Response(null,{status:303,headers:{...headers,Location:to,...more}}));
 // __Host- cookies need HTTPS; the local address uses a plain name.
@@ -125,7 +125,7 @@ async function accountRequest(db,request,url,user,address){
 export async function site(request,db,{address='yerel',share=true,mail=null}={}){
   try{
     const url=new URL(request.url),path=url.pathname;
-    if(request.method==='GET'&&publicFiles.has(path))return run(request,{get:async()=>null,put:async()=>null});
+    const file=asset(request);if(file)return file;
     if(share&&path==='/program'&&request.method==='GET')return run(request,{get:async()=>null,put:async()=>null});
     if(share&&path==='/program/oku')return await programRequest(db,request,url,address);
     const user=await accounts.readSession(db,readCookie(request,url));

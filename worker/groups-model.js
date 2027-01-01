@@ -138,18 +138,28 @@ function groupShape(raw,{existing=null,actor='',now=new Date().toISOString(),cat
     updatedAt:now,updatedBy:actor
   };
 }
-function groupDerived(raw,all){
-  const children=all.filter(item=>Number(item.parentId)===Number(raw.id));
+// Names and sub group counts of a whole list, so a long list is not searched again for every group.
+function groupRelations(all){
+  const names=new Map(),children=new Map();
+  for(const item of all){
+    const id=Number(item.id),parent=Number(item.parentId);
+    if(!names.has(id))names.set(id,item.name);
+    children.set(parent,(children.get(parent)||0)+1);
+  }
+  return {names,children};
+}
+function groupDerived(raw,all,relations=groupRelations(all)){
+  const childCount=relations.children.get(Number(raw.id))||0;
   const guides=groupGuideValue(raw);
   return {
     ...raw,displayName:groupText(raw.displayName||'',groupTextLimits.displayName),branch:groupText(raw.branch||'Rota',groupTextLimits.branch)||'Rota',
     market:groupText(raw.market||'',groupTextLimits.market),country:groupText(raw.country||'',groupTextLimits.country),
     groupType:groupText(raw.groupType,groupTextLimits.groupType)||'Other',responsible:groupText(raw.responsible||raw.owner||'',groupTextLimits.responsible),
     language:groupText(raw.language||'',groupTextLimits.language)||'',guides,guide:guides,route:groupRouteView(raw),status:groupStatuses.includes(raw.status)?raw.status:(raw.sheetCancelled?'Cancelled':'Waiting'),parentId:raw.parentId==null||raw.parentId===''?null:(Number.isSafeInteger(Number(raw.parentId))?Number(raw.parentId):null),
-    isMain:raw.isMain===true||children.length>0,archived:raw.archived===true,rooms:groupRooms(raw.rooms)||groupRooms({}),
+    isMain:raw.isMain===true||childCount>0,archived:raw.archived===true,rooms:groupRooms(raw.rooms)||groupRooms({}),
     operationType:groupText(raw.operationType,80)||'Turkey',roomCategory:groupText(raw.roomCategory,100)||'Standard Room',
     paxBreakdown:groupBreakdown(raw.paxBreakdown,groupInteger(raw.pax,0,9999)??0)||groupBreakdown({},groupInteger(raw.pax,0,9999)??0),
-    childCount:children.length,parentName:all.find(item=>Number(item.id)===Number(raw.parentId))?.name||''
+    childCount,parentName:relations.names.get(Number(raw.parentId))||''
   };
 }
 function groupValidateRelations(record,all,id=null){

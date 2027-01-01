@@ -43,9 +43,9 @@ test('ortak token dosyası ve 22 yerel görünümün kaynak bağlantısı',async
   const get=path=>run(new Request(origin+path),store);
   const response=await get('/assets/tokens.css');
   assert.equal(response.status,200);assert.match(response.headers.get('content-type'),/text\/css/);
-  const css=await response.text();assert.match(css,/--fs-xs: 12px/);assert.match(css,/\[data-theme="dark"\]/);
+  const css=await response.text();assert.match(css,/--fs-xs: 12px/);assert.match(css,/\[data-theme="?dark"?\]/);
   const paths=['/','/gruplar','/gruplar/1','/bolge-girisi','/transferler','/arac','/ayarlar','/is-takibi','/kontratlar','/belgeler','/grup-finans','/grup-excel','/grup-program-excel','/bolge-excel','/ekip','/saha-gelen','/islem-gecmisi','/kisisel','/operasyon-asistani','/geri-bildirim','/operasyon','/gruplar/yeni'];
-  for(const path of paths){const r=await get(path);assert.equal(r.status,200,path);assert.match(await r.text(),/href="\/assets\/tokens\.css"/,path);}
+  for(const path of paths){const r=await get(path);assert.equal(r.status,200,path);assert.match(await r.text(),/href="\/assets\/tokens\.css\?v=[0-9a-f]{12}"/,path);}
   const html=readFileSync(new URL('../worker/groups.html',import.meta.url),'utf8');
   assert.match(html,/ge-review-choice/);assert.match(html,/btn primary/);assert.match(html,/Önceki işlem/);assert.doesNotMatch(html,/JSON\.stringify\(entry,null,2\)/);
   const work=readFileSync(new URL('../worker/work.html',import.meta.url),'utf8');assert.match(work,/:host\{display:block;color-scheme:inherit/);assert.doesNotMatch(work,/:host\{[^}]*--bg:/);

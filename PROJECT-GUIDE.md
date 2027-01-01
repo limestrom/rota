@@ -33,6 +33,8 @@ Texts in the source are Turkish. `worker/translate.js` shows them in English bef
 
 Sign-in and its limits are in `standalone/auth.mjs`, security headers in `standalone/runtime.mjs`, and the write checks of `/api/state` and `/api/projects` in `worker/server-tail.js`. On an existing group, `/api/state` changes only the guide, vehicle, notes, programme, check boxes and route; if you add a field to that screen, add it to `guardGroupFields` too.
 
+The build puts a key made from a file's content into the addresses of its CSS, JavaScript and pictures (`?v=…`), so browsers keep them until they change. Write these addresses without a key; `scripts/build.mjs` and `assetAddresses` add it. Within one request each record is read once, and any write drops what was read (`worker/server-tail.js`). Use `transferConflictIndex` when you check many transfers against one list.
+
 The public demo is in `standalone/demo.mjs`. It opens a separate agency starting with `demo-` for each visitor, closes the account actions and limits the size. `standalone/cloudflare-demo.mjs` publishes it and removes old copies every hour. Export only functions or the default object from that entry file; Workers does not accept constants.
 
 The private staging environment opens through `standalone/staging.mjs`, which checks the Cloudflare Access signature (`standalone/access.mjs`) instead of a shared password. Run the tests with `npm test`.

@@ -93,7 +93,7 @@ function rdRender(){
   const gaps=list.filter(g=>g.departure>=date&&!isReady(g)).length;
   const eligible=(transferData||[]).filter(row=>row.status==='confirmed').map(row=>({...row,vehicle:String(row.vehicle||''),driver:String(row.driver||'')}));
   const accepted=eligible.filter(row=>transferWindow(row)?.day===date);
-  const conflictIds=new Set(accepted.flatMap(row=>transferConflicts(row,eligible).length?[row.id]:[]));
+  const clashes=transferConflictIndex(eligible),conflictIds=new Set(accepted.flatMap(row=>clashes(row).length?[row.id]:[]));
   const conflicts=conflictIds.size;
   const showConflicts=globalThis.rotaPrefs?.get('warnConflict')!==false,showPrep=globalThis.rotaPrefs?.get('warnPreparation')!==false;
   const alerts=(showConflicts?conflicts:0)+(showPrep?gaps:0),alertSub=[showPrep?rdCount(gaps)+' eksik hazırlık':'',showConflicts?(transferData?rdCount(conflicts)+' çakışan transfer':'Transfer durumu bilinmiyor'):''].filter(Boolean).join(' · ')||'Uyarı özeti kapalı';

@@ -1,6 +1,7 @@
 // Joins the files in worker/ into one program: dist/server/index.js.
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
-import {build} from 'esbuild';
+import {createHash} from 'node:crypto';
+import {build,transform} from 'esbuild';
 import {proofScript} from '../standalone/giris.mjs';
 const at=name=>new URL('../worker/'+name,import.meta.url);
 const read=name=>readFileSync(at(name),'utf8'),base64=name=>readFileSync(at(name)).toString('base64');
@@ -12,7 +13,21 @@ const fill=(name,parts={})=>Object.entries(parts).reduce((html,[mark,text])=>{
   return html.replace(mark,()=>text);
 },read(name));
 const tokens='<link rel="stylesheet" href="/assets/tokens.css">';
-const page=html=>/<\/head>/i.test(html)?html.replace(/<\/head>/i,tokens+'</head>'):html.replace(/<style\b/i,tokens+'<style');
+// Only comments and spaces go; names stay as written. Turkish letters must stay readable, because some texts are replaced later.
+const small=async(code,loader)=>(await transform(code,{loader,minifyWhitespace:true,charset:'utf8',legalComments:'none',logLevel:'warning'})).code;
+// Scripts inside a page stay as written: worker/unified-ui.js marks texts in them, and other quotes would break that.
+async function smallPage(html){
+  const parts=html.split(/(<script>[\s\S]*?<\/script>|<style>[\s\S]*?<\/style>)/);
+  return (await Promise.all(parts.map(async part=>{
+    const css=part.match(/^<style>([\s\S]*)<\/style>$/)?.[1];
+    return css===undefined?part:'<style>'+(await small(css,'css')).trim()+'</style>';
+  }))).join('');
+}
+// The key of a file's content goes into its address, so browsers keep the file until it really changes.
+const assetKeys={};
+const addresses=text=>text.replace(/\/assets\/[a-z-]+\.(?:css|js|webp)(?!\?)/g,path=>assetKeys[path]?path+'?v='+assetKeys[path]:path);
+const keep=(path,content)=>{assetKeys[path]=createHash('sha256').update(content).digest('hex').slice(0,12);return content;};
+const page=async html=>addresses(await smallPage(/<\/head>/i.test(html)?html.replace(/<\/head>/i,tokens+'</head>'):html.replace(/<style\b/i,tokens+'<style')));
 
 const land=JSON.parse(read('turkiye.json'));
 const mapClient=fill('map-ui.js',{'/* MAP_DATA */null':JSON.stringify(land)});
@@ -86,16 +101,25 @@ const words=(file,language)=>'(()=>{const ROTA_WORDS='+JSON.stringify(JSON.parse
 const navigation=read('navigation.js'),tabs=navigation.slice(navigation.indexOf('const rotaDashboardTabs'));
 const client=messages+tabs+'\n'+join('catalog.js','device-preferences.js','unified-client.js','route-client.js','interface-language.js');
 
+const landscapes=Object.fromEntries(['manzara','manzara-aksam'].map(n=>['/assets/'+n+'.webp',keep('/assets/'+n+'.webp',base64('images/'+n+'.webp'))]));
+const tokenStyle=keep('/assets/tokens.css',addresses(await small(read('tokens.css'),'css')));
+const unifiedStyle=keep('/assets/unified.css',addresses(await small(styles,'css')));
+const unifiedClient=keep('/assets/unified.js',await small(client,'js'));
+const wordFiles={};
+for(const [path,code] of [['/assets/english.js',words('english-messages.json','en')],['/assets/demo-turkish.js',words('demo-turkish.json','tr')]])wordFiles[path]=keep(path,await small(code,'js'));
+const ready=await Promise.all(Object.entries(pages).map(async([name,html])=>constant(name,await page(html))));
+
 const program=[
   constant('MAP_CITIES',land.sehirler.map(c=>[c.ad,...c.digerAdlar])),
   join('server-head.js','demo-data.js','catalog.js','catalog-api.js','transfer-model.js','transfer-import-model.js','transfer-api.js','monthly-model.js','monthly-api.js',
     'confirmations-model.js','confirmations-api.js','calendars-model.js','calendars-api.js','handover-model.js','handover-api.js','field-model.js','field-api.js',
     'team-api.js','docs-model.js','docs-api.js','group-import-model.js','group-import-api.js','finance-model.js','finance-api.js','feedback-api.js','assistant-api.js',
     'personal-tools-api.js','mobile-install.js','operation-history.js','groups-model.js','group-plan-copy.js','groups-api.js','costs-model.js','costs-api.js','sales-model.js','sales-api.js','profit-model.js','profit-api.js','trash.js','check-model.js','check-api.js','today-api.js','map-model.js','map-api.js','share-model.js','share-api.js','report-model.js','report-api.js','fleet-api.js','contracts-api.js','bookings-model.js','bookings-api.js'),
-  ...Object.entries(pages).map(([name,html])=>constant(name,page(html))),
+  ...ready,
+  constant('ROTA_ASSET_KEYS',assetKeys),
   constant('INSTALL_ICONS',Object.fromEntries([180,192,512].map(n=>['/rota-icon-'+n+'.png',base64('install-icons/'+n+'.png')]))),
-  constant('TOKEN_CSS',read('tokens.css')),constant('UNIFIED_CSS',styles),constant('UNIFIED_JS',client),constant('ROTA_WORD_FILES',{'/assets/english.js':words('english-messages.json','en'),'/assets/demo-turkish.js':words('demo-turkish.json','tr')}),
-  constant('ROTA_LANDSCAPES',Object.fromEntries(['manzara','manzara-aksam'].map(n=>['/assets/'+n+'.webp',base64('images/'+n+'.webp')]))),
+  constant('TOKEN_CSS',tokenStyle),constant('UNIFIED_CSS',unifiedStyle),constant('UNIFIED_JS',unifiedClient),constant('ROTA_WORD_FILES',wordFiles),
+  constant('ROTA_LANDSCAPES',landscapes),
   constant('ROTA_FONTS',Object.fromEntries(['figtree-latin','figtree-latin-ext'].map(n=>[n,base64('fonts/'+n+'.woff2')]))),
   messages,navigation,join('unified-ui.js','server-tail.js','linked-flight-review.js')
 ].join('\n');

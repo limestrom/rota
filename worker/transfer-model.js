@@ -32,18 +32,25 @@ function transferIdentity(item){
   const code=String(item.flight||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
   return code&&item.date&&item.flightTime?[item.groupId,item.kind,item.date,item.flightTime,code].join('|'):'';
 }
-function transferConflicts(entry,entries,current=transferWindow(entry)){
-  if(entry.status==='cancelled')return [];
-  if(!current)return [];
+// Transfers grouped by plate and by driver, so a question looks only at rows that could clash.
+// Build it once for a list and ask it for every row; the answers keep the order of the list.
+function transferConflictIndex(entries){
   const plate=value=>value.trim().toLocaleUpperCase('tr-TR').replace(/[\s.-]+/g,'');
   const name=value=>value.trim().toLocaleUpperCase('tr-TR').replace(/\s+/g,' ');
-  const assignedPlate=plate(entry.vehicle),assignedDriver=name(entry.driver);
-  return entries.filter(other=>{
-    if(other.id===entry.id||other.status==='cancelled')return false;
-    const span=transferWindow(other);
-    return span&&span.start<current.end&&current.start<span.end;
-  }).map(other=>({id:other.id,groupName:other.groupName,vehicle:!!assignedPlate&&assignedPlate===plate(other.vehicle),driver:!!assignedDriver&&assignedDriver===name(other.driver)})).filter(other=>other.vehicle||other.driver);
+  const plates=new Map(),drivers=new Map(),spans=new Map();
+  const put=(map,key,i)=>{if(!key)return;const rows=map.get(key);if(rows)rows.push(i);else map.set(key,[i]);};
+  const span=i=>{if(!spans.has(i))spans.set(i,transferWindow(entries[i]));return spans.get(i);};
+  entries.forEach((entry,i)=>{if(entry.status!=='cancelled'){put(plates,plate(entry.vehicle),i);put(drivers,name(entry.driver),i);}});
+  return (entry,current=transferWindow(entry))=>{
+    if(entry.status==='cancelled'||!current)return [];
+    const vehicles=new Set(plates.get(plate(entry.vehicle))),people=new Set(drivers.get(name(entry.driver)));
+    return [...new Set([...vehicles,...people])].sort((a,b)=>a-b).filter(i=>{
+      const other=span(i);
+      return entries[i].id!==entry.id&&other&&other.start<current.end&&current.start<other.end;
+    }).map(i=>({id:entries[i].id,groupName:entries[i].groupName,vehicle:vehicles.has(i),driver:people.has(i)}));
+  };
 }
+function transferConflicts(entry,entries,current=transferWindow(entry)){return transferConflictIndex(entries)(entry,current);}
 const transferEditFields={groupId:'Grup kaydı',groupName:'Grup adı',kind:'Yön',date:'Uçuş tarihi',flightTime:'Uçuş saati',flight:'Uçuş kodu',offset:'Alış farkı (dk)',duration:'Ayrılan süre (dk)',status:'Durum',from:'Alış noktası',to:'Bırakış noktası',vehicle:'Araç/plaka',driver:'Şoför',greeter:'Grup planındaki karşılayan',contact:'Transferde karşılayan',company:'Araç firması',note:'Transfer notu',pax:'Yolcu sayısı'};
 function transferChanges(old,item){
   if(!old)return [];

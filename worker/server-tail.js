@@ -289,8 +289,9 @@ async function rotaFetch(request,env){
   if(identity.role==='unconfigured')return teamReply({error:'Ekip yetkileri yapılandırılmadı.'},503);
   if(!['owner','operator','guide'].includes(identity.role))return teamReply({error:teamNoAccess},403);
   if(env.ROTA_REQUIRE_DATA==='1'&&!url.pathname.startsWith('/assets/')&&url.pathname!=='/api/account'){
-    const object=await env.BUCKET.get('operations-v1.json');
-    if(!object)return groupReply({error:'Ortak grup kaydı bulunamadı. Gerçek veri modunda örnek kayıt oluşturulmaz; önce doğrulanmış yedeği yükleyin.'},503);
+    // A page only needs to know that the record is there; an address that answers with data reads it anyway.
+    const found=url.pathname.startsWith('/api/')?await env.BUCKET.get('operations-v1.json'):await env.BUCKET.has('operations-v1.json');
+    if(!found)return groupReply({error:'Ortak grup kaydı bulunamadı. Gerçek veri modunda örnek kayıt oluşturulmaz; önce doğrulanmış yedeği yükleyin.'},503);
   }
   if(!url.pathname.startsWith('/assets/')){
     // Read per request: one running copy of the program serves several agencies.
@@ -301,13 +302,7 @@ async function rotaFetch(request,env){
   if(['/api/team','/api/team-inbox','/api/guide'].includes(url.pathname))return handleTeam(request,env,url,user,identity);
   if(url.pathname==='/api/guide-sales')return guideSalesRequest(request,env,url,user,identity);
   if(url.pathname==='/api/account')return request.method!=='GET'?teamReply({error:'İşlem desteklenmiyor.'},405):teamReply({signedIn:true,displayName:user.displayName,email:user.email,role:identity.role,accounts:identity.accounts});
-  if(request.method==='GET'&&url.pathname==='/assets/tokens.css')return assetResponse(TOKEN_CSS,'text/css; charset=utf-8');
-  const font=request.method==='GET'&&url.pathname.match(/^\/assets\/(figtree-latin(?:-ext)?)\.woff2$/);
-  if(font)return new Response(rotaBytes(ROTA_FONTS[font[1]]),{headers:{'Content-Type':'font/woff2','Cache-Control':'private, max-age=31536000, immutable','X-Content-Type-Options':'nosniff'}});
-  if(request.method==='GET'&&Object.hasOwn(ROTA_LANDSCAPES,url.pathname))return assetResponse(rotaBytes(ROTA_LANDSCAPES[url.pathname]),'image/webp');
-  if(request.method==='GET'&&url.pathname==='/assets/unified.css')return assetResponse(UNIFIED_CSS,'text/css; charset=utf-8');
-  if(request.method==='GET'&&Object.hasOwn(ROTA_WORD_FILES,url.pathname))return assetResponse(ROTA_WORD_FILES[url.pathname],'text/javascript; charset=utf-8');
-  if(request.method==='GET'&&url.pathname==='/assets/unified.js')return assetResponse(UNIFIED_JS,'text/javascript; charset=utf-8');
+  const asset=rotaAsset(request);if(asset)return asset;
   if(url.pathname==='/hesabim'&&identity.accounts)return request.method==='GET'?rotaUnifiedView(ACCOUNT_HTML,url,identity):teamReply({error:'İşlem desteklenmiyor.'},405);
   if(identity.role==='guide'){
     if(['/rehber','/rehber/gruplar','/rehber/satislar','/rehber/bildirimler'].includes(url.pathname)&&request.method==='GET')return rotaUnifiedView(TODAY_HTML,url,identity);
@@ -390,9 +385,19 @@ export default {async fetch(request,env){
   let warning=false,blocked=false;
   const underlying=env.BUCKET;
   const observe=text=>{if(storeBytes(text)>STORE_WARN)warning=true;return text;};
+  // Each record is read once per request. Any write, also a refused one, drops what was read, so a retry sees the newest record.
+  const reads=new Map();
+  const read=key=>{
+    if(!reads.has(key)){const job=underlying.get(key);reads.set(key,job);job.catch(()=>{if(reads.get(key)===job)reads.delete(key);});}
+    return reads.get(key);
+  };
   const guarded={
-    async get(key){const obj=await underlying.get(key);return obj?{...obj,etag:obj.etag,text:async()=>observe(await obj.text())}:null;},
-    async put(key,value,options){observe(value);if(storeBytes(value)>STORE_STOP){blocked=true;throw new RangeError(STORE_ERROR);}return underlying.put(key,value,options);}
+    async get(key){const obj=await read(key);return obj?{...obj,etag:obj.etag,text:async()=>observe(await obj.text())}:null;},
+    has:async key=>underlying.has?underlying.has(key):!!await read(key),
+    async put(key,value,options){reads.clear();try{return await write(key,value,options);}finally{reads.clear();}}
+  };
+  const write=async(key,value,options)=>{
+    observe(value);if(storeBytes(value)>STORE_STOP){blocked=true;throw new RangeError(STORE_ERROR);}return underlying.put(key,value,options);
   };
   let result;
   try{result=await rotaFetch(request,{...env,BUCKET:guarded,ROTA_REQUIRE_DATA:required?'1':env.ROTA_REQUIRE_DATA});}
@@ -403,4 +408,22 @@ export default {async fetch(request,env){
   }
   return result;
 }};
-function assetResponse(body,type){return new Response(body,{headers:{'Content-Type':type,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});}
+// An address that carries the current content key never changes, so the browser may keep the file. Any other address is asked for again.
+function assetResponse(url,body,type){
+  const kept=url.searchParams.get('v')===ROTA_ASSET_KEYS[url.pathname];
+  return new Response(body,{headers:{'Content-Type':type,'Cache-Control':kept?'private, max-age=31536000, immutable':'private, no-store','X-Content-Type-Options':'nosniff'}});
+}
+// The program's own files: no record is in them, so they need neither the database nor the team list.
+export function rotaAsset(request){
+  const url=new URL(request.url),path=url.pathname;
+  if(request.method!=='GET'||!path.startsWith('/assets/'))return null;
+  if(path==='/assets/tokens.css')return assetResponse(url,TOKEN_CSS,'text/css; charset=utf-8');
+  const font=path.match(/^\/assets\/(figtree-latin(?:-ext)?)\.woff2$/);
+  if(font)return new Response(rotaBytes(ROTA_FONTS[font[1]]),{headers:{'Content-Type':'font/woff2','Cache-Control':'private, max-age=31536000, immutable','X-Content-Type-Options':'nosniff'}});
+  if(Object.hasOwn(ROTA_LANDSCAPES,path))return assetResponse(url,rotaBytes(ROTA_LANDSCAPES[path]),'image/webp');
+  if(path==='/assets/unified.css')return assetResponse(url,UNIFIED_CSS,'text/css; charset=utf-8');
+  if(Object.hasOwn(ROTA_WORD_FILES,path))return assetResponse(url,ROTA_WORD_FILES[path],'text/javascript; charset=utf-8');
+  if(path==='/assets/unified.js')return assetResponse(url,UNIFIED_JS,'text/javascript; charset=utf-8');
+  return null;
+}
+export const assetAddresses=html=>html.replace(/\/assets\/[a-z-]+\.(?:css|js|webp)(?!\?)/g,path=>ROTA_ASSET_KEYS[path]?path+'?v='+ROTA_ASSET_KEYS[path]:path);

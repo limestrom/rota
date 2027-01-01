@@ -1,6 +1,7 @@
 // Minimal object-store compatibility with revisions; backups are native SQLite.
 export const queries={
   get:'SELECT value, etag FROM rota_objects WHERE k = ?',
+  has:'SELECT 1 AS found FROM rota_objects WHERE k = ?',
   upsert:'INSERT INTO rota_objects(k,value,etag) VALUES(?,?,?) ON CONFLICT(k) DO UPDATE SET value=excluded.value,etag=excluded.etag RETURNING etag',
   insert:'INSERT INTO rota_objects(k,value,etag) VALUES(?,?,?) ON CONFLICT(k) DO NOTHING RETURNING etag',
   update:'UPDATE rota_objects SET value = ?, etag = ? WHERE k = ? AND etag = ? RETURNING etag'
@@ -11,6 +12,7 @@ export function bucket(run){
       const record=await run(queries.get,[key]);
       return record?{etag:record.etag,text:async()=>record.value}:null;
     },
+    has:async key=>!!await run(queries.has,[key]),
     async put(key,value,options={}){
       if(typeof value!=='string')throw new TypeError('Expected JSON text');
       const tag=crypto.randomUUID(), c=options.onlyIf;
@@ -26,6 +28,7 @@ export function agencyBucket(db,{agency,prefix,actor},describe,statement){
   const simple=bucket((query,args)=>db.prepare(query).bind(...args).first());
   return {
     get:key=>simple.get(prefix+key),
+    has:key=>simple.has(prefix+key),
     async put(name,value,options={}){
       const key=prefix+name;
       if(privateKey(name))return simple.put(key,value,options);

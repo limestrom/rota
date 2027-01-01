@@ -96,7 +96,7 @@ function groupNextId(state){
 function groupFlightId(id){return typeof id==='string'&&(/^[1-9]\d{0,14}$/.test(id)||/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id));}
 function groupActor(user){return String(user.displayName||user.email||'Kullanıcı').slice(0,120)}
 function groupBodySize(text,limit=15000){return text.length<=limit}
-function groupPublic(groups){return groups.filter(item=>item&&Number.isSafeInteger(Number(item.id))).map(item=>groupDerived(item,groups))}
+function groupPublic(groups){const relations=groupRelations(groups);return groups.filter(item=>item&&Number.isSafeInteger(Number(item.id))).map(item=>groupDerived(item,groups,relations))}
 // Names of the office accounts, to choose who looks after a group. Guides and people without an account are left out.
 async function groupPeople(env){
   if(!env.ROTA_PEOPLE)return [];

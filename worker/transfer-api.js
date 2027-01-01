@@ -61,7 +61,8 @@ async function transferState(request,env,url){
     const items=input.items.map(normalizeTransfer);
     if(items.some(item=>!item)||new Set(items.map(item=>item.id)).size!==items.length)return reply({error:'Transfer bilgileri eksik veya geçersiz.'},400);
     if(items.some(item=>!shared.groups.some(g=>Number(g.id)===Number(item.groupId)&&groupIsActive(g))||hiddenIds.has(item.id)||item.id.startsWith('flight-')&&!visibleIds.has(item.id)))return reply({error:'Uçuş planı değişti. Transfer listesini yenile.'},409);
-    if(items.some(item=>item.status==='confirmed'&&transferConflicts(item,items).some(conflict=>items.find(other=>other.id===conflict.id)?.status==='confirmed')))return reply({error:'Teyitli araç veya şoför atamaları çakışıyor.'},422);
+    const clashes=transferConflictIndex(items),confirmedIds=new Set(items.filter(item=>item.status==='confirmed').map(item=>item.id));
+    if(items.some(item=>item.status==='confirmed'&&clashes(item).some(conflict=>confirmedIds.has(conflict.id))))return reply({error:'Teyitli araç veya şoför atamaları çakışıyor.'},422);
     if(input.revision!==revision)return reply({error:'Liste başka bir sekmede değişti. Güncel listeyi yükleyip tekrar kaydet.'},409);
     const existing=new Map(visible.map(row=>[row.id,row]));
     if(previous.items.some(row=>!hiddenIds.has(row.id)&&!items.some(item=>item.id===row.id)))return reply({error:'Mevcut transfer kaldırılamaz; iptal durumunu kaydet.'},422);
